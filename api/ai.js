@@ -280,7 +280,66 @@ async function callDna(req, res) {
   });
 }
 
-const ROUTES = { chat: callClaude, gemini: callGemini, openai: callOpenAI, qwen: callQwen, judge: callJudge, dna: callDna };
+
+// Campaign ideas: BISHOP reads the saved brand DNA + products and returns five
+// campaign ideas (hook, angle, channel, offer). Optional "focus" lets the owner
+// steer it (a product, an occasion, or their own idea to sharpen).
+const clip = (v, n) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, n) : "");
+
+async function callIdeas(req, res) {
+  const apiKey = process.env.ANTHROPIC_API_KEY;
+  if (!apiKey) return res.status(500).json({ error: "ANTHROPIC_API_KEY not configured" });
+
+  const b = req.body?.brand || {};
+  const name = clip(b.name, 80);
+  if (!name) return res.status(400).json({ error: "Pick or save a brand first." });
+  const products = (Array.isArray(b.products) ? b.products : []).slice(0, 8)
+    .map(p => ({ title: clip(p?.title, 80), price: clip(String(p?.price ?? ""), 20) }))
+    .filter(p => p.title);
+  const focus = clip(req.body?.focus, 300);
+  const season = clip(req.body?.today, 20);
+
+  const prompt = `You are BISHOP, a sharp marketing strategist. Give exactly 5 distinct campaign ideas for this brand. Each must feel specific to THIS brand, not generic.
+
+BRAND: ${name}
+NICHE: ${clip(b.niche, 60)}
+TAGLINE: ${clip(b.tagline, 120)}
+AUDIENCE: ${clip(b.audience, 200)}
+TONE: ${(Array.isArray(b.tones) ? b.tones : []).map(t => clip(t, 20)).filter(Boolean).join(", ")}
+VOICE: ${clip(b.voice, 500)}
+VALUES: ${clip(b.values, 200)}
+PRODUCTS: ${products.map(p => p.title + (p.price ? " (" + p.price + ")" : "")).join("; ") || "none listed"}
+${season ? "TODAY: " + season : ""}
+${focus ? "OWNER FOCUS (build the ideas around this): " + focus : ""}
+
+Rules: write in the brand's voice. Vary the angles (for example story, drop/scarcity, community, product spotlight, offer). Name a real product from the list when one fits. Hooks are one short line a person would actually stop scrolling for. No filler.
+
+Return ONLY JSON, no markdown:
+{"ideas":[{"title":"3-6 words","hook":"opening line","angle":"one sentence on the idea","channel":"Instagram Reels | Instagram Post | TikTok | Email | Facebook | X","offer":"the offer or call to action"}]}`;
+
+  try {
+    const response = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-api-key": apiKey.trim(), "anthropic-version": "2023-06-01" },
+      body: JSON.stringify({ model: "claude-haiku-4-5-20251001", max_tokens: 1400, messages: [{ role: "user", content: prompt }] }),
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data?.error?.message || "BISHOP call failed");
+    const raw = (data.content || []).map(x => x.text || "").join("");
+    const m = raw.match(/\{[\s\S]*\}/);
+    const parsed = m ? JSON.parse(m[0]) : null;
+    const ideas = (Array.isArray(parsed?.ideas) ? parsed.ideas : []).slice(0, 5)
+      .map(i => ({ title: clip(i?.title, 60), hook: clip(i?.hook, 200), angle: clip(i?.angle, 260), channel: clip(i?.channel, 40), offer: clip(i?.offer, 160) }))
+      .filter(i => i.title && i.hook);
+    if (!ideas.length) throw new Error("No ideas came back");
+    return res.status(200).json({ ideas });
+  } catch (err) {
+    console.error("ideas error:", err.message);
+    return res.status(502).json({ error: "BISHOP couldn't come up with ideas just now. Try again." });
+  }
+}
+
+const ROUTES = { chat: callClaude, gemini: callGemini, openai: callOpenAI, qwen: callQwen, judge: callJudge, dna: callDna, ideas: callIdeas };
 
 export default async function handler(req, res) {
   setCors(req, res);
