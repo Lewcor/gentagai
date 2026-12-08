@@ -5,7 +5,66 @@
 // logo, photos, products). Nothing is saved until the owner presses Save,
 // and the save result (success, partial, or error) is always shown.
 // ═══════════════════════════════════════════════════════════
-import { useState } from "react";
+import { useState, useRef } from "react";
+
+// Dominant brand colors from RGBA pixel data (a logo). Skips see-through pixels
+// and paper-white backgrounds, groups similar shades together (so a gold
+// gradient reads as one gold), and drops specks.
+export function paletteFromPixels(data, max = 4) {
+  const buckets = new Map();
+  for (let i = 0; i < data.length; i += 4) {
+    if (data[i + 3] < 128) continue;
+    const r = data[i], g = data[i + 1], b = data[i + 2];
+    const key = ((r >> 4) << 8) | ((g >> 4) << 4) | (b >> 4);
+    const e = buckets.get(key) || { n: 0, r: 0, g: 0, b: 0 };
+    e.n++; e.r += r; e.g += g; e.b += b;
+    buckets.set(key, e);
+  }
+  const lum = c => (0.299 * c.r + 0.587 * c.g + 0.114 * c.b) / 255;
+  const list = [...buckets.values()]
+    .map(e => ({ n: e.n, r: Math.round(e.r / e.n), g: Math.round(e.g / e.n), b: Math.round(e.b / e.n) }))
+    .sort((x, y) => y.n - x.n);
+  const clusters = [];
+  for (const c of list) {
+    if (lum(c) > 0.93) continue;
+    const hit = clusters.find(o => Math.hypot(o.r - c.r, o.g - c.g, o.b - c.b) < 64);
+    if (hit) hit.w += c.n; else clusters.push({ ...c, w: c.n });
+  }
+  const total = clusters.reduce((s, c) => s + c.w, 0) || 1;
+  return clusters
+    .sort((a, b) => b.w - a.w)
+    .filter(c => c.w / total >= 0.04)
+    .slice(0, max)
+    .map(c => "#" + [c.r, c.g, c.b].map(v => v.toString(16).padStart(2, "0")).join("").toUpperCase());
+}
+
+// Reads a logo image in the browser. Resolves to [] on any failure, never throws.
+function loadPalette(src) {
+  return new Promise(resolve => {
+    if (!src || typeof Image === "undefined") return resolve([]);
+    let done = false;
+    const finish = v => { if (!done) { done = true; resolve(v); } };
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => {
+      try {
+        const S = 96;
+        const w = img.naturalWidth || S, h = img.naturalHeight || S;
+        const k = Math.min(1, S / Math.max(w, h));
+        const cw = Math.max(1, Math.round(w * k)), ch = Math.max(1, Math.round(h * k));
+        const canvas = document.createElement("canvas");
+        canvas.width = cw; canvas.height = ch;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return finish([]);
+        ctx.drawImage(img, 0, 0, cw, ch);
+        finish(paletteFromPixels(ctx.getImageData(0, 0, cw, ch).data));
+      } catch { finish([]); }
+    };
+    img.onerror = () => finish([]);
+    setTimeout(() => finish([]), 7000);
+    img.src = src;
+  });
+}
 
 const MINT = "#4DFFB8";
 const label = { fontSize: 9.5, letterSpacing: 1.4, color: "#82858C", textTransform: "uppercase", marginBottom: 6, fontWeight: 700 };
@@ -25,6 +84,9 @@ export default function BrandDNA({ apiFetch, niches, tones, onSave, isMobile, ac
   const [scan, setScan] = useState(null);       // real scan results (colors, fonts, logos, images, products)
   const [dna, setDna] = useState(null);         // editable fields
   const [colors, setColors] = useState([]);
+  const [suggest, setSuggest] = useState([]);   // other colors found, tap to add
+  const [paletteBusy, setPaletteBusy] = useState(false);
+  const scanId = useRef(0);
   const [fonts, setFonts] = useState([]);
   const [logo, setLogo] = useState("");
   const [keep, setKeep] = useState({});         // product index -> kept?
@@ -35,7 +97,9 @@ export default function BrandDNA({ apiFetch, niches, tones, onSave, isMobile, ac
   async function runScan() {
     const target = url.trim();
     if (!target || scanning) return;
+    const myScan = ++scanId.current;
     setScanning(true); setError(""); setNotice(""); setStatus(null); setScan(null); setDna(null);
+    setColors([]); setSuggest([]);
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), 55000);
     try {
@@ -64,7 +128,17 @@ export default function BrandDNA({ apiFetch, niches, tones, onSave, isMobile, ac
         sourceUrl: data.url,
         host: data.host,
       });
-      setColors(data.scan.colors || []);
+      // Brand colors come from the logo first (the real brand), with whatever the
+      // site's code uses offered as suggestions. If the logo can't be read, fall
+      // back to the site's own colors.
+      const siteColors = data.scan.colors || [];
+      setPaletteBusy(true);
+      loadPalette(data.scan.logoData || data.scan.logos?.[0] || "").then(pal => {
+        if (myScan !== scanId.current) return;
+        if (pal.length) { setColors(pal); setSuggest(siteColors.filter(c => !pal.includes(c))); }
+        else { setColors(siteColors); setSuggest([]); }
+        setPaletteBusy(false);
+      });
       setFonts(data.scan.fonts || []);
       setLogo(data.scan.logos?.[0] || "");
       setKeep(Object.fromEntries((data.scan.products || []).map((_, i) => [i, true])));
@@ -173,7 +247,7 @@ export default function BrandDNA({ apiFetch, niches, tones, onSave, isMobile, ac
           </div>
 
           <div style={box}>
-            <div style={label}>Colors from your site</div>
+            <div style={label}>Brand colors</div>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
               {colors.map(c => (
                 <button key={c} title={`Remove ${c}`} onClick={() => setColors(cs => cs.filter(x => x !== c))}
@@ -181,8 +255,22 @@ export default function BrandDNA({ apiFetch, niches, tones, onSave, isMobile, ac
                   <span style={{ width: 22, height: 22, borderRadius: "50%", background: c, border: "1px solid rgba(255,255,255,.25)" }} />{c} ✕
                 </button>
               ))}
-              {!colors.length && <span style={{ fontSize: 12, color: "#82858C" }}>No colors detected. Add yours below.</span>}
+              {!colors.length && <span style={{ fontSize: 12, color: "#82858C" }}>{paletteBusy ? "Reading your logo colors..." : "No colors detected. Add yours below."}</span>}
             </div>
+            {colors.length > 0 && <div style={{ fontSize: 11, color: "#82858C", marginTop: 8 }}>Taken from your logo. Tap ✕ to remove one.</div>}
+            {suggest.filter(c => !colors.includes(c)).length > 0 && (
+              <div style={{ marginTop: 12 }}>
+                <div style={label}>Also found in your site code (tap to add)</div>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+                  {suggest.filter(c => !colors.includes(c)).map(c => (
+                    <button key={c} onClick={() => setColors(cs => [...cs, c].slice(0, 8))}
+                      style={{ display: "flex", alignItems: "center", gap: 7, padding: "3px 10px 3px 3px", borderRadius: 999, border: "1px dashed rgba(255,255,255,.2)", background: "transparent", color: "#9BA0AC", fontSize: 11, cursor: "pointer" }}>
+                      <span style={{ width: 18, height: 18, borderRadius: "50%", background: c, border: "1px solid rgba(255,255,255,.25)" }} />{c} +
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
             <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
               <input className="inp" value={newHex} placeholder="#B8863A" onChange={e => setNewHex(e.target.value)} onKeyDown={e => { if (e.key === "Enter") addHex(); }} style={{ maxWidth: 140 }} />
               <button className="sm" onClick={addHex} style={{ borderColor: MINT + "55", color: MINT }}>Add color</button>
@@ -199,7 +287,14 @@ export default function BrandDNA({ apiFetch, niches, tones, onSave, isMobile, ac
               <div style={label}>Logo (tap to choose)</div>
               <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
                 {scan.logos.map(l => (
-                  <button key={l} onClick={() => setLogo(l === logo ? "" : l)}
+                  <button key={l} onClick={() => {
+                    const next = l === logo ? "" : l;
+                    setLogo(next);
+                    if (next) {
+                      const src = next === scan.logos[0] && scan.logoData ? scan.logoData : next;
+                      loadPalette(src).then(pal => setSuggest(s => [...new Set([...pal, ...s])]));
+                    }
+                  }}
                     style={{ width: 84, height: 84, borderRadius: 12, padding: 8, cursor: "pointer", background: "rgba(255,255,255,.06)", border: `1.5px solid ${l === logo ? MINT : "rgba(255,255,255,.12)"}` }}>
                     <img src={l} alt="Logo candidate" referrerPolicy="no-referrer" style={{ width: "100%", height: "100%", objectFit: "contain" }}
                       onError={e => { e.currentTarget.style.opacity = 0.2; }} />
