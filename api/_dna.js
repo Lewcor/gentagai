@@ -107,8 +107,14 @@ export async function safeFetch(startUrl, { maxBytes = 1_500_000, timeoutMs = 80
         chunks.push(value);
         if (total >= maxBytes) { try { await reader.cancel(); } catch {} break; }
       }
-      const text = Buffer.concat(chunks.map(c => Buffer.from(c))).toString("utf8").slice(0, maxBytes);
-      return { text, finalUrl: current.toString() };
+      const buffer = Buffer.concat(chunks.map(c => Buffer.from(c)));
+      return {
+        text: buffer.toString("utf8").slice(0, maxBytes),
+        buffer,
+        truncated: total >= maxBytes,
+        contentType: (resp.headers.get("content-type") || "").split(";")[0].trim().toLowerCase(),
+        finalUrl: current.toString(),
+      };
     } finally {
       clearTimeout(timer);
     }
@@ -183,12 +189,15 @@ export function extractColors(cssText, themeColor) {
   const decl = /([\w-]+)\s*:\s*([^;{}]+)/g;
   let m;
   while ((m = decl.exec(cssText))) {
-    if (!COLOR_PROPS.test(m[1].toLowerCase())) continue;
+    const prop = m[1].toLowerCase();
+    if (!COLOR_PROPS.test(prop)) continue;
+    // Sites usually name their real brand colors in variables like --primary or --brand.
+    const w = /^--[\w-]*(primary|brand|accent|main|theme)/.test(prop) ? 6 : 1;
     const val = m[2];
-    for (const h of val.matchAll(/#([0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3})(?![\w-])/g)) bump(normHex(h[1]));
+    for (const h of val.matchAll(/#([0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3})(?![\w-])/g)) bump(normHex(h[1]), w);
     for (const r of val.matchAll(/rgba?\(\s*(\d{1,3})[\s,]+(\d{1,3})[\s,]+(\d{1,3})/gi)) {
       const to = n => Math.min(255, Number(n)).toString(16).padStart(2, "0");
-      bump(to(r[1]) + to(r[2]) + to(r[3]));
+      bump(to(r[1]) + to(r[2]) + to(r[3]), w);
     }
   }
 
@@ -219,6 +228,8 @@ export function extractFonts(cssText, googleFontsHrefs = []) {
   const bump = (name, w = 1) => {
     const n = String(name || "").replace(/["']/g, "").trim();
     if (!n || n.length > 40 || /var\(|\(|fallback|!important/i.test(n)) return;
+    // A real font name has a few letters in a row. This drops "1", "0.5", "12px" and similar junk.
+    if (!/[a-z]{3}/i.test(n) || /^[\d.]/.test(n)) return;
     if (GENERIC_FONTS.has(n.toLowerCase())) return;
     counts.set(n, (counts.get(n) || 0) + w);
   };
@@ -365,6 +376,17 @@ export async function scanSite(rawUrl) {
   const base = page.finalUrl;
   const first = parseSite(page.text, base);
 
+  // The first logo comes back as a data URL so the browser can read its colors
+  // without cross-site image restrictions. Logos only come from the page HTML,
+  // so this can start right away alongside the stylesheets.
+  const logoJob = first.logos[0]
+    ? safeFetch(first.logos[0], { maxBytes: 350_000, timeoutMs: 6000, accept: "image/*" })
+        .then(r => {
+          const ok = /^image\/(png|jpeg|webp|gif|svg\+xml)$/.test(r.contentType);
+          return ok && !r.truncated ? `data:${r.contentType};base64,${r.buffer.toString("base64")}` : "";
+        }).catch(() => "")
+    : Promise.resolve("");
+
   const sheetJobs = first.stylesheetHrefs.map(h =>
     safeFetch(h, { maxBytes: 400_000, timeoutMs: 6000, accept: "text/css,*/*" }).then(r => r.text).catch(() => "")
   );
@@ -374,7 +396,7 @@ export async function scanSite(rawUrl) {
         .then(r => shopifyProducts(r.text, origin)).catch(() => [])
     : Promise.resolve([]);
 
-  const [sheets, shop] = await Promise.all([Promise.all(sheetJobs), shopJob]);
+  const [sheets, shop, logoData] = await Promise.all([Promise.all(sheetJobs), shopJob, logoJob]);
   const full = parseSite(page.text, base, sheets);
 
   const seen = new Set();
@@ -385,7 +407,7 @@ export async function scanSite(rawUrl) {
     return true;
   }).slice(0, 8);
 
-  return { finalUrl: base, host: new URL(base).hostname.replace(/^www\./, ""), ...full, products };
+  return { finalUrl: base, host: new URL(base).hostname.replace(/^www\./, ""), ...full, products, logoData };
 }
 
 // ── BISHOP summary prompt + tolerant JSON reader ──

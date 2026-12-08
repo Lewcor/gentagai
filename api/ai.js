@@ -271,6 +271,7 @@ async function callDna(req, res) {
       colors: scan.colors,
       fonts: scan.fonts,
       logos: scan.logos,
+      logoData: scan.logoData || "",
       images: scan.images,
       products: scan.products,
     },
