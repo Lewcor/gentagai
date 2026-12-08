@@ -10,6 +10,7 @@
 // and has its token ask capped (see _auth.js).
 // ═══════════════════════════════════════════════════════════
 import { setCors, guardCall, capTokens } from "./_auth.js";
+import { scanSite, buildDnaPrompt, parseDnaJson, DnaError } from "./_dna.js";
 
 export const config = { maxDuration: 60 };
 
@@ -213,7 +214,72 @@ async function callJudge(req, res) {
   }
 }
 
-const ROUTES = { chat: callClaude, gemini: callGemini, openai: callOpenAI, qwen: callQwen, judge: callJudge };
+// One-link Business DNA: read a real website (colors, fonts, logo, photos,
+// products) and have BISHOP summarize voice, audience and values from its copy.
+// If the BISHOP summary fails, the real scan still comes back so nothing is lost.
+async function callDna(req, res) {
+  const apiKey = process.env.ANTHROPIC_API_KEY;
+  if (!apiKey) return res.status(500).json({ error: "ANTHROPIC_API_KEY not configured" });
+
+  const { url, niches, tones } = req.body || {};
+  if (typeof url !== "string" || !url.trim() || url.length > 300) {
+    return res.status(400).json({ error: "Enter your website address." });
+  }
+  const nicheList = (Array.isArray(niches) ? niches : []).filter(n => typeof n === "string" && n.length <= 60).slice(0, 30);
+  const toneList = (Array.isArray(tones) ? tones : []).filter(t => typeof t === "string" && /^[a-z_]{1,20}$/.test(t)).slice(0, 10);
+
+  let scan;
+  try {
+    scan = await scanSite(url);
+  } catch (err) {
+    if (err instanceof DnaError) return res.status(err.status).json({ error: err.publicMessage });
+    console.error("brand-dna scan error:", err);
+    return res.status(500).json({ error: "Something went wrong reading that site." });
+  }
+
+  let dna = null;
+  let aiError = null;
+  try {
+    const response = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-api-key": apiKey.trim(),
+        "anthropic-version": "2023-06-01",
+      },
+      body: JSON.stringify({
+        model: "claude-haiku-4-5-20251001",
+        max_tokens: 700,
+        messages: [{ role: "user", content: buildDnaPrompt(scan, nicheList, toneList) }],
+      }),
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data?.error?.message || "BISHOP call failed");
+    dna = parseDnaJson(data.content?.map(b => b.text || "").join("") || "");
+  } catch (err) {
+    console.error("brand-dna summary error:", err.message);
+    aiError = "BISHOP couldn't summarize this site, but the colors, fonts and photos below are real. Fill in the rest yourself.";
+  }
+
+  return res.status(200).json({
+    url: scan.finalUrl,
+    host: scan.host,
+    scan: {
+      title: scan.title,
+      description: scan.description,
+      siteName: scan.siteName,
+      colors: scan.colors,
+      fonts: scan.fonts,
+      logos: scan.logos,
+      images: scan.images,
+      products: scan.products,
+    },
+    dna,
+    aiError,
+  });
+}
+
+const ROUTES = { chat: callClaude, gemini: callGemini, openai: callOpenAI, qwen: callQwen, judge: callJudge, dna: callDna };
 
 export default async function handler(req, res) {
   setCors(req, res);

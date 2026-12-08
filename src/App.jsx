@@ -3,6 +3,7 @@ import { useState, useRef, useEffect, Component } from "react";
 import { createClient } from "@supabase/supabase-js";
 import { ApprovalsPage, CalendarPage, InsightsPage, NextMovesPage, PublishingPage, SettingsPage, ProductAssets, ProductPerformance, parsePiece } from "./Pages";
 import { Canvas, useFrame } from "@react-three/fiber";
+import BrandDNA from "./BrandDNA";
 
 // ─────────────────────────────────────────────
 // Supabase — real accounts, replaces localStorage-only plan state
@@ -2648,6 +2649,77 @@ Keep everything copy-paste ready. No filler, no disclaimers.`;
     setVizFixing(false);
   }
 
+  // ── ONE-LINK BRAND DNA ──
+  // The dedicated Teach BISHOP page opens on the One-link DNA tab; the Copy
+  // sidebar panel keeps its own Paste / Photo / Instagram tabs.
+  useEffect(()=>{
+    if(mode==="learn-brand")setLearnMode("dna");
+    else if(learnMode==="dna")setLearnMode("text");
+  },[mode]);
+
+  function buildDnaMemory(d){
+    const parts=[`BRAND DNA (read from ${d.host||"their website"}).`];
+    if(d.tagline)parts.push(`Tagline: "${d.tagline}".`);
+    if(d.voiceSummary)parts.push(`Voice: ${d.voiceSummary}`);
+    if(d.values?.length)parts.push(`Values: ${d.values.join(", ")}.`);
+    if(d.colors?.length)parts.push(`Brand colors: ${d.colors.join(", ")}.`);
+    if(d.fonts?.length)parts.push(`Fonts: ${d.fonts.join(", ")}.`);
+    if(d.products?.length)parts.push(`Products: ${d.products.slice(0,6).map(p=>p.name).join(", ")}.`);
+    return parts.join(" ").replace(/\s+/g," ").slice(0,900);
+  }
+
+  // Saves the reviewed DNA: brand fields first, then a standing BISHOP Memory
+  // entry (that is what reaches every generation), then the structured details
+  // (colors, fonts, logo, products) which need supabase/brand-dna.sql. Each step
+  // reports its own result so nothing fails silently.
+  async function saveBrandDNA(d,opts={}){
+    if(!session?.user)return{ok:false,error:"Sign in to save your brand DNA."};
+    if(!d.brandName)return{ok:false,error:"Add a brand name first."};
+    const asNew=!!opts.asNew||!activeProfileId;
+    const toneArr=(d.tones||[]).filter(t=>TONES.some(x=>x.id===t)).slice(0,2);
+    const fields={brand_name:d.brandName,niche:d.niche||"",audience:d.audience||"",tones:toneArr.length?toneArr:["hype"],updated_at:new Date().toISOString()};
+
+    let profile;
+    if(asNew){
+      const{data,error}=await supabase.from("brand_profiles").insert({user_id:session.user.id,...fields,keywords:"",goal:""}).select().single();
+      if(error){console.error("saveBrandDNA insert failed:",error);return{ok:false,error:"Couldn't save the brand. Try again."};}
+      profile=data;
+    }else{
+      const{data,error}=await supabase.from("brand_profiles").update(fields).eq("id",activeProfileId).select().single();
+      if(error){console.error("saveBrandDNA update failed:",error);return{ok:false,error:"Couldn't update the brand. Try again."};}
+      profile=data;
+    }
+
+    const memText=buildDnaMemory(d);
+    let memoryOk=true,savedMem=null;
+    const existing=!asNew?brandMemories.find(m=>typeof m.content==="string"&&m.content.startsWith("BRAND DNA")):null;
+    if(existing){
+      const{data,error}=await supabase.from("brand_memories").update({content:memText,active:true}).eq("id",existing.id).select().single();
+      if(error){console.error("saveBrandDNA memory update failed:",error);memoryOk=false;}else savedMem=data;
+    }else{
+      const{data,error}=await supabase.from("brand_memories").insert({user_id:session.user.id,brand_profile_id:profile.id,content:memText,active:true}).select().single();
+      if(error){console.error("saveBrandDNA memory insert failed:",error);memoryOk=false;}else savedMem=data;
+    }
+
+    const dnaBlob={sourceUrl:d.sourceUrl,tagline:d.tagline,values:d.values,colors:d.colors,fonts:d.fonts,logo:d.logo||null,products:d.products,images:d.images,readAt:new Date().toISOString()};
+    const{error:dnaErr}=await supabase.from("brand_profiles").update({dna:dnaBlob}).eq("id",profile.id);
+    if(dnaErr)console.error("saveBrandDNA dna details failed:",dnaErr);
+
+    const finalProfile=dnaErr?profile:{...profile,dna:dnaBlob};
+    setBrandProfiles(p=>asNew?[finalProfile,...p]:p.map(x=>x.id===finalProfile.id?finalProfile:x));
+    if(!asNew&&savedMem)setBrandMemories(m=>existing?m.map(x=>x.id===savedMem.id?savedMem:x):[savedMem,...m]);
+    switchToBrandProfile(finalProfile);
+
+    if(!memoryOk)return{ok:true,dnaStored:false,warning:"Brand saved, but BISHOP Memory didn't update, so generations won't use the new voice yet. Press save again to retry."};
+    if(dnaErr){
+      const missing=/column|schema cache|dna/i.test(dnaErr.message||"");
+      return{ok:true,dnaStored:false,warning:missing
+        ?"Brand and BISHOP Memory saved. To also keep colors, fonts, logo and products, run supabase/brand-dna.sql once in Supabase."
+        :"Brand and BISHOP Memory saved, but colors, fonts and products didn't store. Press save again to retry."};
+    }
+    return{ok:true,dnaStored:true};
+  }
+
   // ── "Learn My Brand" — analyzes real site copy and suggests Brand Brief fields ──
   async function analyzeBrandFromSite(){
     if(!vizResult?.siteCopy)return;
@@ -3797,8 +3869,8 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
                 <div style={{fontSize:13.5,color:"#9591AC",marginTop:8}}>Paste a description, upload a photo, upload your logo, or connect Instagram — BISHOP reads your real voice, never guesses.</div>
               </div>
 
-              <div style={{display:"grid",gridTemplateColumns:isMobile?"1fr 1fr":"repeat(4,1fr)",gap:12,marginBottom:24}}>
-                {[{id:"text",label:"Paste Description"},{id:"photo",label:"Upload Photo"},{id:"logo",label:"Upload Logo"},{id:"instagram",label:"Connect Instagram"}].map(t=>{
+              <div style={{display:"grid",gridTemplateColumns:isMobile?"1fr 1fr":"repeat(5,1fr)",gap:12,marginBottom:24}}>
+                {[{id:"dna",label:"✦ One-link DNA"},{id:"text",label:"Paste Description"},{id:"photo",label:"Upload Photo"},{id:"logo",label:"Upload Logo"},{id:"instagram",label:"Connect Instagram"}].map(t=>{
                   const isLogo=t.id==="logo";
                   const active=learnMode===t.id;
                   const grad=isLogo?"linear-gradient(115deg,#E8C468,#B8863A,#E8C468)":"linear-gradient(115deg,#4DFFB8,#00D4FF,#4DFFB8)";
@@ -3813,6 +3885,10 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
               </div>
 
               <div style={{background:"rgba(255,255,255,.04)",backdropFilter:"blur(16px)",border:"1px solid rgba(255,255,255,.09)",borderRadius:20,padding:22}}>
+                {learnMode==="dna"&&(
+                  <BrandDNA apiFetch={apiFetch} niches={NICHE_PRESETS} tones={TONES} onSave={saveBrandDNA} isMobile={isMobile}
+                    activeBrandName={activeProfileId?(brandProfiles.find(p=>p.id===activeProfileId)?.brand_name||brand):""}/>
+                )}
                 {learnMode==="text"&&(<>
                   <textarea className="inp" rows={5} placeholder="Tell BISHOP about your brand — what you sell, who it's for, how you talk about it..." value={learnText} onChange={e=>setLearnText(e.target.value)} style={{marginBottom:14,resize:"vertical"}}/>
                   <button className="gbtn" disabled={!learnText.trim()||learnAnalyzing} onClick={analyzeBrandFromText} style={{background:"linear-gradient(115deg,#4DFFB8,#00D4FF)",color:"#0A0620"}}>
