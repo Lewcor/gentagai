@@ -2075,6 +2075,51 @@ VISUAL DIRECTION: [one line — what the image or video should show]`;
     }
   }
 
+  // Phase 2b: one picked idea becomes a saved 3-piece campaign kit (post copy,
+  // image prompts, video script). Each piece is its own request so none runs long,
+  // progress shows after each, and finished pieces are saved as they land.
+  const [kitStatus,setKitStatus]=useState("");
+  async function buildIdeaKit(idea){
+    if(!activeProfileId||!session?.user||kitStatus)return;
+    const ch=String(idea.channel||"").toLowerCase();
+    const plat=ch.includes("tiktok")?"tiktok":ch.includes("facebook")?"facebook":ch.includes("email")?"email":"instagram";
+    const ctx=`BRAND: ${brand} | NICHE: ${niche} | AUDIENCE: ${audience||"18-35"} | TONE: ${toneLabel(tone)}${memoryBlock(activeMemoryText)}
+CAMPAIGN IDEA: "${idea.title}" on ${idea.channel||"Instagram"}
+HOOK: ${idea.hook}
+ANGLE: ${idea.angle}
+OFFER: ${idea.offer}`;
+    const steps=[
+      {theme:"Post copy",prompt:`You are GENTAGAI. Write the finished ${idea.channel||"Instagram"} post for this campaign idea. Use the brand's real voice, keep the hook, and make the offer clear.\n${ctx}\nFORMAT:\nHOOK/CAPTION: [full, copy-paste ready]\nCTA: [one line]\nHASHTAGS: [10-15]`},
+      {theme:"Image prompts",prompt:`You are GENTAGAI. Write 3 distinct image prompts for this campaign, ready to paste into an AI image tool. Each one: subject, setting, lighting, camera, mood, and brand colors. No text inside the image.\n${ctx}\nFORMAT:\nPROMPT 1: ...\nPROMPT 2: ...\nPROMPT 3: ...`},
+      {theme:"Video script",prompt:`You are GENTAGAI. Write a 20-30 second vertical video ad script for this campaign.\n${ctx}\nFORMAT:\n[0-3s] HOOK: ...\n[3-12s] SETUP: ...\n[12-22s] PAYOFF: ...\n[22-30s] CTA: ...\nINCLUDE: on-screen text, B-roll shots, audio cue.`},
+    ];
+    setKitStatus("Creating your campaign...");
+    const{data:camp,error:campErr}=await supabase.from("campaigns").insert({
+      media:[],user_id:session.user.id,brand_profile_id:activeProfileId,
+      name:String(idea.title||`${brand} Campaign`).slice(0,80),goal:`${idea.hook} — ${idea.offer}`.slice(0,300),
+      product_name:"",product_desc:"",platforms:[plat],length_days:steps.length,status:"draft",
+    }).select().single();
+    if(campErr||!camp){setKitStatus("");return {ok:false,error:"Couldn't create the campaign. Try again."};}
+    setCampaignsList(c=>[camp,...c]);
+    setActiveCampaign(camp);setCampaignPieces([]);setCampaignError("");
+    const failed=[];
+    for(let i=0;i<steps.length;i++){
+      const st=steps[i];
+      setKitStatus(`Writing ${i+1} of ${steps.length}: ${st.theme}...`);
+      const content=await callAPI(st.prompt);
+      if(!content||content.startsWith("⚠")){failed.push(st.theme);continue;}
+      const{data:piece,error:pe}=await supabase.from("campaign_pieces").insert({
+        user_id:session.user.id,campaign_id:camp.id,day_number:i+1,day_theme:st.theme,content,status:"draft",
+      }).select().single();
+      if(piece)setCampaignPieces(p=>[...p,piece].sort((a,b)=>a.day_number-b.day_number));
+      else{console.error("kit piece save failed:",pe);failed.push(st.theme);}
+    }
+    setKitStatus("");
+    if(failed.length)setCampaignError(`${failed.join(", ")} didn't come through. Open Campaigns and rebuild or add ${failed.length>1?"them":"it"}.`);
+    setMode("campaign");
+    return {ok:true,failed};
+  }
+
   async function openCampaign(camp){
     if(isMobile)setMobileTab("output");
     setActiveCampaign(camp);setCampaignPieces([]);setPieceMetrics({});setMetricsDraft({});
@@ -3896,7 +3941,7 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
                   const d=p.dna||{};
                   const mem=brandMemories.find(m=>m.brand_profile_id===p.id&&typeof m.content==="string"&&m.content.startsWith("BRAND DNA"));
                   const bp={name:p.brand_name||brand,niche:p.niche||"",audience:p.audience||"",tones:Array.isArray(p.tones)?p.tones:[],tagline:d.tagline||"",values:Array.isArray(d.values)?d.values.join(", "):(d.values||""),voice:mem?mem.content:"",products:(d.products||[]).map(x=>({title:x.name||x.title||"",price:x.price||""}))};
-                  return <CampaignIdeas apiFetch={apiFetch} brand={bp} isMobile={isMobile} onUse={idea=>{
+                  return <CampaignIdeas apiFetch={apiFetch} brand={bp} isMobile={isMobile} kitStatus={kitStatus} onBuild={buildIdeaKit} onUse={idea=>{
                     setGoal(`Campaign "${idea.title}": ${idea.angle} Hook: ${idea.hook} Offer: ${idea.offer}${idea.channel?" Channel: "+idea.channel:""}`.slice(0,600));
                     setProductName(String(idea.title||"").slice(0,80));
                     setProductDesc(`${idea.hook} — ${idea.angle} Offer: ${idea.offer}`.slice(0,500));
