@@ -4,6 +4,7 @@ import { createClient } from "@supabase/supabase-js";
 import { ApprovalsPage, CalendarPage, InsightsPage, NextMovesPage, PublishingPage, SettingsPage, ProductAssets, ProductPerformance, parsePiece } from "./Pages";
 import { Canvas, useFrame } from "@react-three/fiber";
 import BrandDNA from "./BrandDNA";
+import CampaignIdeas from "./CampaignIdeas";
 
 // ─────────────────────────────────────────────
 // Supabase — real accounts, replaces localStorage-only plan state
@@ -3889,6 +3890,17 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
                   <BrandDNA apiFetch={apiFetch} niches={NICHE_PRESETS} tones={TONES} onSave={saveBrandDNA} isMobile={isMobile}
                     activeBrandName={activeProfileId?(brandProfiles.find(p=>p.id===activeProfileId)?.brand_name||brand):""}/>
                 )}
+                {learnMode==="dna"&&activeProfileId&&(()=>{
+                  const p=brandProfiles.find(x=>x.id===activeProfileId);
+                  if(!p)return null;
+                  const d=p.dna||{};
+                  const mem=brandMemories.find(m=>m.brand_profile_id===p.id&&typeof m.content==="string"&&m.content.startsWith("BRAND DNA"));
+                  const bp={name:p.brand_name||brand,niche:p.niche||"",audience:p.audience||"",tones:Array.isArray(p.tones)?p.tones:[],tagline:d.tagline||"",values:Array.isArray(d.values)?d.values.join(", "):(d.values||""),voice:mem?mem.content:"",products:(d.products||[]).map(x=>({title:x.name||x.title||"",price:x.price||""}))};
+                  return <CampaignIdeas apiFetch={apiFetch} brand={bp} isMobile={isMobile} onUse={idea=>{
+                    setGoal(`Campaign "${idea.title}": ${idea.angle} Hook: ${idea.hook} Offer: ${idea.offer}${idea.channel?" Channel: "+idea.channel:""}`.slice(0,600));
+                    setMode("copy");
+                  }}/>;
+                })()}
                 {learnMode==="text"&&(<>
                   <textarea className="inp" rows={5} placeholder="Tell BISHOP about your brand — what you sell, who it's for, how you talk about it..." value={learnText} onChange={e=>setLearnText(e.target.value)} style={{marginBottom:14,resize:"vertical"}}/>
                   <button className="gbtn" disabled={!learnText.trim()||learnAnalyzing} onClick={analyzeBrandFromText} style={{background:"linear-gradient(115deg,#4DFFB8,#00D4FF)",color:"#0A0620"}}>
