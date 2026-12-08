@@ -9,8 +9,8 @@
 // Every call: must be signed in, is metered against the user's plan,
 // and has its token ask capped (see _auth.js).
 // ═══════════════════════════════════════════════════════════
-import { setCors, guardCall, capTokens } from "./_auth.js";
-import { scanSite, buildDnaPrompt, parseDnaJson, DnaError } from "./_dna.js";
+import { setCors, guardCall, capTokens, meter } from "./_auth.js";
+import { scanSite, buildDnaPrompt, parseDnaJson, DnaError, safeFetch } from "./_dna.js";
 
 export const config = { maxDuration: 60 };
 
@@ -339,7 +339,110 @@ Return ONLY JSON, no markdown:
   }
 }
 
-const ROUTES = { chat: callClaude, gemini: callGemini, openai: callOpenAI, qwen: callQwen, judge: callJudge, dna: callDna, ideas: callIdeas };
+
+// Photoshoot: one branded shot per call (so no call runs long). The product photo
+// is fetched with the same locked-down fetcher as the site scan, sent to Gemini's
+// image model as a reference, and the result is scored by a quick Claude vision pass.
+// Shot 0 also charges one generation to the plan, enforced here on the server.
+const SHOTS = [
+  { id: "hero", label: "Studio hero", brief: "Clean studio hero shot on a seamless backdrop built from the brand colors, soft key light, subtle shadow, product centered and sharp." },
+  { id: "street", label: "On the street", brief: "Lifestyle shot in a real urban setting at golden hour or night, shallow depth of field, the product clearly the focus, worn or placed naturally." },
+  { id: "detail", label: "Detail close-up", brief: "Tight macro-style close-up showing fabric, stitching, texture and finish, dramatic side light." },
+  { id: "editorial", label: "Editorial", brief: "High-fashion editorial composition with bold lighting and a confident, premium mood, magazine-cover framing." },
+];
+
+async function callShoot(req, res, user) {
+  const gkey = (process.env.GEMINI_API_KEY || "").trim();
+  if (!gkey) return res.status(500).json({ error: "GEMINI_API_KEY not configured" });
+
+  const shotIdx = Number(req.body?.shot);
+  if (!Number.isInteger(shotIdx) || shotIdx < 0 || shotIdx >= SHOTS.length) return res.status(400).json({ error: "Unknown shot." });
+  const shot = SHOTS[shotIdx];
+  const imageUrl = clip(req.body?.imageUrl, 600);
+  if (!/^https:\/\//i.test(imageUrl)) return res.status(400).json({ error: "Pick a product photo first." });
+  const b = req.body?.brand || {};
+  const colors = (Array.isArray(b.colors) ? b.colors : []).filter(c => /^#[0-9a-f]{6}$/i.test(c)).slice(0, 5);
+
+  if (shotIdx === 0) {
+    const m = await meter(user, "generation");
+    if (!m.ok) return res.status(m.status).json(m.body);
+  }
+
+  let ref;
+  try {
+    ref = await safeFetch(imageUrl, { maxBytes: 6_000_000, timeoutMs: 8000, accept: "image/*" });
+  } catch (err) {
+    return res.status(400).json({ error: "Couldn't read that product photo. Pick another." });
+  }
+  const mime = String(ref.contentType || "").split(";")[0].trim().toLowerCase();
+  if (!/^image\/(png|jpeg|webp)$/.test(mime) || ref.truncated || !ref.buffer) {
+    return res.status(400).json({ error: "That photo isn't a PNG, JPG or WebP under 6 MB." });
+  }
+
+  const prompt = `Create a professional product photograph for the brand "${clip(b.name, 60)}" (${clip(b.niche, 40)}).
+Use the attached photo as the exact product reference: keep the same product, shape, color, logo and details. Do not redesign it and do not add any text, captions or watermarks.
+SHOT: ${shot.brief}
+BRAND LOOK: ${colors.length ? "brand colors " + colors.join(", ") + "; " : ""}tone ${clip((Array.isArray(b.tones) ? b.tones.join(", ") : ""), 60) || "bold, premium"}.
+${clip(req.body?.productName, 80) ? "PRODUCT: " + clip(req.body.productName, 80) : ""}
+Output one square 1:1 image.`;
+
+  const model = (process.env.GEMINI_IMAGE_MODEL || "gemini-3.1-flash-image").trim();
+  let outMime = "", outB64 = "";
+  try {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 40000);
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-goog-api-key": gkey },
+      signal: ctrl.signal,
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: prompt }, { inlineData: { mimeType: mime, data: Buffer.from(ref.buffer).toString("base64") } }] }],
+        generationConfig: { responseModalities: ["TEXT", "IMAGE"] },
+      }),
+    }).finally(() => clearTimeout(timer));
+    const data = await r.json();
+    if (!r.ok) throw new Error(data?.error?.message || "Image model error");
+    const parts = data?.candidates?.[0]?.content?.parts || [];
+    const img = parts.map(p => p.inlineData || p.inline_data).find(x => x?.data);
+    if (!img) throw new Error("No image came back");
+    outMime = img.mimeType || img.mime_type || "image/png";
+    outB64 = img.data;
+  } catch (err) {
+    console.error("photoshoot error:", err.message);
+    return res.status(502).json({ error: "The photo studio couldn't finish that shot. Try again." });
+  }
+
+  // Quick, optional scoring. If it fails or is slow, the shot still comes back unscored.
+  let score = null, note = "";
+  const akey = process.env.ANTHROPIC_API_KEY;
+  if (akey) {
+    try {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 9000);
+      const r = await fetch("https://api.anthropic.com/v1/messages", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-api-key": akey.trim(), "anthropic-version": "2023-06-01" },
+        signal: ctrl.signal,
+        body: JSON.stringify({
+          model: "claude-haiku-4-5-20251001", max_tokens: 120,
+          messages: [{ role: "user", content: [
+            { type: "image", source: { type: "base64", media_type: outMime, data: outB64 } },
+            { type: "text", text: `Rate this as a social-media product ad image for a streetwear brand, 1 to 10, on scroll-stopping impact, product clarity and polish. Return ONLY JSON: {"score":7,"note":"one short sentence"}` },
+          ] }],
+        }),
+      }).finally(() => clearTimeout(timer));
+      const d = await r.json();
+      const mm = (d?.content?.[0]?.text || "").match(/\{[\s\S]*\}/);
+      const j = mm ? JSON.parse(mm[0]) : null;
+      const n = Number(j?.score);
+      if (Number.isFinite(n)) { score = Math.max(1, Math.min(10, Math.round(n))); note = clip(j?.note, 140); }
+    } catch (e) { /* unscored is fine */ }
+  }
+
+  return res.status(200).json({ shot: { id: shot.id, label: shot.label }, image: `data:${outMime};base64,${outB64}`, score, note });
+}
+
+const ROUTES = { chat: callClaude, gemini: callGemini, openai: callOpenAI, qwen: callQwen, judge: callJudge, dna: callDna, ideas: callIdeas, shoot: callShoot };
 
 export default async function handler(req, res) {
   setCors(req, res);
@@ -349,5 +452,5 @@ export default async function handler(req, res) {
   if (!route) return res.status(404).json({ error: "Unknown endpoint" });
   const user = await guardCall(req, res);
   if (!user) return;
-  return route(req, res);
+  return route(req, res, user);
 }
