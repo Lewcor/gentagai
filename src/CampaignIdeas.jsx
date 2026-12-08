@@ -8,12 +8,21 @@ import { useState } from "react";
 
 const card = { background: "rgba(255,255,255,.04)", border: "1px solid rgba(255,255,255,.1)", borderRadius: 14, padding: 14, textAlign: "left", cursor: "pointer", color: "#F2F2F5", width: "100%" };
 
-export default function CampaignIdeas({ apiFetch, brand, onUse, isMobile }) {
+export default function CampaignIdeas({ apiFetch, brand, onUse, onBuild, kitStatus, isMobile }) {
   const [focus, setFocus] = useState("");
   const [ideas, setIdeas] = useState([]);
   const [picked, setPicked] = useState(-1);
   const [loading, setLoading] = useState(false);
   const [err, setErr] = useState("");
+  const building = !!kitStatus;
+
+  async function build() {
+    const i = ideas[picked];
+    if (!i || building) return;
+    setErr("");
+    const r = await onBuild(i);
+    if (r && r.ok === false) setErr(r.error || "Couldn't build the campaign.");
+  }
 
   async function run() {
     if (loading) return;
@@ -73,11 +82,16 @@ export default function CampaignIdeas({ apiFetch, brand, onUse, isMobile }) {
               {i.offer && <div style={{ fontSize: 12, color: "#A9ACB4", marginTop: 6 }}><span style={{ color: "#82858C" }}>Offer: </span>{i.offer}</div>}
             </button>
           ))}
-          <button className="gbtn" disabled={picked < 0}
-            onClick={() => { const i = ideas[picked]; if (i) onUse(i); }}
-            style={{ background: "linear-gradient(115deg,#E6C777,#C99A3E)", color: "#1A1205", opacity: picked < 0 ? 0.5 : 1 }}>
-            {picked < 0 ? "Pick an idea" : "Build this campaign"}
+          <button className="gbtn" disabled={picked < 0 || building} onClick={build}
+            style={{ background: "linear-gradient(115deg,#E6C777,#C99A3E)", color: "#1A1205", opacity: picked < 0 || building ? 0.6 : 1 }}>
+            {building ? "⟳ " + kitStatus : picked < 0 ? "Pick an idea" : "Build full campaign (copy, image prompts, video script)"}
           </button>
+          {!building && picked >= 0 && (
+            <button onClick={() => onUse(ideas[picked])}
+              style={{ background: "none", border: "none", color: "#82858C", fontSize: 12, cursor: "pointer", textDecoration: "underline" }}>
+              Or send this idea to the single-post generator
+            </button>
+          )}
         </div>
       )}
     </div>
