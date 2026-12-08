@@ -50,14 +50,13 @@ export default function CampaignIdeas({ apiFetch, brand, onUse, isMobile }) {
       <div style={{ fontSize: 12.5, color: "#A9ACB4", marginBottom: 12 }}>
         BISHOP uses your saved voice, audience and products. Add a focus if you have one, like a product or a drop date.
       </div>
-      <div style={{ display: "flex", gap: 8, flexDirection: isMobile ? "column" : "row" }}>
-        <input className="inp" value={focus} maxLength={300} onChange={e => setFocus(e.target.value)}
-          placeholder="Optional focus: a product, an occasion, or your own idea" style={{ flex: 1 }} />
-        <button className="gbtn" onClick={run} disabled={loading}
-          style={{ background: "linear-gradient(115deg,#4DFFB8,#00D4FF)", color: "#0A0620", minWidth: 150 }}>
-          {loading ? "⟳ Thinking..." : ideas.length ? "New ideas" : "Get 5 ideas"}
-        </button>
-      </div>
+      <input className="inp" value={focus} maxLength={300} onChange={e => setFocus(e.target.value)}
+        placeholder="Optional focus: a product, an occasion, or your own idea"
+        style={{ width: "100%", display: "block", fontSize: 15, padding: "15px 17px", marginBottom: 10, boxSizing: "border-box" }} />
+      <button className="gbtn" onClick={run} disabled={loading}
+        style={{ width: "100%", background: "linear-gradient(115deg,#4DFFB8,#00D4FF)", color: "#0A0620" }}>
+        {loading ? "⟳ Thinking..." : ideas.length ? "New ideas" : "Get 5 ideas"}
+      </button>
       {err && <div style={{ color: "#FF8A8A", fontSize: 12.5, marginTop: 10 }}>{err}</div>}
 
       {ideas.length > 0 && (

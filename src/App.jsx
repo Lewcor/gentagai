@@ -3898,6 +3898,8 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
                   const bp={name:p.brand_name||brand,niche:p.niche||"",audience:p.audience||"",tones:Array.isArray(p.tones)?p.tones:[],tagline:d.tagline||"",values:Array.isArray(d.values)?d.values.join(", "):(d.values||""),voice:mem?mem.content:"",products:(d.products||[]).map(x=>({title:x.name||x.title||"",price:x.price||""}))};
                   return <CampaignIdeas apiFetch={apiFetch} brand={bp} isMobile={isMobile} onUse={idea=>{
                     setGoal(`Campaign "${idea.title}": ${idea.angle} Hook: ${idea.hook} Offer: ${idea.offer}${idea.channel?" Channel: "+idea.channel:""}`.slice(0,600));
+                    setProductName(String(idea.title||"").slice(0,80));
+                    setProductDesc(`${idea.hook} — ${idea.angle} Offer: ${idea.offer}`.slice(0,500));
                     setMode("copy");
                   }}/>;
                 })()}
