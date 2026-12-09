@@ -11,27 +11,35 @@ const lum = h => { const c = hexToRgb(h); return c ? (0.299 * c[0] + 0.587 * c[1
 const inkOn = h => (lum(h) > 0.6 ? "#111" : "#fff");
 
 const PRINT_CSS = `
+.bb-page { --bbp: 56px; width: 100%; max-width: 680px; padding: var(--bbp); box-sizing: border-box; }
+.bb-title { font-size: clamp(26px, 7vw, 34px); }
+.bb-cover-name { font-size: clamp(34px, 11vw, 54px); }
+.bb-cover-inner { min-height: min(760px, 72vh); }
+@media (max-width: 640px) { .bb-page { --bbp: 22px; } }
 @page { size: letter; margin: 0; }
 @media print {
   body * { visibility: hidden !important; }
   .bb-root, .bb-root * { visibility: visible !important; }
   .bb-root { position: absolute !important; left: 0; top: 0; width: 100% !important; height: auto !important; overflow: visible !important; background: #fff !important; padding: 0 !important; }
-  .bb-bar { display: none !important; }
-  .bb-page { page-break-after: always; break-after: page; box-shadow: none !important; margin: 0 !important; width: 8.5in !important; height: 11in !important; }
+  .bb-bar, .bb-note { display: none !important; }
+  .bb-page { --bbp: 0.7in !important; page-break-after: always; break-after: page; box-shadow: none !important; margin: 0 !important; width: 8.5in !important; max-width: none !important; height: 11in !important; min-height: 0 !important; overflow: hidden; }
+  .bb-title { font-size: 34px !important; }
+  .bb-cover-name { font-size: 54px !important; }
+  .bb-cover-inner { min-height: 9in !important; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }`;
 
-function Page({ children, bg = "#fff", color = "#111", pad = 56 }) {
+function Page({ children, bg = "#fff", color = "#111" }) {
   return (
-    <div className="bb-page" style={{ width: 680, minHeight: 880, background: bg, color, padding: pad, margin: "0 auto 24px", boxShadow: "0 8px 40px rgba(0,0,0,.35)", boxSizing: "border-box", position: "relative", overflow: "hidden", fontFamily: "'Inter',-apple-system,Helvetica,sans-serif" }}>
+    <div className="bb-page" style={{ background: bg, color, margin: "0 auto 20px", boxShadow: "0 8px 40px rgba(0,0,0,.35)", position: "relative", overflow: "hidden", fontFamily: "'Inter',-apple-system,Helvetica,sans-serif", wordBreak: "break-word" }}>
       {children}
     </div>
   );
 }
 const H = ({ children, accent }) => <div style={{ fontSize: 11, letterSpacing: 3, textTransform: "uppercase", color: accent, marginBottom: 10, fontWeight: 700 }}>{children}</div>;
-const Big = ({ children, style }) => <div style={{ fontFamily: "'Fraunces',Georgia,serif", fontSize: 34, lineHeight: 1.15, marginBottom: 18, ...style }}>{children}</div>;
+const Big = ({ children, style }) => <div className="bb-title" style={{ fontFamily: "'Fraunces',Georgia,serif", lineHeight: 1.15, marginBottom: 18, ...style }}>{children}</div>;
 
-export default function BrandBook({ apiFetch, brand, plan, onClose, onUpgrade }) {
+export default function BrandBook({ apiFetch, brand, plan, onClose, onUpgrade, onOpenDNA }) {
   const [book, setBook] = useState(null);
   const [state, setState] = useState(plan === "agency" ? "loading" : "locked"); // loading | ready | error | locked
   const [err, setErr] = useState("");
@@ -63,9 +71,13 @@ export default function BrandBook({ apiFetch, brand, plan, onClose, onUpgrade })
   const fonts = brand.fonts || [];
   const images = (brand.images || []).slice(0, 6);
 
+  const missing = [
+    !colors.length && "colors", !fonts.length && "fonts", !brand.logo && "logo", !images.length && "photos",
+  ].filter(Boolean);
+
   const bar = (
-    <div className="bb-bar" style={{ position: "sticky", top: 0, zIndex: 5, display: "flex", gap: 10, alignItems: "center", padding: "12px 16px", background: "#0A0620", borderBottom: "1px solid rgba(255,255,255,.1)" }}>
-      <div style={{ color: "#F2F2F5", fontWeight: 700, fontSize: 14, flex: 1 }}>Brand Book · {brand.name}</div>
+    <div className="bb-bar" style={{ position: "sticky", top: 0, zIndex: 5, display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center", padding: "10px 12px", background: "#0A0620", borderBottom: "1px solid rgba(255,255,255,.1)" }}>
+      <div style={{ color: "#F2F2F5", fontWeight: 700, fontSize: 13, flex: "1 1 140px", minWidth: 0 }}>Brand Book · {brand.name}</div>
       {state === "ready" && <button className="sm" onClick={() => window.print()}>Download PDF</button>}
       {state === "ready" && <button className="sm" onClick={write}>Rewrite words</button>}
       <button className="sm" onClick={onClose}>Close</button>
@@ -95,14 +107,20 @@ export default function BrandBook({ apiFetch, brand, plan, onClose, onUpgrade })
           </div>
         )}
 
+        {state === "ready" && missing.length > 0 && (
+          <div className="bb-note" style={{ maxWidth: 680, margin: "0 auto 16px", background: "rgba(230,199,119,.1)", border: "1px solid rgba(230,199,119,.45)", borderRadius: 12, padding: 14, color: "#F2F2F5", fontSize: 13, lineHeight: 1.55 }}>
+            <b style={{ color: "#E6C777" }}>Missing from your Brand DNA: {missing.join(", ")}.</b> The book fills these in from One-link DNA. Open it, tap Read My Site, then press Update on your brand.
+            {onOpenDNA && <div style={{ marginTop: 10 }}><button className="sm" onClick={onOpenDNA}>Open One-link DNA</button></div>}
+          </div>
+        )}
         {state === "ready" && book && (<>
           {/* 1 Cover */}
-          <Page bg={dark} color="#fff" pad={64}>
-            <div style={{ height: 760, display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
+          <Page bg={dark} color="#fff">
+            <div className="bb-cover-inner" style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", gap: 28 }}>
               <div style={{ fontSize: 11, letterSpacing: 4, color: accent, textTransform: "uppercase" }}>Brand Guidelines</div>
               <div>
                 {brand.logo && <img src={brand.logo} alt="" crossOrigin="anonymous" style={{ maxWidth: 220, maxHeight: 160, objectFit: "contain", marginBottom: 28, display: "block" }} />}
-                <div style={{ fontFamily: "'Fraunces',Georgia,serif", fontSize: 54, lineHeight: 1.05, fontStyle: "italic" }}>{brand.name}</div>
+                <div className="bb-cover-name" style={{ fontFamily: "'Fraunces',Georgia,serif", lineHeight: 1.05, fontStyle: "italic" }}>{brand.name}</div>
                 {brand.tagline && <div style={{ fontSize: 18, color: accent, marginTop: 14 }}>{brand.tagline}</div>}
               </div>
               <div style={{ display: "flex", gap: 6 }}>{colors.slice(0, 5).map(c => <div key={c} style={{ width: 36, height: 8, background: c }} />)}</div>
@@ -125,7 +143,7 @@ export default function BrandBook({ apiFetch, brand, plan, onClose, onUpgrade })
             <Big>How we sound</Big>
             {(brand.tones || []).length > 0 && <div style={{ display: "flex", gap: 8, marginBottom: 16 }}>{brand.tones.map(t => <span key={t} style={{ background: dark, color: "#fff", borderRadius: 99, padding: "6px 14px", fontSize: 12.5 }}>{t}</span>)}</div>}
             <div style={{ fontSize: 15, lineHeight: 1.7, color: "#333", marginBottom: 26 }}>{book.voiceSummary || brand.voice}</div>
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 24 }}>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(220px,1fr))", gap: 24 }}>
               <div><H accent="#16a34a">We do</H>{book.dos.map((d, i) => <div key={i} style={{ fontSize: 13.5, lineHeight: 1.5, padding: "8px 0", borderBottom: "1px solid #eee" }}>✓ {d}</div>)}</div>
               <div><H accent="#dc2626">We don't</H>{book.donts.map((d, i) => <div key={i} style={{ fontSize: 13.5, lineHeight: 1.5, padding: "8px 0", borderBottom: "1px solid #eee" }}>✕ {d}</div>)}</div>
             </div>
@@ -136,7 +154,7 @@ export default function BrandBook({ apiFetch, brand, plan, onClose, onUpgrade })
             <H accent={accent}>03 · Color</H>
             <Big>Our palette</Big>
             {colors.length === 0 ? <div style={{ color: "#777" }}>No colors saved yet. Add them in One-link DNA.</div> : (
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14 }}>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(150px,1fr))", gap: 14 }}>
                 {colors.slice(0, 6).map(c => { const rgb = hexToRgb(c); return (
                   <div key={c} style={{ border: "1px solid #e5e5e5", borderRadius: 10, overflow: "hidden" }}>
                     <div style={{ height: 110, background: c, color: inkOn(c), padding: 12, fontSize: 12, display: "flex", alignItems: "flex-end" }}>{c.toUpperCase()}</div>
@@ -158,7 +176,7 @@ export default function BrandBook({ apiFetch, brand, plan, onClose, onUpgrade })
               </div>))}
             <Big style={{ marginTop: 30 }}>Logo</Big>
             {brand.logo ? (
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14 }}>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(150px,1fr))", gap: 14 }}>
                 <div style={{ background: "#f6f6f6", borderRadius: 10, padding: 24, display: "flex", justifyContent: "center" }}><img src={brand.logo} alt="" crossOrigin="anonymous" style={{ maxWidth: "100%", maxHeight: 110, objectFit: "contain" }} /></div>
                 <div style={{ background: dark, borderRadius: 10, padding: 24, display: "flex", justifyContent: "center" }}><img src={brand.logo} alt="" crossOrigin="anonymous" style={{ maxWidth: "100%", maxHeight: 110, objectFit: "contain" }} /></div>
               </div>
@@ -172,7 +190,7 @@ export default function BrandBook({ apiFetch, brand, plan, onClose, onUpgrade })
               <H accent={accent}>05 · Imagery</H>
               <Big>The look</Big>
               {book.imagery && <div style={{ fontSize: 15, lineHeight: 1.7, color: "#333", marginBottom: 22 }}>{book.imagery}</div>}
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 10 }}>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(110px,1fr))", gap: 10 }}>
                 {images.map((u, i) => <img key={i} src={u} alt="" crossOrigin="anonymous" style={{ width: "100%", aspectRatio: "1/1", objectFit: "cover", borderRadius: 8 }} />)}
               </div>
             </Page>

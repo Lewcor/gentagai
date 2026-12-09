@@ -3521,7 +3521,7 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
         const mem=brandMemories.find(m=>m.brand_profile_id===p.id&&typeof m.content==="string"&&m.content.startsWith("BRAND DNA"));
         const toneNames=(Array.isArray(p.tones)?p.tones:[]).map(id=>(TONES.find(t=>t.id===id)||{}).label||id).filter(Boolean);
         const bk={name:p.brand_name||brand,niche:p.niche||niche,tagline:d.tagline||"",audience:p.audience||audience,tones:toneNames,voice:mem?mem.content:"",values:Array.isArray(d.values)?d.values:(d.values?String(d.values).split(","):[]),colors:Array.isArray(d.colors)?d.colors:[],fonts:Array.isArray(d.fonts)?d.fonts:[],logo:d.logo||"",images:Array.isArray(d.images)?d.images:[],products:(d.products||[]).map(x=>x.name||x.title||"").filter(Boolean)};
-        return <BrandBook apiFetch={apiFetch} brand={bk} plan={plan} onClose={()=>setShowBook(false)} onUpgrade={()=>{setShowBook(false);setScreen("pricing");}}/>;
+        return <BrandBook apiFetch={apiFetch} brand={bk} plan={plan} onClose={()=>setShowBook(false)} onUpgrade={()=>{setShowBook(false);setScreen("pricing");}} onOpenDNA={()=>{setShowBook(false);setActiveWorkspace("brand");setMode("learn-brand");}}/>;
       })()}
       {upgradeModal&&<UpgradeModal featureName={upgradeModal} onClose={()=>setUpgradeModal(null)} onUpgrade={()=>{setUpgradeModal(null);setScreen("pricing");}}/>}
 
