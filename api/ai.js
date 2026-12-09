@@ -442,7 +442,66 @@ Output one square 1:1 image.`;
   return res.status(200).json({ shot: { id: shot.id, label: shot.label }, image: `data:${outMime};base64,${outB64}`, score, note });
 }
 
-const ROUTES = { chat: callClaude, gemini: callGemini, openai: callOpenAI, qwen: callQwen, judge: callJudge, dna: callDna, ideas: callIdeas, shoot: callShoot };
+
+// Brand Book: BISHOP writes the words for a brand guidelines document (story, voice
+// do's and don'ts, sample posts). Agency plan only, checked on the server so the
+// content can't be pulled from the browser on a lower plan.
+async function callBook(req, res, user) {
+  const apiKey = process.env.ANTHROPIC_API_KEY;
+  if (!apiKey) return res.status(500).json({ error: "ANTHROPIC_API_KEY not configured" });
+  const m = await meter(user, "peek");
+  if (!m.ok) return res.status(m.status).json(m.body);
+  if (m.body?.plan !== "agency") return res.status(403).json({ error: "agency_required", message: "The Brand Book is part of the Agency plan." });
+
+  const b = req.body?.brand || {};
+  const name = clip(b.name, 80);
+  if (!name) return res.status(400).json({ error: "Save a brand first." });
+  const products = (Array.isArray(b.products) ? b.products : []).slice(0, 8).map(p => clip(p, 80)).filter(Boolean);
+
+  const prompt = `You are BISHOP, a senior brand strategist writing the words for a brand guidelines book. Be specific to THIS brand, in a confident, human voice. No filler, no generic marketing talk.
+
+BRAND: ${name}
+NICHE: ${clip(b.niche, 60)}
+TAGLINE: ${clip(b.tagline, 120)}
+AUDIENCE: ${clip(b.audience, 200)}
+TONE: ${(Array.isArray(b.tones) ? b.tones : []).map(t => clip(t, 20)).filter(Boolean).join(", ")}
+VOICE NOTES: ${clip(b.voice, 700)}
+VALUES: ${clip(b.values, 200)}
+PRODUCTS: ${products.join("; ") || "none listed"}
+
+Return ONLY JSON, no markdown:
+{"story":"2-3 sentence brand story","positioning":"one sentence: who it is for, what it stands for, why it is different","voiceSummary":"2 sentences on how the brand sounds","dos":["5 short voice do's"],"donts":["5 short voice don'ts"],"samples":[{"channel":"Instagram caption","text":"..."},{"channel":"Email subject + preview","text":"..."},{"channel":"Product description","text":"..."}],"imagery":"2 sentences on the photo and video look"}`;
+
+  try {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 50000);
+    const response = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-api-key": apiKey.trim(), "anthropic-version": "2023-06-01" },
+      signal: ctrl.signal,
+      body: JSON.stringify({ model: "claude-sonnet-4-6", max_tokens: 1600, messages: [{ role: "user", content: prompt }] }),
+    }).finally(() => clearTimeout(timer));
+    const data = await response.json();
+    if (!response.ok) throw new Error(data?.error?.message || "BISHOP call failed");
+    const raw = (data.content || []).map(x => x.text || "").join("");
+    const mm = raw.match(/\{[\s\S]*\}/);
+    const j = mm ? JSON.parse(mm[0]) : null;
+    const list = (v, n) => (Array.isArray(v) ? v : []).slice(0, n).map(x => clip(x, 140)).filter(Boolean);
+    const book = {
+      story: clip(j?.story, 500), positioning: clip(j?.positioning, 300), voiceSummary: clip(j?.voiceSummary, 400),
+      dos: list(j?.dos, 5), donts: list(j?.donts, 5),
+      samples: (Array.isArray(j?.samples) ? j.samples : []).slice(0, 3).map(x => ({ channel: clip(x?.channel, 40), text: clip(x?.text, 400) })).filter(x => x.text),
+      imagery: clip(j?.imagery, 300),
+    };
+    if (!book.story || !book.dos.length) throw new Error("Incomplete book");
+    return res.status(200).json({ book });
+  } catch (err) {
+    console.error("book error:", err.message);
+    return res.status(502).json({ error: "BISHOP couldn't write the book just now. Try again." });
+  }
+}
+
+const ROUTES = { chat: callClaude, gemini: callGemini, openai: callOpenAI, qwen: callQwen, judge: callJudge, dna: callDna, ideas: callIdeas, shoot: callShoot, book: callBook };
 
 export default async function handler(req, res) {
   setCors(req, res);

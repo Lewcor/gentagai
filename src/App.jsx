@@ -6,6 +6,7 @@ import { Canvas, useFrame } from "@react-three/fiber";
 import BrandDNA from "./BrandDNA";
 import CampaignIdeas from "./CampaignIdeas";
 import Photoshoot from "./Photoshoot";
+import BrandBook from "./BrandBook";
 
 // ─────────────────────────────────────────────
 // Supabase — real accounts, replaces localStorage-only plan state
@@ -2080,6 +2081,7 @@ VISUAL DIRECTION: [one line — what the image or video should show]`;
   // image prompts, video script). Each piece is its own request so none runs long,
   // progress shows after each, and finished pieces are saved as they land.
   const [kitStatus,setKitStatus]=useState("");
+  const [showBook,setShowBook]=useState(false);
   async function buildIdeaKit(idea){
     if(!activeProfileId||!session?.user||kitStatus)return;
     const ch=String(idea.channel||"").toLowerCase();
@@ -3513,6 +3515,14 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
       `}</style>
 
       {/* UPGRADE MODAL */}
+      {showBook&&(()=>{
+        const p=brandProfiles.find(x=>x.id===activeProfileId)||{};
+        const d=p.dna||{};
+        const mem=brandMemories.find(m=>m.brand_profile_id===p.id&&typeof m.content==="string"&&m.content.startsWith("BRAND DNA"));
+        const toneNames=(Array.isArray(p.tones)?p.tones:[]).map(id=>(TONES.find(t=>t.id===id)||{}).label||id).filter(Boolean);
+        const bk={name:p.brand_name||brand,niche:p.niche||niche,tagline:d.tagline||"",audience:p.audience||audience,tones:toneNames,voice:mem?mem.content:"",values:Array.isArray(d.values)?d.values:(d.values?String(d.values).split(","):[]),colors:Array.isArray(d.colors)?d.colors:[],fonts:Array.isArray(d.fonts)?d.fonts:[],logo:d.logo||"",images:Array.isArray(d.images)?d.images:[],products:(d.products||[]).map(x=>x.name||x.title||"").filter(Boolean)};
+        return <BrandBook apiFetch={apiFetch} brand={bk} plan={plan} onClose={()=>setShowBook(false)} onUpgrade={()=>{setShowBook(false);setScreen("pricing");}}/>;
+      })()}
       {upgradeModal&&<UpgradeModal featureName={upgradeModal} onClose={()=>setUpgradeModal(null)} onUpgrade={()=>{setUpgradeModal(null);setScreen("pricing");}}/>}
 
       {/* VAULT PICKER MODAL */}
@@ -3758,6 +3768,9 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
                       </div>
                     );
                   })()}
+                  <button onClick={()=>setShowBook(true)} style={{marginTop:16,padding:"10px 18px",borderRadius:12,border:"1px solid rgba(230,199,119,.5)",background:"rgba(230,199,119,.08)",color:"#E6C777",fontSize:13,fontWeight:600,cursor:"pointer"}}>
+                    📘 Brand Book {plan==="agency"?"":"· Agency"}
+                  </button>
                 </div>
                 {!isMobile&&(
                   <div style={{display:"flex",alignItems:"center",gap:10,flexShrink:0}}>

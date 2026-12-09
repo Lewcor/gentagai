@@ -12,6 +12,7 @@
     { "source": "/api/brand-dna", "destination": "/api/ai?p=dna" },
     { "source": "/api/campaign-ideas", "destination": "/api/ai?p=ideas" },
     { "source": "/api/photoshoot", "destination": "/api/ai?p=shoot" },
+    { "source": "/api/brand-book", "destination": "/api/ai?p=book" },
     { "source": "/api/use-generation", "destination": "/api/account?a=use-generation" },
     { "source": "/api/redeem-code", "destination": "/api/account?a=redeem-code" },
     { "source": "/api/claim-purchase", "destination": "/api/account?a=claim-purchase" },
