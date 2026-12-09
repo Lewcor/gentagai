@@ -723,8 +723,10 @@ export function ProductPerformance({ supabase, session, product, gold, onNavigat
 // ═══════════════════════════════════════════════════════════
 // PRODUCT CHAMBER — Assets tab
 // ═══════════════════════════════════════════════════════════
-export function ProductAssets({ supabase, session, product, activeProfileId, gold, onProductUpdated, onNavigate }) {
+export function ProductAssets({ supabase, session, product, activeProfileId, gold, onProductUpdated, onNavigate, onUpload }) {
   const [assets, setAssets] = useState([]);
+  const [videos, setVideos] = useState([]);
+  const [upBusy, setUpBusy] = useState(false);
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState("");
@@ -733,8 +735,25 @@ export function ProductAssets({ supabase, session, product, activeProfileId, gol
   useEffect(() => {
     if (!uid || !activeProfileId) { setLoading(false); return; }
     supabase.from("brand_vault_assets").select("*").eq("brand_profile_id", activeProfileId).order("created_at", { ascending: false })
-      .then(({ data }) => { setAssets((data || []).filter(a => /^image\//.test(a.file_type || "") || /\.(png|jpe?g|webp|gif)$/i.test(a.url || ""))); setLoading(false); });
+      .then(({ data }) => { const all = data || []; setAssets(all.filter(a => /^image\//.test(a.file_type || "") || /\.(png|jpe?g|webp|gif)$/i.test(a.url || ""))); setVideos(all.filter(a => /^video\//.test(a.file_type || "") || /\.(mp4|mov|webm|m4v)$/i.test(a.url || ""))); setLoading(false); });
   }, [supabase, uid, activeProfileId]);
+
+  // Upload straight from here: an image becomes this product's main image (and lands in the
+  // Brand Vault); a video lands in the Brand Vault and shows under Videos below.
+  async function upload(file, kind) {
+    if (!file || !onUpload || upBusy) return;
+    setErr("");
+    if (kind === "image" && !/^image\/(png|jpeg|webp)$/.test(file.type)) { setErr("Use a PNG, JPG or WebP image."); return; }
+    if (kind === "image" && file.size > 10 * 1024 * 1024) { setErr("That image is over 10 MB. Use a smaller one."); return; }
+    if (kind === "video" && !/^video\//.test(file.type)) { setErr("Choose a video file."); return; }
+    if (kind === "video" && file.size > 50 * 1024 * 1024) { setErr("That video is over 50 MB. Trim or compress it first."); return; }
+    setUpBusy(true);
+    const row = await onUpload(file, kind === "video" ? "video" : "product");
+    if (!row) { setErr("Upload didn't go through. Try again."); setUpBusy(false); return; }
+    if (kind === "video") setVideos(v => [row, ...v]);
+    else { setAssets(a => [row, ...a]); await setImage(row.url); }
+    setUpBusy(false);
+  }
 
   async function setImage(url) {
     setBusy(url || "clear"); setErr("");
@@ -756,6 +775,17 @@ export function ProductAssets({ supabase, session, product, activeProfileId, gol
           {product.image_url && <button className="sm" disabled={!!busy} onClick={() => setImage(null)} style={{ marginTop: 10, borderColor: "#ff6a6a44", color: "#ff6a6a" }}>Remove image</button>}
         </div>
       </div>
+      <div style={{ ...card, display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap", marginBottom: 16 }}>
+        <label className="sm" style={{ cursor: upBusy ? "default" : "pointer", opacity: upBusy ? 0.6 : 1, textAlign: "center" }}>
+          {upBusy ? "⟳ Uploading..." : "+ Upload image"}
+          <input type="file" accept="image/png,image/jpeg,image/webp" disabled={upBusy} style={{ display: "none" }} onChange={e => { const f = e.target.files?.[0]; e.target.value = ""; upload(f, "image"); }} />
+        </label>
+        <label className="sm" style={{ cursor: upBusy ? "default" : "pointer", opacity: upBusy ? 0.6 : 1, textAlign: "center" }}>
+          {upBusy ? "⟳ Uploading..." : "+ Upload video"}
+          <input type="file" accept="video/*" disabled={upBusy} style={{ display: "none" }} onChange={e => { const f = e.target.files?.[0]; e.target.value = ""; upload(f, "video"); }} />
+        </label>
+        <div style={{ fontSize: 12, color: "#6B6F7A", flex: 1, minWidth: 160 }}>Images become this product's main photo (up to 10 MB). Videos save to your Brand Vault (up to 50 MB).</div>
+      </div>
       <div style={{ fontSize: 11, letterSpacing: 2, color: gold, textTransform: "uppercase", marginBottom: 10 }}>From your Brand Vault</div>
       {loading ? <div style={{ fontSize: 13, color: "#565A64" }}>Loading…</div>
         : assets.length === 0 ? <Empty action="Open Brand Vault" onAction={() => onNavigate("brand-vault")}>No images in your Brand Vault yet. Add some there and pick one here.</Empty>
@@ -767,6 +797,12 @@ export function ProductAssets({ supabase, session, product, activeProfileId, gol
               </button>
             ))}
           </div>}
+      {videos.length > 0 && (<>
+        <div style={{ fontSize: 11, letterSpacing: 2, color: gold, textTransform: "uppercase", margin: "18px 0 10px" }}>Videos</div>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(160px,1fr))", gap: 10 }}>
+          {videos.map(v => (<video key={v.id} src={v.url} controls preload="metadata" style={{ width: "100%", borderRadius: 12, background: "#000", aspectRatio: "16/9" }} />))}
+        </div>
+      </>)}
     </div>
   );
 }

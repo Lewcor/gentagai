@@ -4216,7 +4216,7 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
                   ))}
                 </div>
 
-                {productChamberTab==="assets"&&<><ProductAssets supabase={supabase} session={session} product={activeProduct} activeProfileId={activeProfileId} gold={gold} onProductUpdated={d=>setProducts(ps=>ps.map(x=>x.id===d.id?d:x))} onNavigate={navToPage}/>
+                {productChamberTab==="assets"&&<><ProductAssets supabase={supabase} session={session} product={activeProduct} activeProfileId={activeProfileId} gold={gold} onProductUpdated={d=>setProducts(ps=>ps.map(x=>x.id===d.id?d:x))} onNavigate={navToPage} onUpload={uploadToVault}/>
                   <Photoshoot apiFetch={apiFetch} product={activeProduct} isMobile={isMobile}
                     brand={(()=>{const p=brandProfiles.find(x=>x.id===activeProfileId)||{};const d=p.dna||{};return{name:p.brand_name||brand,niche:p.niche||niche,colors:Array.isArray(d.colors)?d.colors:[],tones:Array.isArray(p.tones)?p.tones:[]};})()}
                     onSave={async(dataUrl,name)=>{const blob=await (await fetch(dataUrl)).blob();const f=new File([blob],name,{type:blob.type||"image/png"});return await uploadToVault(f,"product");}}/>
