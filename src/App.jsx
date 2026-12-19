@@ -7,7 +7,7 @@ import BrandDNA from "./BrandDNA";
 import CampaignIdeas from "./CampaignIdeas";
 import Photoshoot from "./Photoshoot";
 import BrandBook from "./BrandBook";
-import { HomeView, Icon } from "./ui";
+import { HomeView, Icon, PricingView, UpgradeDialog } from "./ui";
 
 // ─────────────────────────────────────────────
 // Supabase — real accounts, replaces localStorage-only plan state
@@ -1057,140 +1057,14 @@ function BishopCoreOrb({size=220}){
 // PRICING PAGE
 // ─────────────────────────────────────────────
 function PricingPage({onSelect,currentPlan,billing,setBilling}){
-  const plans=["free","pro","agency"];
-  const highlights={free:"Perfect to explore",pro:"Most popular — full power",agency:"For teams & client work"};
-  const [agencyCode,setAgencyCode]=useState("");
-  return(
-    <div style={{minHeight:"100vh",background:"linear-gradient(160deg,#0a1628 0%,#0d1e38 100%)",display:"flex",flexDirection:"column",alignItems:"center",padding:"40px 20px 60px",fontFamily:"'Inter',-apple-system,'Helvetica Neue',sans-serif"}}>
-      <style>{`@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,500;9..144,600&family=Inter:wght@300;400;500;600;700&family=Syne:wght@700;800&display=swap');html,body,#root{height:100%;margin:0;padding:0;}
-        @media(max-width:768px){
-        .gbtn{border:none;font-family:'Inter',-apple-system,'Helvetica Neue',sans-serif;font-weight:600;font-size:14px;letter-spacing:-.005em;text-transform:none;padding:15px 0;cursor:pointer;transition:transform .25s cubic-bezier(.16,1,.3,1),filter .2s,box-shadow .25s;width:100%;border-radius:12px;position:relative;overflow:hidden;box-shadow:0 8px 24px -10px rgba(0,0,0,.6);}
-        .inp{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.1);color:#F4F3FB;font-family:'Inter',-apple-system,'Helvetica Neue',sans-serif;font-size:15px;padding:14px 16px;width:100%;outline:none;transition:border-color .2s,box-shadow .2s;border-radius:12px;}
-        .ctc{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);padding:16px 18px;cursor:pointer;transition:all .2s;border-radius:14px;}
-        .chip{display:flex;align-items:center;border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.03);color:#ABA8BF;font-size:13.5px;letter-spacing:0;padding:12px 16px;cursor:pointer;gap:8px;transition:all .2s;border-radius:12px;}
-        .mbtn{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.09);color:#A29FB8;font-family:'Inter',-apple-system,'Helvetica Neue',sans-serif;font-size:13px;font-weight:500;letter-spacing:0;text-transform:none;padding:10px 16px;cursor:pointer;transition:all .2s;border-radius:10px;}
-        .sm{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.1);color:#A29FB8;font-family:'Inter',-apple-system,'Helvetica Neue',sans-serif;font-size:12px;font-weight:500;letter-spacing:0;text-transform:none;padding:8px 14px;cursor:pointer;transition:all .2s;border-radius:10px;}
-        .toolc{display:flex;align-items:center;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.03);color:#ABA8BF;font-size:13.5px;padding:12px 16px;cursor:pointer;gap:7px;transition:all .2s;border-radius:12px;}
-        .nt{font-family:'Inter',-apple-system,'Helvetica Neue',sans-serif;font-size:12px;padding:6px 12px;background:transparent;border:1px solid rgba(255,255,255,.1);color:#A29FB8;cursor:pointer;transition:all .15s;letter-spacing:0;border-radius:10px;}
-        }*{box-sizing:border-box;margin:0;padding:0;}`}</style>
-
-      {/* Logo */}
-      <div style={{textAlign:"center",marginBottom:48}}>
-        <div style={{display:"flex",alignItems:"center",justifyContent:"center",gap:10,marginBottom:12}}>
-          <div style={{fontFamily:"'Syne',sans-serif",fontWeight:800,fontSize:32,letterSpacing:3,color:"#fff"}}>GENTAGAI</div>
-        </div>
-        <div style={{fontSize:12,letterSpacing:5,color:"#6B6F7A",textTransform:"uppercase",marginBottom:20}}>gentagai.com — AI Marketing Engine</div>
-        <div style={{fontFamily:"'Syne',sans-serif",fontWeight:700,fontSize:32,color:"#fff",lineHeight:1.2,maxWidth:480,margin:"0 auto"}}>
-          The engine that makes every brand go viral.
-        </div>
-        <div style={{fontSize:15,color:"#82858C",marginTop:12,letterSpacing:.5}}>Copy · Images · Video Ads · A/B Testing · SEO — all in one engine.</div>
-      </div>
-
-      {/* Billing Toggle */}
-      <div style={{display:"flex",alignItems:"center",gap:12,marginBottom:36,background:"#15181D",border:"1px solid #2A2D33",borderRadius:99,padding:"6px 8px"}}>
-        <button onClick={()=>setBilling("monthly")} style={{padding:"7px 20px",borderRadius:99,border:"none",background:billing==="monthly"?"#24272E":"transparent",color:billing==="monthly"?"#fff":"#82858C",fontSize:14,letterSpacing:2,textTransform:"uppercase",cursor:"pointer",fontFamily:"inherit",transition:"all .2s"}}>Monthly</button>
-        <button onClick={()=>setBilling("yearly")} style={{padding:"7px 20px",borderRadius:99,border:"none",background:billing==="yearly"?"#24272E":"transparent",color:billing==="yearly"?"#fff":"#82858C",fontSize:14,letterSpacing:2,textTransform:"uppercase",cursor:"pointer",fontFamily:"inherit",transition:"all .2s"}}>
-          Yearly <span style={{fontSize:12,color:"#00ff88",marginLeft:4}}>SAVE UP TO 43%</span>
-        </button>
-      </div>
-
-      {/* Plan Cards */}
-      <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(260px,1fr))",gap:16,width:"100%",maxWidth:860,marginBottom:40}}>
-        {plans.map(pid=>{
-          const plan=PLANS[pid];
-          const isCurrentPlan=currentPlan===pid;
-          const price=billing==="yearly"&&pid!=="free"?plan.priceYear:plan.price;
-          const isFeatured=pid==="pro";
-          return(
-            <div key={pid} style={{background:isFeatured?"#172236":"#08090B",border:`1px solid ${isFeatured?plan.color+"55":"#24272E"}`,borderRadius:12,padding:"28px 24px",position:"relative",display:"flex",flexDirection:"column"}}>
-              {isFeatured&&<div style={{position:"absolute",top:-12,left:"50%",transform:"translateX(-50%)",background:plan.color,color:"#000",fontSize:12,letterSpacing:3,padding:"4px 16px",borderRadius:99,textTransform:"uppercase",fontWeight:500,whiteSpace:"nowrap"}}>MOST POPULAR</div>}
-              <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:16}}>
-                <div>
-                  <div style={{fontSize:11,letterSpacing:4,color:plan.color,textTransform:"uppercase",marginBottom:6}}>{plan.badge}</div>
-                  <div style={{fontFamily:"'Syne',sans-serif",fontWeight:800,fontSize:24,color:"#fff"}}>{plan.name}</div>
-                </div>
-                <div style={{textAlign:"right"}}>
-                  <div style={{fontFamily:"'Syne',sans-serif",fontWeight:700,fontSize:32,color:"#fff"}}>{price===0?"Free":`$${price}`}</div>
-                  {price>0&&<div style={{fontSize:12,color:"#6B6F7A"}}>/ mo{billing==="yearly"?" billed yearly":""}</div>}
-                  {billing==="yearly"&&pid!=="free"&&plan.priceYearTotal&&(
-                    <div style={{fontSize:11,color:"#00ff88",marginTop:2}}>${plan.priceYearTotal}/yr · save {Math.round((1-plan.priceYearTotal/(plan.price*12))*100)}%</div>
-                  )}
-                </div>
-              </div>
-              <div style={{fontSize:13,color:"#82858C",marginBottom:20,fontStyle:"italic"}}>{highlights[pid]}</div>
-              <div style={{flex:1,marginBottom:24}}>
-                {plan.features.map((f,i)=>(
-                  <div key={i} style={{display:"flex",alignItems:"flex-start",gap:8,marginBottom:8}}>
-                    <div style={{width:14,height:14,borderRadius:"50%",background:plan.color+"22",border:`1px solid ${plan.color}44`,display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0,marginTop:1}}>
-                      <div style={{width:4,height:4,borderRadius:"50%",background:plan.color}}/>
-                    </div>
-                    <span style={{fontSize:14,color:"#bccfe0",lineHeight:1.5}}>{f}</span>
-                  </div>
-                ))}
-                {plan.locked.length>0&&plan.locked.slice(0,3).map((f,i)=>(
-                  <div key={i} style={{display:"flex",alignItems:"flex-start",gap:8,marginBottom:8,opacity:.3}}>
-                    <div style={{width:14,height:14,borderRadius:"50%",border:"1px solid #565A64",display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0,marginTop:1}}>
-                      <div style={{fontSize:12,color:"#82858C",lineHeight:1}}>—</div>
-                    </div>
-                    <span style={{fontSize:14,color:"#82858C",lineHeight:1.5}}>{f}</span>
-                  </div>
-                ))}
-              </div>
-              {pid==="agency"&&(
-                <div style={{marginBottom:8}}>
-                  <input
-                    placeholder="Have a staff code? Enter it here"
-                    value={agencyCode}
-                    onChange={e=>setAgencyCode(e.target.value)}
-                    style={{width:"100%",padding:"14px 16px",background:"#0E1013",border:"1px solid #45484F",color:"#ddd",fontFamily:"'Inter',-apple-system,'Helvetica Neue',sans-serif",fontSize:14,letterSpacing:"0.06em",outline:"none",borderRadius:6,marginBottom:4}}
-                  />
-                  {agencyCode&&<div style={{fontSize:12,color:"#7c83fd",letterSpacing:1}}>↑ Enter code then click below</div>}
-                </div>
-              )}
-              <button onClick={()=>onSelect(pid,billing,pid==="agency"?agencyCode:null)} style={{width:"100%",padding:"13px 0",border:`1px solid ${isFeatured||isCurrentPlan?plan.color:plan.color+"44"}`,background:isFeatured?plan.color:"transparent",color:isFeatured?"#000":plan.color,fontSize:14,letterSpacing:3,textTransform:"uppercase",cursor:"pointer",fontFamily:"inherit",fontWeight:500,transition:"all .2s",borderRadius:6}}>
-                {isCurrentPlan?"Current Plan":pid==="free"?"Start Free":agencyCode&&pid==="agency"?"Activate Staff Code":`Subscribe — $${price}/mo`}
-              </button>
-              {pid!=="free"&&<div style={{fontSize:12,color:"#565A64",textAlign:"center",marginTop:8,letterSpacing:.5}}>Powered by Stripe · Cancel anytime</div>}
-            </div>
-          );
-        })}
-      </div>
-
-      {/* Feature compare strip */}
-      <div style={{width:"100%",maxWidth:860,background:"#08090B",border:"1px solid #24272E",borderRadius:10,padding:"20px 24px",marginBottom:32}}>
-        <div style={{fontSize:11,letterSpacing:4,color:"#6B6F7A",textTransform:"uppercase",marginBottom:16}}>What's included in every plan</div>
-        <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(160px,1fr))",gap:12}}>
-          {["Claude Sonnet AI","Algorithm optimization","Platform-native copy","Stripe secure billing","Auto-save sessions","Cancel anytime"].map(f=>(
-            <div key={f} style={{display:"flex",alignItems:"center",gap:7}}>
-              <div style={{width:5,height:5,borderRadius:"50%",background:"#f0b429",flexShrink:0}}/>
-              <span style={{fontSize:13,color:"#82858C"}}>{f}</span>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      <div style={{fontSize:13,color:"#565A64",letterSpacing:1}}>© 2026 {DOMAIN} · All rights reserved</div>
-    </div>
-  );
+  return <PricingView plans={PLANS} domain={DOMAIN} currentPlan={currentPlan} billing={billing} setBilling={setBilling} onSelect={onSelect}/>;
 }
 
 // ─────────────────────────────────────────────
 // UPGRADE MODAL
 // ─────────────────────────────────────────────
 function UpgradeModal({onClose,onUpgrade,featureName}){
-  return(
-    <div style={{position:"fixed",inset:0,background:"rgba(0,0,0,.85)",zIndex:200,display:"flex",alignItems:"center",justifyContent:"center",padding:20}}>
-      <div style={{background:"#15181D",border:"1px solid #f0b42944",borderRadius:12,padding:"32px 28px",maxWidth:400,width:"100%",textAlign:"center",fontFamily:"'Inter',-apple-system,'Helvetica Neue',sans-serif"}}>
-        <div style={{fontSize:11,letterSpacing:4,color:"#f0b429",textTransform:"uppercase",marginBottom:12}}>Pro Feature</div>
-        <div style={{fontFamily:"'Syne',sans-serif",fontWeight:800,fontSize:22,color:"#fff",marginBottom:10}}>Unlock {featureName}</div>
-        <div style={{fontSize:15,color:"#82858C",lineHeight:1.8,marginBottom:24}}>This feature requires a Pro or Agency plan. Upgrade to access the full GENTAGAI engine.</div>
-        <div style={{display:"flex",gap:10,justifyContent:"center"}}>
-          <button onClick={onClose} style={{padding:"10px 20px",border:"1px solid #2A2D33",background:"transparent",color:"#82858C",fontSize:13,letterSpacing:2,textTransform:"uppercase",cursor:"pointer",fontFamily:"inherit",borderRadius:4}}>Not now</button>
-          <button onClick={onUpgrade} style={{padding:"10px 24px",border:"none",background:"linear-gradient(135deg,#f0b429,#ff8c00)",color:"#000",fontSize:13,letterSpacing:2,textTransform:"uppercase",cursor:"pointer",fontFamily:"inherit",fontWeight:500,borderRadius:4}}>Upgrade Now</button>
-        </div>
-      </div>
-    </div>
-  );
+  return <UpgradeDialog featureName={featureName} onClose={onClose} onUpgrade={onUpgrade}/>;
 }
 
 // ─────────────────────────────────────────────

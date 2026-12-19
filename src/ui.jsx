@@ -149,3 +149,156 @@ export function HomeView({ isMobile, brand, running, orb, steps, nextMove, porta
     </div>
   );
 }
+
+// ─────────────────────────────────────────────
+// PRICING — redesigned plan page + upgrade modal
+// ─────────────────────────────────────────────
+const pcss = `
+.pv{--ink:#F4F3FB;--mute:#A29FB8;--faint:#6D6A86;--line:rgba(255,255,255,.09);--violet:#8B6CFF;--cyan:#3DE0FF;
+  min-height:100vh;background:#08051A;color:var(--ink);font-family:'Inter',-apple-system,'Helvetica Neue',sans-serif;position:relative;overflow-x:hidden}
+.pv *{box-sizing:border-box}
+.pv::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(900px 500px at 50% -10%,rgba(139,108,255,.18),transparent 70%),radial-gradient(700px 420px at 90% 30%,rgba(61,224,255,.07),transparent 70%)}
+.pv-wrap{position:relative;max-width:1080px;margin:0 auto;padding:28px 24px 64px}
+.pv-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:72px}
+.pv-mark{font-weight:700;font-size:14px;letter-spacing:.22em;color:var(--ink)}
+.pv-dom{font-size:13px;color:var(--faint)}
+.pv-head{text-align:center;margin-bottom:40px}
+.pv h1{font-family:'Fraunces',serif;font-weight:300;font-size:clamp(36px,5vw,60px);line-height:1.04;letter-spacing:-.025em;text-wrap:balance;margin:0 auto;max-width:15ch}
+.pv-sub{color:var(--mute);font-size:17px;line-height:1.55;margin:18px auto 0;max-width:46ch;text-wrap:balance}
+.pv-tog{display:inline-flex;margin:32px auto 0;padding:4px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
+.pv-tog button{border:0;background:none;color:var(--mute);font:500 14px 'Inter',sans-serif;padding:9px 18px;border-radius:9px;cursor:pointer;transition:background .2s,color .2s;display:flex;align-items:center;gap:8px}
+.pv-tog button[aria-pressed=true]{background:rgba(255,255,255,.1);color:var(--ink)}
+.pv-save{font-size:12px;font-weight:600;color:#4ADE80}
+.pv-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;align-items:stretch}
+.pv-card{display:flex;flex-direction:column;padding:28px;border-radius:20px;background:rgba(255,255,255,.03);border:1px solid var(--line)}
+.pv-card.feat{background:linear-gradient(180deg,rgba(139,108,255,.16),rgba(139,108,255,.05));border-color:rgba(139,108,255,.55);box-shadow:0 24px 60px -30px rgba(139,108,255,.6)}
+.pv-name{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:600}
+.pv-tag{font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:99px;background:rgba(139,108,255,.25);color:#D9CFFF}
+.pv-line{font-size:14px;color:var(--mute);margin-top:6px;min-height:21px}
+.pv-price{display:flex;align-items:baseline;gap:8px;margin:22px 0 4px}
+.pv-amt{font-family:'Fraunces',serif;font-weight:300;font-size:52px;letter-spacing:-.03em;line-height:1}
+.pv-per{font-size:14px;color:var(--mute)}
+.pv-note{font-size:13px;color:#4ADE80;min-height:19px}
+.pv-cta{margin:22px 0 24px;width:100%;padding:14px 16px;border-radius:12px;font:600 14.5px 'Inter',sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:transform .2s cubic-bezier(.16,1,.3,1),box-shadow .2s,background .2s}
+.pv-cta.pri{background:#F4F3FB;color:#0B0820;border:0;box-shadow:0 10px 30px -12px rgba(244,243,251,.5)}
+.pv-cta.pri:hover{transform:translateY(-1px)}
+.pv-cta.sec{background:transparent;color:var(--ink);border:1px solid rgba(255,255,255,.2)}
+.pv-cta.sec:hover{background:rgba(255,255,255,.06)}
+.pv-cta:disabled{opacity:.6;cursor:default}
+.pv-cta:focus-visible,.pv-tog button:focus-visible,.pv-code:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.pv-code{width:100%;margin:-8px 0 24px;padding:12px 14px;border-radius:10px;background:rgba(0,0,0,.25);border:1px solid var(--line);color:var(--ink);font:400 14px 'Inter',sans-serif}
+.pv-code::placeholder{color:var(--faint)}
+.pv-list{list-style:none;margin:0;padding:22px 0 0;border-top:1px solid var(--line);display:grid;gap:11px}
+.pv-list li{display:flex;gap:10px;font-size:14px;line-height:1.45;color:#D6D3E6}
+.pv-list li svg{color:var(--cyan);margin-top:2px}
+.pv-list li.off{color:var(--faint)}
+.pv-list li.off svg{color:var(--faint)}
+.pv-fine{font-size:12.5px;color:var(--faint);text-align:center;margin-top:12px}
+.pv-all{margin-top:56px;padding:28px;border-radius:20px;border:1px solid var(--line);display:grid;grid-template-columns:200px 1fr;gap:24px;align-items:center}
+.pv-all h3{font-family:'Fraunces',serif;font-weight:400;font-size:22px;line-height:1.2;margin:0;letter-spacing:-.01em}
+.pv-all ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:12px 24px}
+.pv-all li{display:flex;gap:9px;font-size:14px;color:var(--mute)}
+.pv-all li svg{color:var(--cyan);margin-top:2px}
+.pv-foot{margin-top:40px;text-align:center;font-size:13px;color:var(--faint)}
+@media(max-width:860px){.pv-grid{grid-template-columns:1fr;max-width:460px;margin:0 auto}.pv-all{grid-template-columns:1fr}.pv-all ul{grid-template-columns:1fr 1fr}.pv-top{margin-bottom:44px}}
+@media(max-width:480px){.pv-wrap{padding:22px 16px 48px}.pv-all ul{grid-template-columns:1fr}.pv-amt{font-size:46px}.pv-card{padding:24px}}
+@media(prefers-reduced-motion:reduce){.pv-cta{transition:none}}
+.um{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:20px;background:rgba(5,3,16,.82)}
+.um-box{width:100%;max-width:420px;padding:32px;border-radius:20px;background:#120C2B;border:1px solid rgba(255,255,255,.12);font-family:'Inter',-apple-system,sans-serif;color:#F4F3FB;box-shadow:0 40px 100px -30px rgba(0,0,0,.8)}
+.um-box h2{font-family:'Fraunces',serif;font-weight:400;font-size:28px;line-height:1.1;letter-spacing:-.015em;margin:0 0 10px}
+.um-box p{color:#A29FB8;font-size:15px;line-height:1.6;margin:0 0 26px}
+.um-row{display:flex;gap:10px}
+.um-row button{flex:1;padding:13px 16px;border-radius:12px;font:600 14.5px 'Inter',sans-serif;cursor:pointer}
+.um-row button:focus-visible{outline:2px solid #3DE0FF;outline-offset:2px}
+`;
+
+const PLAN_LINE = { free: "Try the engine, no card needed", pro: "Everything you need to run a brand", agency: "For teams and client work" };
+
+export function PricingView({ plans, domain, currentPlan, billing, setBilling, onSelect }) {
+  const [code, setCode] = React.useState("");
+  const ids = ["free", "pro", "agency"];
+  const everyPlan = ["Claude Sonnet AI", "Algorithm optimization", "Platform-native copy", "Secure Stripe billing", "Auto-saved sessions", "Cancel anytime"];
+  return (
+    <div className="pv">
+      <style>{pcss}</style>
+      <div className="pv-wrap">
+        <div className="pv-top">
+          <span className="pv-mark">GENTAGAI</span>
+          <span className="pv-dom">{domain}</span>
+        </div>
+        <div className="pv-head hv-in" style={{ animation: "hvIn .7s cubic-bezier(.16,1,.3,1) both" }}>
+          <style>{`@keyframes hvIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){.pv-head{animation:none!important}}`}</style>
+          <h1>Make every brand impossible to ignore.</h1>
+          <p className="pv-sub">Copy, images, video ads, A/B testing and SEO in one engine. Pick a plan and start creating.</p>
+          <div className="pv-tog" role="group" aria-label="Billing period">
+            <button aria-pressed={billing === "monthly"} onClick={() => setBilling("monthly")}>Monthly</button>
+            <button aria-pressed={billing === "yearly"} onClick={() => setBilling("yearly")}>Yearly <span className="pv-save">Save up to 43%</span></button>
+          </div>
+        </div>
+
+        <div className="pv-grid">
+          {ids.map((pid) => {
+            const p = plans[pid];
+            const feat = pid === "pro";
+            const cur = currentPlan === pid;
+            const price = billing === "yearly" && pid !== "free" ? p.priceYear : p.price;
+            const cta = cur ? "Current plan" : pid === "free" ? "Start free" : pid === "agency" && code ? "Activate staff code" : `Subscribe for $${price}/mo`;
+            return (
+              <div key={pid} className={"pv-card" + (feat ? " feat" : "")}>
+                <div className="pv-name">{p.name}{feat && <span className="pv-tag">Most popular</span>}</div>
+                <div className="pv-line">{PLAN_LINE[pid]}</div>
+                <div className="pv-price">
+                  <span className="pv-amt">{price === 0 ? "Free" : `$${price}`}</span>
+                  {price > 0 && <span className="pv-per">/ month</span>}
+                </div>
+                <div className="pv-note">
+                  {billing === "yearly" && pid !== "free" && p.priceYearTotal ? `$${p.priceYearTotal} billed yearly, save ${Math.round((1 - p.priceYearTotal / (p.price * 12)) * 100)}%` : ""}
+                </div>
+                <button className={"pv-cta " + (feat ? "pri" : "sec")} disabled={false} onClick={() => onSelect(pid, billing, pid === "agency" ? code : null)}>
+                  {cta}{!cur && <Icon name="arrow" size={16} />}
+                </button>
+                {pid === "agency" && (
+                  <input className="pv-code" placeholder="Have a staff code? Enter it here" aria-label="Staff code" value={code} onChange={(e) => setCode(e.target.value)} />
+                )}
+                <ul className="pv-list">
+                  {p.features.map((f, i) => (<li key={i}><Icon name="check" size={16} stroke={1.8} /><span>{f}</span></li>))}
+                  {p.locked.slice(0, 3).map((f, i) => (<li key={"l" + i} className="off"><Icon name="close" size={16} stroke={1.6} /><span>{f}</span></li>))}
+                </ul>
+                {pid !== "free" && <div className="pv-fine">Powered by Stripe. Cancel anytime.</div>}
+              </div>
+            );
+          })}
+        </div>
+
+        <div className="pv-all">
+          <h3>Included in every plan</h3>
+          <ul>{everyPlan.map((f) => (<li key={f}><Icon name="check" size={16} stroke={1.8} />{f}</li>))}</ul>
+        </div>
+        <div className="pv-foot">© 2026 {domain}. All rights reserved.</div>
+      </div>
+    </div>
+  );
+}
+
+export function UpgradeDialog({ featureName, onClose, onUpgrade }) {
+  const ref = React.useRef(null);
+  React.useEffect(() => {
+    ref.current && ref.current.focus();
+    const k = (e) => { if (e.key === "Escape") onClose(); };
+    window.addEventListener("keydown", k);
+    return () => window.removeEventListener("keydown", k);
+  }, [onClose]);
+  return (
+    <div className="um" role="dialog" aria-modal="true" aria-label={`Unlock ${featureName}`}>
+      <style>{pcss}</style>
+      <div className="um-box">
+        <h2>Unlock {featureName}</h2>
+        <p>This needs a Pro or Agency plan. Upgrade to use the full GENTAGAI engine.</p>
+        <div className="um-row">
+          <button onClick={onClose} style={{ background: "transparent", color: "#F4F3FB", border: "1px solid rgba(255,255,255,.2)" }}>Not now</button>
+          <button ref={ref} onClick={onUpgrade} style={{ background: "#F4F3FB", color: "#0B0820", border: 0 }}>See plans</button>
+        </div>
+      </div>
+    </div>
+  );
+}
