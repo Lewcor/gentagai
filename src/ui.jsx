@@ -302,3 +302,76 @@ export function UpgradeDialog({ featureName, onClose, onUpgrade }) {
     </div>
   );
 }
+
+// ─────────────────────────────────────────────
+// SHARED PAGE HEADER + BRAND HQ
+// ─────────────────────────────────────────────
+const phcss = `
+.ph{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;margin-bottom:32px;font-family:'Inter',-apple-system,'Helvetica Neue',sans-serif}
+.ph h1{font-family:'Fraunces',serif;font-weight:300;font-size:clamp(30px,3.6vw,44px);line-height:1.06;letter-spacing:-.022em;color:#F4F3FB;margin:0;text-wrap:balance}
+.ph p{color:#A29FB8;font-size:15px;line-height:1.55;margin:12px 0 0;max-width:58ch;text-wrap:pretty}
+`;
+export function PageHead({ title, sub, action }) {
+  return (
+    <div className="ph">
+      <style>{phcss}</style>
+      <div style={{ minWidth: 0, flex: "1 1 360px" }}>
+        <h1>{title}</h1>
+        {sub ? <p>{sub}</p> : null}
+      </div>
+      {action || null}
+    </div>
+  );
+}
+
+export function BrandHQView({ isMobile, brand, pct, checks, cards, onBook, bookLabel, orb }) {
+  return (
+    <div className="hv" style={{ maxWidth: 1000 }}>
+      <style>{css}</style>
+      <div className="hv-in">
+        <PageHead
+          title="Brand HQ"
+          sub={<>Everything BISHOP knows about {brand || "your business"}.</>}
+          action={<button className="hv-btn hv-sec" onClick={onBook}>Brand Book{bookLabel ? <span style={{ color: "var(--faint)", fontWeight: 500 }}> · {bookLabel}</span> : null}</button>}
+        />
+      </div>
+      <div className="hv-grid" style={{ gridTemplateColumns: isMobile ? "1fr" : "minmax(0,5fr) minmax(0,6fr)" }}>
+        <section className="hv-panel hv-in" style={{ animationDelay: "70ms", padding: isMobile ? 22 : 30 }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 16 }}>
+            <div>
+              <h3>BISHOP knowledge</h3>
+              <div style={{ fontFamily: "'Fraunces',serif", fontWeight: 300, fontSize: 56, letterSpacing: "-.03em", lineHeight: 1, marginTop: 14, color: pct === 100 ? "#4ADE80" : "var(--ink)" }}>{pct}<span style={{ fontSize: 26, color: "var(--mute)" }}>%</span></div>
+            </div>
+            {orb ? <div style={{ flexShrink: 0, marginRight: -6 }}>{orb}</div> : null}
+          </div>
+          <div style={{ height: 4, borderRadius: 4, background: "rgba(255,255,255,.08)", overflow: "hidden", margin: "22px 0 12px" }}>
+            <div style={{ height: "100%", width: `${pct}%`, borderRadius: 4, background: pct === 100 ? "#4ADE80" : "#8B6CFF", transition: "width .5s ease" }} />
+          </div>
+          <div style={{ marginTop: 8 }}>
+            {checks.map((c) => (
+              <div key={c.label} className="hv-step" style={{ cursor: "default", padding: "9px 0" }}>
+                <span className={`hv-dot${c.done ? " on" : ""}`}><Icon name="check" size={13} stroke={2} /></span>
+                <span style={{ fontSize: 14, color: c.done ? "var(--ink)" : "var(--faint)" }}>{c.label}</span>
+              </div>
+            ))}
+          </div>
+        </section>
+        <section className="hv-panel hv-in" style={{ animationDelay: "140ms", overflow: "hidden", display: "flex", flexDirection: "column" }}>
+          <div style={{ padding: "20px 22px 14px" }}><h3>Brand tools</h3></div>
+          <div style={{ flex: 1, display: "flex", flexDirection: "column" }}>
+            {cards.map((c) => (
+              <button key={c.id} className="hv-row" onClick={c.onClick} disabled={c.disabled} style={{ flex: 1, opacity: c.disabled ? 0.5 : 1, cursor: c.disabled ? "default" : "pointer" }}>
+                <span className="hv-ico" style={{ "--c": c.color }}><Icon name={c.icon} size={19} /></span>
+                <span style={{ flex: 1, minWidth: 0 }}>
+                  <span style={{ display: "block", fontSize: 15, fontWeight: 600 }}>{c.label}</span>
+                  <span style={{ display: "block", fontSize: 13, color: "var(--mute)", marginTop: 3 }}>{c.sub}</span>
+                </span>
+                <Icon name="chevron" size={16} stroke={1.7} className="hv-chev" />
+              </button>
+            ))}
+          </div>
+        </section>
+      </div>
+    </div>
+  );
+}
