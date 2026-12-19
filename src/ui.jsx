@@ -68,6 +68,21 @@ const css = `
 @media(max-width:900px){.hv-grid{grid-template-columns:1fr}.hv-sysgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .hv-sysgrid>*{border-left:1px solid var(--line);border-top:1px solid var(--line)}
   .hv-sysgrid>:nth-child(odd){border-left:0}.hv-sysgrid>:nth-child(-n+2){border-top:0}}
+.hv{position:relative}
+.hv::before{content:"";position:absolute;left:-60px;right:-60px;top:-60px;height:620px;pointer-events:none;z-index:0;
+  background:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px) 0 0/28px 28px,linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px) 0 0/28px 28px;
+  -webkit-mask-image:radial-gradient(ellipse 70% 60% at 50% 30%,#000 30%,transparent 80%);mask-image:radial-gradient(ellipse 70% 60% at 50% 30%,#000 30%,transparent 80%)}
+.hv>*{position:relative;z-index:1}
+.hv-hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:center;gap:8px;margin-bottom:34px;min-height:340px}
+.hv-stage{position:relative;height:340px}
+.hv-3d{position:absolute;inset:0}
+.hv-hud{position:absolute;font:500 10.5px/1.6 ui-monospace,'SF Mono','JetBrains Mono',Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:#C9C4E8;padding:10px 12px}
+.hv-hud b{color:#F4F3FB;font-weight:600}
+.hv-hud::before,.hv-hud::after{content:"";position:absolute;width:9px;height:9px;border:1px solid #9D86FF}
+.hv-hud.tl{left:0;top:6px}.hv-hud.tl::before{left:0;top:0;border-right:0;border-bottom:0}.hv-hud.tl::after{display:none}
+.hv-hud.br{right:0;bottom:6px;text-align:right}.hv-hud.br::after{right:0;bottom:0;border-left:0;border-top:0}.hv-hud.br::before{display:none}
+.hv-panel{background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.018));box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 30px 60px -40px rgba(0,0,0,.8);border-color:rgba(255,255,255,.10)}
+@media(max-width:900px){.hv-hero{grid-template-columns:1fr;min-height:0}.hv-stage{height:240px;order:-1}.hv-hud{display:none}}
 `;
 
 export function HomeView({ isMobile, brand, running, orb, steps, nextMove, portals, status, onCreate, onTeach }) {
@@ -79,18 +94,23 @@ export function HomeView({ isMobile, brand, running, orb, steps, nextMove, porta
     <div className="hv" style={{ padding: isMobile ? "4px 0 0" : "8px 0 0" }}>
       <style>{css}</style>
 
-      {/* Header */}
-      <div className="hv-in" style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", gap: 24, flexWrap: "wrap", marginBottom: isMobile ? 28 : 44 }}>
-        <div style={{ minWidth: 0, flex: "1 1 460px" }}>
+      {/* Hero */}
+      <div className="hv-hero hv-in">
+        <div style={{ minWidth: 0 }}>
           <h1>{brand ? `${brand}, let's make noise today.` : "Let's make your brand impossible to ignore."}</h1>
           <div style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 18, color: "var(--mute)", fontSize: 14 }}>
             <span style={{ width: 7, height: 7, borderRadius: "50%", background: running ? TONE.warn : TONE.good, boxShadow: `0 0 0 4px ${running ? "rgba(240,180,41,.14)" : "rgba(74,222,128,.14)"}` }} />
             <span>{greet}. BISHOP is {running ? "generating" : "online and ready"}.</span>
           </div>
+          <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 28 }}>
+            <button className="hv-btn hv-pri" onClick={onCreate}>Create content <Icon name="arrow" size={16} stroke={1.8} /></button>
+            <button className="hv-btn hv-sec" onClick={onTeach}>Teach BISHOP</button>
+          </div>
         </div>
-        <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-          <button className="hv-btn hv-sec" onClick={onTeach}>Teach BISHOP</button>
-          <button className="hv-btn hv-pri" onClick={onCreate}>Create content <Icon name="arrow" size={16} stroke={1.8} /></button>
+        <div className="hv-stage">
+          <div className="hv-3d" data-lux aria-hidden="true" />
+          <div className="hv-hud tl">Engine<br /><b>{running ? "Generating" : "Online"}</b></div>
+          <div className="hv-hud br">Workspace<br /><b>Ready</b></div>
         </div>
       </div>
 
@@ -110,7 +130,6 @@ export function HomeView({ isMobile, brand, running, orb, steps, nextMove, porta
               ))}
             </div>
           </div>
-          <div style={{ order: isMobile ? 1 : 2, flexShrink: 0, alignSelf: isMobile ? "center" : "flex-start", marginRight: isMobile ? 0 : -8 }}>{orb}</div>
         </section>
 
         {/* Workspaces */}
@@ -342,7 +361,11 @@ export function BrandHQView({ isMobile, brand, pct, checks, cards, onBook, bookL
               <h3>BISHOP knowledge</h3>
               <div style={{ fontFamily: "'Fraunces',serif", fontWeight: 300, fontSize: 56, letterSpacing: "-.03em", lineHeight: 1, marginTop: 14, color: pct === 100 ? "#4ADE80" : "var(--ink)" }}>{pct}<span style={{ fontSize: 26, color: "var(--mute)" }}>%</span></div>
             </div>
-            {orb ? <div style={{ flexShrink: 0, marginRight: -6 }}>{orb}</div> : null}
+          </div>
+          <div className="hv-stage" style={{ height: isMobile ? 200 : 230, margin: "6px 0 -6px" }}>
+            <div className="hv-3d" data-lux aria-hidden="true" />
+            <div className="hv-hud tl">Knowledge<br /><b>{pct}%</b></div>
+            <div className="hv-hud br">Brand<br /><b>{brand || "Not set"}</b></div>
           </div>
           <div style={{ height: 4, borderRadius: 4, background: "rgba(255,255,255,.08)", overflow: "hidden", margin: "22px 0 12px" }}>
             <div style={{ height: "100%", width: `${pct}%`, borderRadius: 4, background: pct === 100 ? "#4ADE80" : "#8B6CFF", transition: "width .5s ease" }} />

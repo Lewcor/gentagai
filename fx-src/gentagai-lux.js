@@ -22,7 +22,7 @@ document.body.appendChild(canvas);
 const r = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' });
 r.setPixelRatio(Math.min(devicePixelRatio, 2));
 r.setClearColor(0x000000, 0);
-r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 0.9;
+r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 0.85;
 r.setScissorTest(true);
 
 // Studio environment: dark room with violet + cyan + warm-white strip lights → chrome reads expensive
@@ -53,7 +53,7 @@ geo = mergeVertices(geo, 1e-4); geo.computeVertexNormals();
 const base = geo.attributes.position.array.slice();
 const pos = geo.attributes.position;
 const mat = new THREE.MeshPhysicalMaterial({
-  color: 0xf2f3ff, metalness: 1, roughness: 0.05, envMapIntensity: 1.5,
+  color: 0xf2f3ff, metalness: 1, roughness: 0.12, envMapIntensity: 1.05,
   clearcoat: 1, clearcoatRoughness: 0.04,
   iridescence: 1, iridescenceIOR: 1.6, iridescenceThicknessRange: [180, 620],
 });
@@ -108,7 +108,8 @@ function frame(now) {
   ring.rotation.x = 1.25 + ptr.sy * 0.2; ring2.rotation.y = -0.4 + ptr.sx * 0.25;
   const px = Math.round(b.left * r.getPixelRatio()), py = Math.round((h - b.bottom) * r.getPixelRatio());
   const pw = Math.round(b.width * r.getPixelRatio()), ph = Math.round(b.height * r.getPixelRatio());
-  const clipEl = host.closest('.wkc') || host.parentElement;
+  let clipEl = host.closest('.wkc');
+  if (!clipEl) { clipEl = host.parentElement; while (clipEl && clipEl !== document.body) { const oy = getComputedStyle(clipEl).overflowY; if (oy === 'auto' || oy === 'scroll') break; clipEl = clipEl.parentElement; } }
   const c = clipEl ? clipEl.getBoundingClientRect() : b;
   const cl = Math.max(b.left, c.left), cr = Math.min(b.right, c.right), ct = Math.max(b.top, c.top), cb = Math.min(b.bottom, c.bottom);
   if (cr - cl < 2 || cb - ct < 2) return;
