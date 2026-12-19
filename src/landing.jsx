@@ -112,7 +112,7 @@ const Arrow = ({ s = 16 }) => (
   <svg width={s} height={s} viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5" /></svg>
 );
 
-export function LandingView({ onEnter }) {
+export function LandingView({ onEnter, returning }) {
   const root = useRef(null);
   const glow = useRef(null);
   const prog = useRef(null);
@@ -168,7 +168,7 @@ export function LandingView({ onEnter }) {
 
       <header className="lw-top">
         <div className="lw-mark">GENTAGAI</div>
-        <button className="lw-pill sm" onClick={onEnter}>Get started <i><Arrow s={14} /></i></button>
+        <button className="lw-pill sm" onClick={onEnter}>{returning ? "Open workspace" : "Get started"} <i><Arrow s={14} /></i></button>
       </header>
 
       <div className="lw-hint" ref={hint} aria-hidden="true"><b />Scroll to explore</div>
@@ -183,7 +183,7 @@ export function LandingView({ onEnter }) {
           </h1>
           <p className="lw-sub lw-rv">GENTAGAI is the AI that learns your brand, then builds the content, campaigns and visibility that carry it forward.</p>
           <div className="lw-ctas lw-rv">
-            <button className="lw-pill" onClick={onEnter}>Enter GENTAGAI <i><Arrow /></i></button>
+            <button className="lw-pill" onClick={onEnter}>{returning ? "Open workspace" : "Enter GENTAGAI"} <i><Arrow /></i></button>
             <button className="lw-ghost" onClick={() => go("bishop")}>Meet BISHOP</button>
           </div>
           <div className="lw-mq" aria-hidden="true">

@@ -1213,6 +1213,7 @@ function AccountPanel({plan,billing,gensUsed,gensLimit,onManage,onLogout,onClose
 export default function Gentagai(){
   // ── Subscription state ──────────────────────
   const [screen,setScreen]=useState("landing"); // landing | pricing | app
+  const [hasApp,setHasApp]=useState(false); // saved session: landing "Enter" goes straight to the workspace
   const [plan,setPlan]=useState("free");
   const [billing,setBilling]=useState("monthly");
   const [gensUsed,setGensUsed]=useState(0);
@@ -1329,7 +1330,7 @@ export default function Gentagai(){
   useEffect(()=>{
     try{
       const d=JSON.parse(localStorage.getItem(STORAGE_KEY)||"{}");
-      if(d.screen==="app"){setScreen("app");}
+      if(d.screen==="app"){setHasApp(true);}
       if(d.history){setHistory(d.history);}
       if(d.lastSaved){setLastSaved(d.lastSaved);}
       // Restore whatever Brand Brief / Product Intel you were mid-typing, so a
@@ -2151,13 +2152,13 @@ OFFER: ${idea.offer}`;
     if(screen==="idle")return;
     try{
       localStorage.setItem(STORAGE_KEY,JSON.stringify({
-        plan,billing,gensUsed,screen,history:history.slice(0,20),lastSaved:new Date().toLocaleTimeString(),version:VERSION,
+        plan,billing,gensUsed,screen:screen==="landing"?(hasApp?"app":"pricing"):screen,history:history.slice(0,20),lastSaved:new Date().toLocaleTimeString(),version:VERSION,
         draft:{brand,niche,audience,tone,keywords,goal,productName,productDesc,productPrice,productType,activeProfileId},
       }));
       setLastSaved(new Date().toLocaleTimeString());
       setSaveFlash(true);setTimeout(()=>setSaveFlash(false),1500);
     }catch{}
-  },[history,plan,billing,gensUsed,screen,brand,niche,audience,tone,keywords,goal,productName,productDesc,productPrice,productType,activeProfileId]);
+  },[history,plan,billing,gensUsed,screen,hasApp,brand,niche,audience,tone,keywords,goal,productName,productDesc,productPrice,productType,activeProfileId]);
 
   // ── Auto-save (cloud) — once a Brand Brief is already a saved profile,
   // push edits to Supabase ~1.5s after you stop typing. Never fires on a
@@ -3306,7 +3307,7 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
   }
 
   if(screen==="landing"){
-    return <LandingView onEnter={()=>setScreen("pricing")}/>;
+    return <LandingView returning={hasApp} onEnter={()=>setScreen(hasApp?"app":"pricing")}/>;
   }
 
   if(screen==="pricing"){
