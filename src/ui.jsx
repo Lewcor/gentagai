@@ -398,18 +398,18 @@ const rcss = `
 .rv-go{color:#6D6A86;transition:transform .25s cubic-bezier(.16,1,.3,1),color .2s;margin-left:auto}
 @media(prefers-reduced-motion:reduce){.rv-act{transition:none}.rv-act:hover{transform:none}}
 `;
-export function ReadyView({ brand, niche, pct, checks, actions, orb }) {
+export function ReadyView({ brand, niche, pct, checks, actions, orb, heading, lead, compact }) {
   return (
     <div className="rv hv">
       <style>{css}{rcss}</style>
       <div className="rv-top">
         {orb ? <div style={{ flexShrink: 0 }}>{orb}</div> : null}
         <div style={{ flex: "1 1 240px", minWidth: 0 }}>
-          <h2>{brand} is ready.</h2>
-          <p>BISHOP knows {niche ? `this ${niche.toLowerCase()} brand` : "this brand"}. Pick what to create.</p>
+          <h2>{heading || `${brand} is ready.`}</h2>
+          <p>{lead || `BISHOP knows ${niche ? `this ${niche.toLowerCase()} brand` : "this brand"}. Pick what to create.`}</p>
         </div>
       </div>
-      <div className="rv-meter">
+      {!compact && <div className="rv-meter">
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 12 }}>
           <span style={{ fontSize: 14, fontWeight: 600 }}>BISHOP knowledge</span>
           <span style={{ fontFamily: "'Fraunces',serif", fontSize: 26, fontWeight: 300, whiteSpace: "nowrap", color: pct === 100 ? "#4ADE80" : "#F4F3FB" }}>{pct}%</span>
@@ -417,16 +417,16 @@ export function ReadyView({ brand, niche, pct, checks, actions, orb }) {
         <div style={{ height: 4, borderRadius: 4, background: "rgba(255,255,255,.08)", overflow: "hidden" }}>
           <div style={{ height: "100%", width: `${pct}%`, borderRadius: 4, background: pct === 100 ? "#4ADE80" : "#8B6CFF", transition: "width .5s ease" }} />
         </div>
-      </div>
-      <div className="rv-chips">
+      </div>}
+      {!compact && <div className="rv-chips">
         {checks.map((c) => (
           <span key={c.label} className={"rv-chip" + (c.ok ? " ok" : "")}>
             {c.ok ? <Icon name="check" size={14} stroke={2} /> : <span style={{ width: 14, height: 14, borderRadius: "50%", border: "1px solid rgba(255,255,255,.2)" }} />}
             {c.label}
           </span>
         ))}
-      </div>
-      <div className="rv-acts">
+      </div>}
+      <div className="rv-acts" style={compact ? { marginTop: 28 } : null}>
         {actions.map((a) => (
           <button key={a.label} className="rv-act" onClick={a.onClick}>
             <span className="hv-ico" style={{ "--c": a.color }}><Icon name={a.icon} size={19} /></span>

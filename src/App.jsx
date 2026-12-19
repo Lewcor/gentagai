@@ -4168,7 +4168,7 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
                         const locked=plan==="free"&&!t.free;
                         const selected=tone.includes(t.id);
                         return <div key={t.id} onClick={()=>{
-                            if(locked){setUpgradeModal(`${t.label} tone`);return;}
+                            if(locked){setUpgradeModal(`${plainLabel(t.label)} tone`);return;}
                             setTone(prev=>{
                               if(prev.includes(t.id)) return prev.length>1?prev.filter(x=>x!==t.id):prev;
                               if(prev.length>=2) return [prev[1],t.id];
@@ -4176,7 +4176,7 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
                             });
                           }}
                           style={{padding:"9px 16px",border:`1px solid ${selected&&!locked?gold:"rgba(255,255,255,.1)"}`,background:selected&&!locked?`${gold}14`:"rgba(255,255,255,.03)",cursor:locked?"not-allowed":"pointer",color:selected&&!locked?gold:"#9BA0AC",fontSize:13.5,borderRadius:12,transition:"all .15s",opacity:locked?.45:1}}>
-                          {plainLabel(t.label)}{selected&&<span style={{marginLeft:6}}>✓</span>}{locked&&<span className="lock-icon">🔒</span>}
+                          {plainLabel(t.label)}{selected&&<span style={{marginLeft:6}}>✓</span>}{locked&&<span style={{marginLeft:6,fontSize:11,color:"#9D86FF"}}>Pro</span>}
                         </div>;
                       })}
                     </div>
@@ -4305,6 +4305,7 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
         ):(<>
         {/* LEFT CONFIG */}
         <div className="wk" style={{
+          ...((mode==="campaign"||mode==="visibility")?{display:"flex",flexDirection:"column"}:{}),
           width:isMobile?"100%":370,
           maxWidth:isMobile?"100%":"35vw",
           borderRight:isMobile?"none":"1px solid #24272E",
@@ -4893,9 +4894,9 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
             </div>
           )}
 {mode==="visibility"&&(
-  <div style={{maxWidth:680,margin:"0 auto",padding:"0 16px"}}>
-    <div style={{textAlign:"center",marginBottom:28}}>
-      <div style={{fontFamily:"'Syne',sans-serif",fontWeight:800,fontSize:22,color:"#00ff88",letterSpacing:2,marginBottom:8}}>◆ AI SEARCH VISIBILITY</div>
+  <div style={{order:-1,maxWidth:680,margin:"0 auto 28px",padding:"0 4px",width:"100%",boxSizing:"border-box"}}>
+    <div style={{marginBottom:20}}>
+      <div style={{fontFamily:"'Fraunces',serif",fontWeight:300,fontSize:28,color:"#F4F3FB",letterSpacing:"-.02em",marginBottom:8}}>AI search visibility</div>
       <div style={{fontSize:12,color:"#82858C",lineHeight:1.7,maxWidth:480,margin:"0 auto"}}>Check whether ChatGPT, Claude, Gemini, and Perplexity can actually read and understand your site — then have BISHOP write the real fixes.</div>
     </div>
 
@@ -4906,8 +4907,8 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
         style={{flex:1}}/>
       <button className="gbtn" disabled={!vizUrl.trim()||vizScanning}
         onClick={scanVisibility}
-        style={{width:"auto",padding:"0 24px",background:"linear-gradient(135deg,#00ff88,#00b894)",color:"#000",flexShrink:0}}>
-        {vizScanning?"⟳ SCANNING":"SCAN"}
+        style={{width:"auto",minWidth:84,padding:"0 22px",background:"#F4F3FB",color:"#0B0720",flexShrink:0,letterSpacing:0,whiteSpace:"nowrap",borderRadius:12}}>
+        {vizScanning?"Scanning…":"Scan"}
       </button>
     </div>
 
@@ -5008,15 +5009,15 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
   </div>
 )}
 {mode==="campaign"&&(
-  <div style={{padding:"0 4px"}}>
+  <div style={{order:-1,padding:"0 4px",marginBottom:28}}>
     <div style={{marginBottom:20}}>
-      <div style={{fontFamily:"'Syne',sans-serif",fontWeight:800,fontSize:19,color:"#f0b429",letterSpacing:1,marginBottom:6}}>⬡ CAMPAIGN BUILDER</div>
+      <div style={{fontFamily:"'Fraunces',serif",fontWeight:300,fontSize:28,color:"#F4F3FB",letterSpacing:"-.02em",marginBottom:6}}>Campaign builder</div>
       <div style={{fontSize:12,color:"#82858C",lineHeight:1.6}}>Connect Copy, Images, Video, and A/B into one real multi-day workflow — not five separate tools.</div>
     </div>
-    <button className="sm" onClick={clearAllInfo} style={{borderColor:"#ff6a6a44",color:"#ff6a6a",marginBottom:16,width:"100%"}}>Clear all &amp; START A NEW CAMPAIGN</button>
+    <button className="sm" onClick={clearAllInfo} style={{marginBottom:16,width:"100%"}}>Clear info and start a new campaign</button>
 
     {!activeProfileId&&(
-      <div style={{fontSize:12,color:"#8A87A3",lineHeight:1.6}}>💡 Save a brand profile above (Active Brand → Save As Profile) to start building campaigns.</div>
+      <div style={{fontSize:12,color:"#8A87A3",lineHeight:1.6}}>Save a brand profile first (Active Brand, then Save as profile) to start building campaigns.</div>
     )}
 
     {activeProfileId&&!activeCampaign&&(
@@ -5127,15 +5128,15 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
                 const locked=plan==="free"&&!t.free;
                 const selected=tone.includes(t.id);
                 return <div key={t.id} onClick={()=>{
-                    if(locked){setUpgradeModal(`${t.label} tone`);return;}
+                    if(locked){setUpgradeModal(`${plainLabel(t.label)} tone`);return;}
                     setTone(prev=>{
                       if(prev.includes(t.id)) return prev.length>1?prev.filter(x=>x!==t.id):prev;
                       if(prev.length>=2) return [prev[1],t.id];
                       return [...prev,t.id];
                     });
                   }}
-                  style={{padding:"5px 10px",border:`1px solid ${selected&&!locked?t.color:"#24272E"}`,background:selected&&!locked?`${t.color}12`:"#0E1013",cursor:locked?"not-allowed":"pointer",color:selected&&!locked?t.color:"#82858C",fontSize:12,letterSpacing:1,transition:"all .15s",opacity:locked?.45:1}}>
-                  {t.label}{selected&&<span style={{marginLeft:5,opacity:.8}}>✓</span>}{locked&&<span className="lock-icon">🔒</span>}
+                  style={{padding:"7px 14px",borderRadius:99,border:`1px solid ${selected&&!locked?"#9D86FF":"rgba(255,255,255,.12)"}`,background:selected&&!locked?"rgba(139,108,255,.16)":"rgba(255,255,255,.03)",cursor:locked?"not-allowed":"pointer",color:selected&&!locked?"#F4F3FB":"#A29FB8",fontSize:13,transition:"all .15s",opacity:locked?.55:1}}>
+                  {plainLabel(t.label)}{selected&&<span style={{marginLeft:6}}>✓</span>}{locked&&<span style={{marginLeft:6,fontSize:11,color:"#9D86FF"}}>Pro</span>}
                 </div>;
               })}
             </div>
@@ -5315,6 +5316,9 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
                     </>
                   ):(
                     <ReadyView brand={brand} niche={niche} pct={knowledgePct}
+                      compact={mode==="campaign"||mode==="visibility"}
+                      heading={mode==="visibility"?`How AI sees ${brand}.`:mode==="campaign"?`Plan a campaign for ${brand}.`:undefined}
+                      lead={mode==="visibility"?"Paste your site on the left and scan. BISHOP checks what ChatGPT, Claude, Gemini and Perplexity can read.":mode==="campaign"?"Connect copy, images and video into one multi-day workflow. Start it on the left.":undefined}
                       checks={checks} orb={<BishopCoreOrb size={isMobile?72:88}/>}
                       actions={[
                         {label:"Create content",sub:"Copy · Images · Video",icon:"create",color:"#A78BFF",onClick:()=>{handleModeSwitch("copy");setActiveWorkspace("create");}},
