@@ -89,10 +89,10 @@ function startOverlay() {
     nm.uniforms.uM.value.lerp(new THREE.Vector2(pointer.x, 1 - pointer.y), .05);
     const show = !!orbRect;
     if (show) {
-      const cx = orbRect.x + orbRect.w / 2, cy = orbRect.y + orbRect.h / 2, R = orbRect.w * .62;
+      const cx = orbRect.x + orbRect.w / 2, cy = orbRect.y + orbRect.h / 2, R = orbRect.w * .5;
       for (let i = 0; i < N; i++) {
         const o = seeds[i], ang = o.a + s * o.s * (o.ring === 1 ? -1 : 1) * (1 + energy);
-        const rad = R * (1 + o.ring * .22), tilt = .9 - o.ring * .45;
+        const rad = R * (1 + o.ring * .14), tilt = .9 - o.ring * .45;
         const x = Math.cos(ang) * rad, z0 = Math.sin(ang) * rad;
         const y = z0 * Math.sin(tilt), z = z0 * Math.cos(tilt);
         const depth = z / (rad + 1e-3);
