@@ -7,7 +7,7 @@ import BrandDNA from "./BrandDNA";
 import CampaignIdeas from "./CampaignIdeas";
 import Photoshoot from "./Photoshoot";
 import BrandBook from "./BrandBook";
-import { HomeView, Icon, PricingView, UpgradeDialog, PageHead, BrandHQView } from "./ui";
+import { HomeView, Icon, PricingView, UpgradeDialog, PageHead, BrandHQView, ReadyView } from "./ui";
 
 // ─────────────────────────────────────────────
 // Supabase — real accounts, replaces localStorage-only plan state
@@ -310,6 +310,7 @@ const AI_BRAINS = [
     model:"multi",free:true,
   },
 ];
+const plainLabel=(l)=>String(l||"").replace(/^[^A-Za-z0-9]+\s*/,"");
 const TONES = [
   {id:"hype",label:"🔥 Hype",color:"#ff4500",free:true},
   {id:"luxury",label:"✦ Luxury",color:"#f0b429",free:true},
@@ -3258,7 +3259,7 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
     setStep("done");
   }
 
-  const mc={copy:"#00e5ff",image:"#ff7c00",video:"#f0b429",ab:"#7c83fd",visibility:"#00ff88",campaign:"#f0b429"}[mode]||"#f0b429";
+  const mc="#9D86FF";
   // Stable luxury identity accent — used for chrome (rail, panel, active nav)
   // so the brand color doesn't shift hue every time the generation mode
   // changes. Mode colors (mc) are reserved for the Create Studio itself.
@@ -3371,6 +3372,15 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
         .circuit-grid{display:none;}
         .grad-shimmer{background-image:none!important;background-color:rgba(139,108,255,.42)!important;animation:none;}
         .grad-shimmer>*{height:100%;box-sizing:border-box;}
+        .wk [style*="letter-spacing"]{letter-spacing:.02em!important}
+        .wk .sl,.wk [style*="text-transform: uppercase"]{text-transform:none!important}
+        .wk .sl{color:#D6D3E6!important;font-size:14px;letter-spacing:0!important}
+        .wk .sl::after{background:rgba(255,255,255,.06)}
+        .wk .inp,.wk .chip,.wk .ctc,.wk .toolc{backdrop-filter:none}
+        .wk .ctc{border-radius:14px}
+        .wk .ctc.on,.wk .chip.on{border-color:rgba(139,108,255,.7);background:rgba(139,108,255,.12);color:#F4F3FB;box-shadow:none}
+        .wk .inp:focus{border-color:rgba(139,108,255,.7);box-shadow:0 0 0 3px rgba(139,108,255,.16)}
+        .wk .hi{border-radius:10px}
         @keyframes gradShimmer{0%{background-position:0% 50%;}50%{background-position:100% 50%;}100%{background-position:0% 50%;}}
         .pulse-ring{position:absolute;border-radius:50%;border:1px solid currentColor;animation:pulseRing 2.4s ease-out infinite;}
         @keyframes pulseRing{0%{transform:scale(.8);opacity:.7;}100%{transform:scale(2.4);opacity:0;}}
@@ -3574,18 +3584,18 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
         {isMobile&&!["home","brand-hq","brand-brief","brand-memory","brand-vault","learn-brand","products"].includes(mode)&&(
           <div style={{position:"fixed",bottom:0,left:0,right:0,zIndex:200,background:"#08090B",borderTop:"1px solid #24272E",display:"flex",padding:"0"}}>
             <button onClick={()=>setMobileTab("config")}
-              style={{flex:1,padding:"12px 0",border:"none",background:mobileTab==="config"?"#0E1013":"transparent",color:mobileTab==="config"?"#00e5ff":"#6B6F7A",fontSize:11,letterSpacing:1,textTransform:"uppercase",cursor:"pointer",fontFamily:"'Inter',-apple-system,'Helvetica Neue',sans-serif",borderTop:mobileTab==="config"?"2px solid #00e5ff":"2px solid transparent"}}>
-              ⚙ Configure
+              style={{flex:1,padding:"12px 0",border:"none",background:"#0B0820",color:mobileTab==="config"?"#F4F3FB":"#8A87A3",fontSize:13,fontWeight:600,letterSpacing:0,textTransform:"none",cursor:"pointer",fontFamily:"'Inter',-apple-system,'Helvetica Neue',sans-serif",borderTop:mobileTab==="config"?"2px solid #9D86FF":"2px solid transparent"}}>
+              Configure
             </button>
             <button onClick={()=>setMobileTab("output")}
-              style={{flex:1,padding:"12px 0",border:"none",background:mobileTab==="output"?"#0E1013":"transparent",color:mobileTab==="output"?"#00e5ff":"#6B6F7A",fontSize:11,letterSpacing:1,textTransform:"uppercase",cursor:"pointer",fontFamily:"'Inter',-apple-system,'Helvetica Neue',sans-serif",borderTop:mobileTab==="output"?"2px solid #00e5ff":"2px solid transparent",position:"relative"}}>
+              style={{flex:1,padding:"12px 0",border:"none",background:"#0B0820",color:mobileTab==="output"?"#F4F3FB":"#8A87A3",fontSize:13,fontWeight:600,letterSpacing:0,textTransform:"none",cursor:"pointer",fontFamily:"'Inter',-apple-system,'Helvetica Neue',sans-serif",borderTop:mobileTab==="output"?"2px solid #9D86FF":"2px solid transparent",position:"relative"}}>
               {step==="running"&&<span style={{position:"absolute",top:8,right:"30%",width:6,height:6,borderRadius:"50%",background:"#00e5ff",animation:"bl .9s steps(1) infinite"}}/>}
               {step==="done"&&<span style={{position:"absolute",top:8,right:"30%",width:6,height:6,borderRadius:"50%",background:"#00ff88"}}/>}
-              ▶ Output
+              Output
             </button>
             <button onClick={()=>setMobileTab("sessions")}
-              style={{flex:1,padding:"12px 0",border:"none",background:mobileTab==="sessions"?"#0E1013":"transparent",color:mobileTab==="sessions"?"#00e5ff":"#6B6F7A",fontSize:11,letterSpacing:1,textTransform:"uppercase",cursor:"pointer",fontFamily:"'Inter',-apple-system,'Helvetica Neue',sans-serif",borderTop:mobileTab==="sessions"?"2px solid #00e5ff":"2px solid transparent"}}>
-              ◈ Sessions
+              style={{flex:1,padding:"12px 0",border:"none",background:"#0B0820",color:mobileTab==="sessions"?"#F4F3FB":"#8A87A3",fontSize:13,fontWeight:600,letterSpacing:0,textTransform:"none",cursor:"pointer",fontFamily:"'Inter',-apple-system,'Helvetica Neue',sans-serif",borderTop:mobileTab==="sessions"?"2px solid #9D86FF":"2px solid transparent"}}>
+              Sessions
             </button>
           </div>
         )}
@@ -4166,7 +4176,7 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
                             });
                           }}
                           style={{padding:"9px 16px",border:`1px solid ${selected&&!locked?gold:"rgba(255,255,255,.1)"}`,background:selected&&!locked?`${gold}14`:"rgba(255,255,255,.03)",cursor:locked?"not-allowed":"pointer",color:selected&&!locked?gold:"#9BA0AC",fontSize:13.5,borderRadius:12,transition:"all .15s",opacity:locked?.45:1}}>
-                          {t.label}{selected&&<span style={{marginLeft:6}}>✓</span>}{locked&&<span className="lock-icon">🔒</span>}
+                          {plainLabel(t.label)}{selected&&<span style={{marginLeft:6}}>✓</span>}{locked&&<span className="lock-icon">🔒</span>}
                         </div>;
                       })}
                     </div>
@@ -4294,7 +4304,7 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
           </div>
         ):(<>
         {/* LEFT CONFIG */}
-        <div style={{
+        <div className="wk" style={{
           width:isMobile?"100%":370,
           maxWidth:isMobile?"100%":"35vw",
           borderRight:isMobile?"none":"1px solid #24272E",
@@ -4310,13 +4320,13 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
         }}>
 
           {mode==="copy"&&(
-            <div style={{background:"rgba(0,255,136,.04)",border:"1px solid #00ff8833",borderRadius:14,padding:16}}>
+            <div style={{background:"rgba(255,255,255,.03)",border:"1px solid rgba(255,255,255,.09)",borderRadius:14,padding:16}}>
               <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",cursor:"pointer"}} onClick={()=>setLearnOpen(o=>!o)}>
                 <div>
-                  <div style={{fontSize:12,fontWeight:700,color:"#00ff88"}}>◆ No website? Let BISHOP learn your brand</div>
-                  <div style={{fontSize:10.5,color:"#82858C",marginTop:2}}>Paste a description, upload a photo, or pull from Instagram</div>
+                  <div style={{fontSize:13.5,fontWeight:600,color:"#F4F3FB"}}>No website? Let BISHOP learn your brand</div>
+                  <div style={{fontSize:12.5,color:"#A29FB8",marginTop:3,lineHeight:1.45}}>Paste a description, upload a photo, or pull from Instagram</div>
                 </div>
-                <span style={{fontSize:11,color:"#00ff88",transform:learnOpen?"rotate(180deg)":"none",transition:"transform .2s"}}>▾</span>
+                <Icon name="down" size={16} stroke={1.7} style={{color:"#A29FB8",transform:learnOpen?"rotate(180deg)":"none",transition:"transform .2s"}}/>
               </div>
 
               {learnOpen&&(
@@ -4369,10 +4379,10 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
                     <div style={{marginTop:14,paddingTop:14,borderTop:"1px solid #00ff8822"}}>
                       <div style={{fontSize:12.5,color:"#F0F1F4",lineHeight:1.6,marginBottom:10,fontStyle:"italic"}}>"{learnSuggestion.voiceSummary}"</div>
                       <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:6,marginBottom:12}}>
-                        <div style={{background:"rgba(255,255,255,.02)",borderRadius:8,padding:"7px 9px"}}><div style={{fontSize:8.5,color:"#565A64",textTransform:"uppercase"}}>Brand</div><div style={{fontSize:11.5,color:"#F0F1F4"}}>{learnSuggestion.brandName||"—"}</div></div>
-                        <div style={{background:"rgba(255,255,255,.02)",borderRadius:8,padding:"7px 9px"}}><div style={{fontSize:8.5,color:"#565A64",textTransform:"uppercase"}}>Niche</div><div style={{fontSize:11.5,color:"#F0F1F4"}}>{learnSuggestion.niche||"—"}</div></div>
-                        <div style={{background:"rgba(255,255,255,.02)",borderRadius:8,padding:"7px 9px"}}><div style={{fontSize:8.5,color:"#565A64",textTransform:"uppercase"}}>Audience</div><div style={{fontSize:11.5,color:"#F0F1F4"}}>{learnSuggestion.audience||"—"}</div></div>
-                        <div style={{background:"rgba(255,255,255,.02)",borderRadius:8,padding:"7px 9px"}}><div style={{fontSize:8.5,color:"#565A64",textTransform:"uppercase"}}>Tone</div><div style={{fontSize:11.5,color:"#F0F1F4"}}>{(learnSuggestion.tones||[]).map(t=>TONES.find(x=>x.id===t)?.label).filter(Boolean).join(" + ")||"—"}</div></div>
+                        <div style={{background:"rgba(255,255,255,.02)",borderRadius:8,padding:"7px 9px"}}><div style={{fontSize:8.5,color:"#8A87A3",textTransform:"uppercase"}}>Brand</div><div style={{fontSize:11.5,color:"#F0F1F4"}}>{learnSuggestion.brandName||"—"}</div></div>
+                        <div style={{background:"rgba(255,255,255,.02)",borderRadius:8,padding:"7px 9px"}}><div style={{fontSize:8.5,color:"#8A87A3",textTransform:"uppercase"}}>Niche</div><div style={{fontSize:11.5,color:"#F0F1F4"}}>{learnSuggestion.niche||"—"}</div></div>
+                        <div style={{background:"rgba(255,255,255,.02)",borderRadius:8,padding:"7px 9px"}}><div style={{fontSize:8.5,color:"#8A87A3",textTransform:"uppercase"}}>Audience</div><div style={{fontSize:11.5,color:"#F0F1F4"}}>{learnSuggestion.audience||"—"}</div></div>
+                        <div style={{background:"rgba(255,255,255,.02)",borderRadius:8,padding:"7px 9px"}}><div style={{fontSize:8.5,color:"#8A87A3",textTransform:"uppercase"}}>Tone</div><div style={{fontSize:11.5,color:"#F0F1F4"}}>{(learnSuggestion.tones||[]).map(t=>TONES.find(x=>x.id===t)?.label).filter(Boolean).join(" + ")||"—"}</div></div>
                       </div>
                       <button className="gbtn" onClick={applyLearnSuggestion} style={{background:"linear-gradient(135deg,#00ff88,#00b894)",color:"#000",padding:"10px 0",fontSize:12}}>◆ APPLY TO BRAND BRIEF</button>
                     </div>
@@ -4391,12 +4401,12 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
                   <div style={{fontSize:15,fontWeight:700,color:"#F5F6F8"}}>{brand}</div>
                   <div style={{fontSize:12,color:"#82858C",marginTop:2}}>{niche}</div>
                 </div>
-                <span style={{fontSize:11,color:mc,letterSpacing:1}}>EDIT →</span>
+                <span style={{fontSize:11,color:mc,letterSpacing:1}}>Edit</span>
               </div>
             ):(
               <div onClick={()=>{handleModeSwitch("brand-brief");setActiveWorkspace("brand");}}
                 style={{background:"rgba(255,255,255,.025)",border:`1px dashed ${mc}55`,borderRadius:12,padding:"14px 16px",cursor:"pointer",textAlign:"center"}}>
-                <div style={{fontSize:13,color:mc,fontWeight:700}}>◆ SET UP BRAND BRIEF</div>
+                <div style={{fontSize:13,color:mc,fontWeight:700}}>Set up Brand Brief</div>
                 <div style={{fontSize:11,color:"#82858C",marginTop:4}}>Required before BISHOP can generate</div>
               </div>
             )}
@@ -4405,16 +4415,16 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
           {/* ── PRODUCT INTEL ── */}
           <div>
             <div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}>
-              <div className="sl" style={{color:mc}}>02 — Product Intel</div>
-              {(productName||productDesc||productPrice||productType||uploadedImage||uploadedVideo)&&<button className="sm" onClick={clearAllInfo} style={{borderColor:"#ff6a6a44",color:"#ff6a6a",marginBottom:8}}>✕ CLEAR ALL</button>}
+              <div className="sl" style={{color:mc}}>Product Intel</div>
+              {(productName||productDesc||productPrice||productType||uploadedImage||uploadedVideo)&&<button className="sm" onClick={clearAllInfo} style={{borderColor:"#ff6a6a44",color:"#ff6a6a",marginBottom:8}}>Clear all</button>}
             </div>
             <div style={{display:"flex",flexDirection:"column",gap:6}}>
 
-              <div><div style={{fontSize:13,letterSpacing:2,color:mc,opacity:.85,marginBottom:8,fontWeight:700}}>PRODUCT NAME</div>
+              <div><div style={{fontSize:13,color:"#B9B6CF",marginBottom:8,fontWeight:600}}>Product name</div>
                 <input className="inp" placeholder="e.g. Urban Roots Tee Drop 001" value={productName} onChange={e=>setProductName(e.target.value)}/></div>
 
               <div>
-                <div style={{fontSize:13,letterSpacing:2,color:mc,opacity:.85,marginBottom:8,fontWeight:700}}>PRODUCT TYPE</div>
+                <div style={{fontSize:13,color:"#B9B6CF",marginBottom:8,fontWeight:600}}>Product type</div>
                 <div style={{position:"relative",marginBottom:10}}>
                   <button type="button" className="chip" onClick={()=>{setProductTypeOpen(o=>!o);setNicheOpen(false);}}
                     style={{width:"100%",justifyContent:"space-between",padding:"11px 14px"}}>
@@ -4438,18 +4448,18 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
               </div>
 
               <div>
-                <div style={{fontSize:13,letterSpacing:2,color:mc,opacity:.85,marginBottom:8,fontWeight:700}}>PRODUCT DESCRIPTION *</div>
+                <div style={{fontSize:13,color:"#B9B6CF",marginBottom:8,fontWeight:600}}>Product description *</div>
                 <textarea className="inp"
                   placeholder={`Describe what makes your product unique.\n\nExamples:\n- Materials, features, quality\n- The story behind it\n- What problem it solves\n- Why someone would want it\n- Limited edition / drop details`}
                   value={productDesc}
                   onChange={e=>setProductDesc(e.target.value)}
                   style={{resize:"vertical",minHeight:110,lineHeight:1.7}}/>
-                <div style={{fontSize:10,color:"#45484F",marginTop:4,letterSpacing:.5}}>
+                <div style={{fontSize:10,color:"#8A87A3",marginTop:4,letterSpacing:.5}}>
                   {productDesc.length}/500 — {productDesc.length<30?"Add more detail for better results":productDesc.length<100?"Good — more detail = better AI output":"✓ Great detail — AI will nail this"}
                 </div>
               </div>
 
-              <div><div style={{fontSize:13,letterSpacing:2,color:mc,opacity:.85,marginBottom:8,fontWeight:700}}>PRICE / VALUE PROP</div>
+              <div><div style={{fontSize:13,color:"#B9B6CF",marginBottom:8,fontWeight:600}}>Price / value prop</div>
                 <input className="inp" placeholder="e.g. $89 · Limited to 50 units" value={productPrice} onChange={e=>setProductPrice(e.target.value)}/></div>
 
               {/* Smart preview */}
@@ -4466,7 +4476,7 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
           </div>
 
           <div>
-            <div className="sl" style={{color:mc}}>03 — Platform</div>
+            <div className="sl" style={{color:mc}}>Platform</div>
             <div style={{position:"relative"}}>
               <button type="button" className="chip" onClick={()=>{setPlatformOpen(o=>!o);setNicheOpen(false);setProductTypeOpen(false);setContentTypeOpen(false);}}
                 style={{width:"100%",justifyContent:"space-between",padding:"11px 14px"}}>
@@ -4494,7 +4504,7 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
 
           {(mode==="copy"||mode==="ab")&&(
             <div>
-              <div className="sl" style={{color:mc}}>04 — Content Type</div>
+              <div className="sl" style={{color:mc}}>Content Type</div>
               <div style={{position:"relative"}}>
                 <button type="button" className="chip" onClick={()=>{setContentTypeOpen(o=>!o);setNicheOpen(false);setProductTypeOpen(false);setPlatformOpen(false);}}
                   style={{width:"100%",justifyContent:"space-between",padding:"11px 14px"}}>
@@ -4513,7 +4523,7 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
                           <div style={{fontSize:13,color:contentType===ct.id&&!locked?mc:"#F0F1F4",display:"flex",justifyContent:"space-between"}}>
                             {ct.label}{locked&&<span className="lock-icon">🔒</span>}
                           </div>
-                          <div style={{fontSize:10.5,color:"#565A64",marginTop:1}}>{ct.desc}</div>
+                          <div style={{fontSize:10.5,color:"#8A87A3",marginTop:1}}>{ct.desc}</div>
                         </div>
                       );
                     })}
@@ -4550,14 +4560,14 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
                           onMouseEnter={e=>{if(imageType!==it.id)e.currentTarget.style.background="rgba(255,255,255,.05)";}}
                           onMouseLeave={e=>{e.currentTarget.style.background=imageType===it.id?"#ff7c0014":"transparent";}}>
                           <div style={{fontSize:13,color:imageType===it.id?"#ff7c00":"#F0F1F4"}}>{it.label}</div>
-                          <div style={{fontSize:10.5,color:"#565A64",marginTop:1}}>{it.desc}</div>
+                          <div style={{fontSize:10.5,color:"#8A87A3",marginTop:1}}>{it.desc}</div>
                         </div>
                       ))}
                     </div>
                   )}
                 </div>
                 <div className="sl" style={{color:"#ff7c00"}}>Prompt Target Tool</div>
-                <div style={{fontSize:11,color:"#565A64",marginBottom:6,lineHeight:1.6}}>Claude formats prompts for this tool. Nothing auto-runs — you paste the result.</div>
+                <div style={{fontSize:11,color:"#8A87A3",marginBottom:6,lineHeight:1.6}}>Claude formats prompts for this tool. Nothing auto-runs — you paste the result.</div>
                 {!imageTool&&<div style={{fontSize:11,color:"#ff7c0088",marginBottom:7,display:"flex",alignItems:"center",gap:6}}><div style={{width:5,height:5,borderRadius:"50%",background:"#ff7c00",animation:"bl .9s steps(1) infinite"}}/>Select a tool to continue</div>}
                 <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8,marginBottom:14}}>
                   {IMAGE_TOOLS.map(t=><div key={t.id} className="toolc" style={imageTool===t.id?{borderColor:t.color,color:t.color,background:`${t.color}10`}:{}} onClick={()=>setImageTool(t.id)}>{t.label}</div>)}
@@ -4568,7 +4578,7 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
                   {running?"⟳  GENERATING...":"⬡  GENERATE PROMPTS"}
                 </button>
                 {brand&&niche&&!imageTool&&<div style={{fontSize:11,color:"#ff7c00",textAlign:"center",marginTop:4}}>↑ Select a Prompt Target Tool first</div>}
-                {(!brand||!niche)&&<div style={{fontSize:11,color:"#45484F",textAlign:"center",marginTop:4}}>Brand + Niche required</div>}
+                {(!brand||!niche)&&<div style={{fontSize:11,color:"#8A87A3",textAlign:"center",marginTop:4}}>Brand + Niche required</div>}
               </>)}
 
               {imageFlow==="amplify"&&(<>
@@ -4612,7 +4622,7 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
                     <div style={{position:"absolute",inset:0,background:"linear-gradient(to top,#08090Bee,transparent)"}}/>
                     <div style={{position:"absolute",bottom:10,left:12,right:12,display:"flex",justifyContent:"space-between",alignItems:"center"}}>
                       <div>
-                        <div style={{fontSize:11,color:"#00e5ff",letterSpacing:1,marginBottom:2}}>✓ IMAGE UPLOADED</div>
+                        <div style={{fontSize:11,color:"#00e5ff",letterSpacing:1,marginBottom:2}}>Image uploaded</div>
                         <div style={{fontSize:12,color:"#F0F1F4",maxWidth:180,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{uploadedImage.name}</div>
                         <div style={{fontSize:10,color:uploadedImage.uploading?"#f0b429":uploadedImage.storageUrl?"#5ce88a":"#ff6a6a",marginTop:2}}>{uploadedImage.uploading?"☁ Saving to cloud...":uploadedImage.storageUrl?"☁ Saved":"☁ Save failed — using local copy"}</div>
                         <div style={{fontSize:10,color:uploadedImage.resizing?"#f0b429":uploadedImage.base64?"#5ce88a":"#ff6a6a",marginTop:2}}>{uploadedImage.resizing?"🖼 Optimizing for BISHOP...":uploadedImage.base64?"🖼 Ready for analysis":"🖼 Optimization failed"}</div>
@@ -4641,7 +4651,7 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
                       {amplifyType===a.id&&<div style={{position:"absolute",top:6,right:6,width:6,height:6,borderRadius:"50%",background:"#00e5ff"}}/>}
                       <div style={{fontSize:22,marginBottom:5}}>{a.emoji}</div>
                       <div style={{fontSize:13,color:amplifyType===a.id?"#00e5ff":"#F0F1F4",fontWeight:500,marginBottom:2}}>{a.label}</div>
-                      <div style={{fontSize:11,color:"#6B6F7A",lineHeight:1.4}}>{a.desc}</div>
+                      <div style={{fontSize:11,color:"#8A87A3",lineHeight:1.4}}>{a.desc}</div>
                     </div>
                   ))}
                 </div>
@@ -4657,8 +4667,8 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
                   style={{background:uploadedImage&&brand&&niche?"linear-gradient(135deg,#00e5ff,#0055ff)":"#1a1d24",color:uploadedImage&&brand&&niche?"#000":"#45484F",marginTop:4,fontSize:15,padding:"15px 0",letterSpacing:3}}>
                   {running?"⟳  GENERATING...":`◈  ${AI_BRAINS.find(b=>b.id===aiBrain)?.label||"AI"} GENERATE`}
                 </button>
-                {!brand||!niche?<div style={{textAlign:"center",fontSize:12,color:"#45484F",marginTop:6}}>↑ Add Brand + Niche in Section 01</div>
-                :!uploadedImage?<div style={{textAlign:"center",fontSize:12,color:"#45484F",marginTop:6}}>↑ Upload an image above to begin</div>:null}
+                {!brand||!niche?<div style={{textAlign:"center",fontSize:12,color:"#8A87A3",marginTop:6}}>↑ Add Brand + Niche in Section 01</div>
+                :!uploadedImage?<div style={{textAlign:"center",fontSize:12,color:"#8A87A3",marginTop:6}}>↑ Upload an image above to begin</div>:null}
               </>)}
             </div>
           )}
@@ -4690,14 +4700,14 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
                           onMouseEnter={e=>{if(videoAdType!==vt.id)e.currentTarget.style.background="rgba(255,255,255,.05)";}}
                           onMouseLeave={e=>{e.currentTarget.style.background=videoAdType===vt.id?"#f0b42914":"transparent";}}>
                           <div style={{fontSize:13,color:videoAdType===vt.id?"#f0b429":"#F0F1F4"}}>{vt.label}</div>
-                          <div style={{fontSize:10.5,color:"#565A64",marginTop:1}}>{vt.desc}</div>
+                          <div style={{fontSize:10.5,color:"#8A87A3",marginTop:1}}>{vt.desc}</div>
                         </div>
                       ))}
                     </div>
                   )}
                 </div>
                 <div className="sl" style={{color:"#f0b429"}}>Prompt Target Tool</div>
-                <div style={{fontSize:11,color:"#565A64",marginBottom:6,lineHeight:1.6}}>Claude writes the script for this tool. Nothing auto-runs.</div>
+                <div style={{fontSize:11,color:"#8A87A3",marginBottom:6,lineHeight:1.6}}>Claude writes the script for this tool. Nothing auto-runs.</div>
                 {!videoTool&&videoAdType&&<div style={{fontSize:11,color:"#f0b42988",marginBottom:7,display:"flex",alignItems:"center",gap:6}}><div style={{width:5,height:5,borderRadius:"50%",background:"#f0b429",animation:"bl .9s steps(1) infinite"}}/>Now pick your target tool</div>}
                 <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8,marginBottom:14}}>
                   {VIDEO_TOOLS.map(t=><div key={t.id} className="toolc" style={videoTool===t.id?{borderColor:t.color,color:t.color,background:`${t.color}10`}:{}} onClick={()=>setVideoTool(t.id)}>{t.label}</div>)}
@@ -4705,7 +4715,7 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
 
                 {/* Optional reference product photo — grounds the script + AI-tool prompts in the real item */}
                 <div className="sl" style={{color:"#f0b429"}}>Reference Photo <span style={{opacity:.5,fontWeight:400,textTransform:"none",letterSpacing:0}}>(optional)</span></div>
-                <div style={{fontSize:11,color:"#565A64",marginBottom:8,lineHeight:1.6}}>Upload the actual product — BISHOP will write the script and {videoTool?VIDEO_TOOLS.find(t=>t.id===videoTool)?.label:"tool"} prompts around exactly what's in this photo, not a generic description.</div>
+                <div style={{fontSize:11,color:"#8A87A3",marginBottom:8,lineHeight:1.6}}>Upload the actual product — BISHOP will write the script and {videoTool?VIDEO_TOOLS.find(t=>t.id===videoTool)?.label:"tool"} prompts around exactly what's in this photo, not a generic description.</div>
                 {!videoRefImage?(
                   <label style={{display:"block",border:"1.5px dashed #f0b42944",borderRadius:10,padding:"16px 12px",textAlign:"center",cursor:"pointer",marginBottom:14}}>
                     <div style={{fontSize:11.5,color:"#82858C"}}>Tap to upload a product photo</div>
@@ -4725,7 +4735,7 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
                 </button>
                 {brand&&niche&&!videoAdType&&<div style={{fontSize:11,color:"#f0b429",textAlign:"center",marginTop:4}}>↑ Select a Video Ad Format first</div>}
                 {brand&&niche&&videoAdType&&!videoTool&&<div style={{fontSize:11,color:"#f0b429",textAlign:"center",marginTop:4}}>↑ Select a Prompt Target Tool</div>}
-                {(!brand||!niche)&&<div style={{fontSize:11,color:"#45484F",textAlign:"center",marginTop:4}}>Brand + Niche required</div>}
+                {(!brand||!niche)&&<div style={{fontSize:11,color:"#8A87A3",textAlign:"center",marginTop:4}}>Brand + Niche required</div>}
               </>)}
 
               {videoFlow==="amplify"&&(<>
@@ -4805,9 +4815,9 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
                     <video src={uploadedVideo.url} style={{width:"100%",maxHeight:150,display:"block",objectFit:"cover"}} muted playsInline preload="metadata"/>
                     <div style={{padding:"14px 16px",background:"#0E1013",display:"flex",justifyContent:"space-between",alignItems:"center"}}>
                       <div>
-                        <div style={{fontSize:11,color:"#00e5ff",letterSpacing:1,marginBottom:2}}>✓ VIDEO UPLOADED</div>
+                        <div style={{fontSize:11,color:"#00e5ff",letterSpacing:1,marginBottom:2}}>Video uploaded</div>
                         <div style={{fontSize:12,color:"#F0F1F4",maxWidth:190,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{uploadedVideo.name}</div>
-                        <div style={{fontSize:11,color:"#6B6F7A",marginTop:1}}>{uploadedVideo.size} MB</div>
+                        <div style={{fontSize:11,color:"#8A87A3",marginTop:1}}>{uploadedVideo.size} MB</div>
                         <div style={{fontSize:10,color:uploadedVideo.uploading?"#f0b429":uploadedVideo.storageUrl?"#5ce88a":"#ff6a6a",marginTop:2}}>{uploadedVideo.uploading?"☁ Saving to cloud...":uploadedVideo.storageUrl?"☁ Saved":"☁ Save failed — using local copy"}</div>
                         <div style={{fontSize:10,color:uploadedVideo.extractingFrames?"#f0b429":uploadedVideo.frames?.length?"#5ce88a":"#ff6a6a",marginTop:2}}>{uploadedVideo.extractingFrames?"🎞 Sampling frames...":uploadedVideo.frames?.length?`🎞 ${uploadedVideo.frames.length} frames ready for BISHOP`:"🎞 No frames captured — will use text context only"}</div>
                       </div>
@@ -4821,7 +4831,7 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
                     <div style={{position:"absolute",inset:0,background:"linear-gradient(to top,#08090Bee,transparent)"}}/>
                     <div style={{position:"absolute",bottom:10,left:12,right:12,display:"flex",justifyContent:"space-between",alignItems:"center"}}>
                       <div>
-                        <div style={{fontSize:11,color:"#00e5ff",letterSpacing:1,marginBottom:2}}>✓ IMAGE UPLOADED</div>
+                        <div style={{fontSize:11,color:"#00e5ff",letterSpacing:1,marginBottom:2}}>Image uploaded</div>
                         <div style={{fontSize:12,color:"#F0F1F4",maxWidth:180,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{uploadedImage.name}</div>
                         <div style={{fontSize:10,color:uploadedImage.uploading?"#f0b429":uploadedImage.storageUrl?"#5ce88a":"#ff6a6a",marginTop:2}}>{uploadedImage.uploading?"☁ Saving to cloud...":uploadedImage.storageUrl?"☁ Saved":"☁ Save failed — using local copy"}</div>
                       </div>
@@ -4849,7 +4859,7 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
                       {amplifyType===a.id&&<div style={{position:"absolute",top:6,right:6,width:6,height:6,borderRadius:"50%",background:"#00e5ff"}}/>}
                       <div style={{fontSize:22,marginBottom:5}}>{a.emoji}</div>
                       <div style={{fontSize:13,color:amplifyType===a.id?"#00e5ff":"#F0F1F4",fontWeight:500,marginBottom:2}}>{a.label}</div>
-                      <div style={{fontSize:11,color:"#6B6F7A",lineHeight:1.4}}>{a.desc}</div>
+                      <div style={{fontSize:11,color:"#8A87A3",lineHeight:1.4}}>{a.desc}</div>
                     </div>
                   ))}
                 </div>
@@ -4865,8 +4875,8 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
                   style={{background:(uploadedVideo||uploadedImage)&&brand&&niche?"linear-gradient(135deg,#00e5ff,#0055ff)":"#1a1d24",color:(uploadedVideo||uploadedImage)&&brand&&niche?"#000":"#45484F",marginTop:4,fontSize:15,padding:"15px 0",letterSpacing:3}}>
                   {running?"⟳  GENERATING...":`◈  ${AI_BRAINS.find(b=>b.id===aiBrain)?.label||"AI"} GENERATE`}
                 </button>
-                {!brand||!niche?<div style={{textAlign:"center",fontSize:12,color:"#45484F",marginTop:6}}>↑ Add Brand + Niche in Section 01</div>
-                :!uploadedVideo&&!uploadedImage?<div style={{textAlign:"center",fontSize:12,color:"#45484F",marginTop:6}}>↑ Upload a video or image above to begin</div>:null}
+                {!brand||!niche?<div style={{textAlign:"center",fontSize:12,color:"#8A87A3",marginTop:6}}>↑ Add Brand + Niche in Section 01</div>
+                :!uploadedVideo&&!uploadedImage?<div style={{textAlign:"center",fontSize:12,color:"#8A87A3",marginTop:6}}>↑ Upload a video or image above to begin</div>:null}
               </>)}
             </div>
           )}
@@ -4877,7 +4887,7 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
               <div style={{display:"flex",flexDirection:"column",gap:4}}>
                 {AB_VARIABLES.map(v=><div key={v.id} className={`ctc ${abVar===v.id?"on":""}`} onClick={()=>setAbVar(v.id)}>
                   <div style={{fontSize:13,color:abVar===v.id?"#7c83fd":"#C9CDD3"}}>{v.label}</div>
-                  <div style={{fontSize:10,color:"#565A64",marginTop:1}}>{v.desc}</div>
+                  <div style={{fontSize:10,color:"#8A87A3",marginTop:1}}>{v.desc}</div>
                 </div>)}
               </div>
             </div>
@@ -4938,13 +4948,13 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
             <div style={{fontSize:9.5,letterSpacing:2,color:"#00ff88",textTransform:"uppercase",marginBottom:12}}>BISHOP's Read On Your Brand</div>
             <div style={{fontSize:13,color:"#F0F1F4",lineHeight:1.7,marginBottom:14,fontStyle:"italic"}}>"{vizBrandSuggestion.voiceSummary}"</div>
             <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8,marginBottom:14}}>
-              <div style={{background:"rgba(255,255,255,.02)",borderRadius:9,padding:"9px 11px"}}><div style={{fontSize:9,color:"#565A64",textTransform:"uppercase",letterSpacing:1,marginBottom:3}}>Brand Name</div><div style={{fontSize:12.5,color:"#F0F1F4"}}>{vizBrandSuggestion.brandName||"—"}</div></div>
-              <div style={{background:"rgba(255,255,255,.02)",borderRadius:9,padding:"9px 11px"}}><div style={{fontSize:9,color:"#565A64",textTransform:"uppercase",letterSpacing:1,marginBottom:3}}>Niche</div><div style={{fontSize:12.5,color:"#F0F1F4"}}>{vizBrandSuggestion.niche||"—"}</div></div>
-              <div style={{background:"rgba(255,255,255,.02)",borderRadius:9,padding:"9px 11px"}}><div style={{fontSize:9,color:"#565A64",textTransform:"uppercase",letterSpacing:1,marginBottom:3}}>Audience</div><div style={{fontSize:12.5,color:"#F0F1F4"}}>{vizBrandSuggestion.audience||"—"}</div></div>
-              <div style={{background:"rgba(255,255,255,.02)",borderRadius:9,padding:"9px 11px"}}><div style={{fontSize:9,color:"#565A64",textTransform:"uppercase",letterSpacing:1,marginBottom:3}}>Tone</div><div style={{fontSize:12.5,color:"#F0F1F4"}}>{(vizBrandSuggestion.tones||[]).map(t=>TONES.find(x=>x.id===t)?.label).filter(Boolean).join(" + ")||"—"}</div></div>
+              <div style={{background:"rgba(255,255,255,.02)",borderRadius:9,padding:"9px 11px"}}><div style={{fontSize:9,color:"#8A87A3",textTransform:"uppercase",letterSpacing:1,marginBottom:3}}>Brand Name</div><div style={{fontSize:12.5,color:"#F0F1F4"}}>{vizBrandSuggestion.brandName||"—"}</div></div>
+              <div style={{background:"rgba(255,255,255,.02)",borderRadius:9,padding:"9px 11px"}}><div style={{fontSize:9,color:"#8A87A3",textTransform:"uppercase",letterSpacing:1,marginBottom:3}}>Niche</div><div style={{fontSize:12.5,color:"#F0F1F4"}}>{vizBrandSuggestion.niche||"—"}</div></div>
+              <div style={{background:"rgba(255,255,255,.02)",borderRadius:9,padding:"9px 11px"}}><div style={{fontSize:9,color:"#8A87A3",textTransform:"uppercase",letterSpacing:1,marginBottom:3}}>Audience</div><div style={{fontSize:12.5,color:"#F0F1F4"}}>{vizBrandSuggestion.audience||"—"}</div></div>
+              <div style={{background:"rgba(255,255,255,.02)",borderRadius:9,padding:"9px 11px"}}><div style={{fontSize:9,color:"#8A87A3",textTransform:"uppercase",letterSpacing:1,marginBottom:3}}>Tone</div><div style={{fontSize:12.5,color:"#F0F1F4"}}>{(vizBrandSuggestion.tones||[]).map(t=>TONES.find(x=>x.id===t)?.label).filter(Boolean).join(" + ")||"—"}</div></div>
             </div>
             <button className="gbtn" onClick={applyBrandSuggestion} style={{background:"linear-gradient(135deg,#00ff88,#00b894)",color:"#000"}}>◆ APPLY TO BRAND BRIEF</button>
-            <div style={{fontSize:10.5,color:"#565A64",textAlign:"center",marginTop:8}}>This fills your Brand Brief on the Copy tab — you can still edit anything by hand.</div>
+            <div style={{fontSize:10.5,color:"#8A87A3",textAlign:"center",marginTop:8}}>This fills your Brand Brief on the Copy tab — you can still edit anything by hand.</div>
           </div>
         )}
 
@@ -4955,7 +4965,7 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
               <div key={c.id} style={{display:"flex",justifyContent:"space-between",alignItems:"center",padding:"9px 12px",borderRadius:10,border:"1px solid rgba(255,255,255,.08)",background:c.blocked?"#1a0f0f":"rgba(255,255,255,.02)"}}>
                 <div>
                   <div style={{fontSize:11.5,fontWeight:600,color:"#F0F1F4"}}>{c.label}</div>
-                  <div style={{fontSize:9.5,color:"#565A64"}}>{c.org}</div>
+                  <div style={{fontSize:9.5,color:"#8A87A3"}}>{c.org}</div>
                 </div>
                 <div style={{fontSize:9,fontWeight:700,letterSpacing:1,color:c.blocked?"#ff6a6a":"#00ff88"}}>{c.blocked?"BLOCKED":"OK"}</div>
               </div>
@@ -5003,10 +5013,10 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
       <div style={{fontFamily:"'Syne',sans-serif",fontWeight:800,fontSize:19,color:"#f0b429",letterSpacing:1,marginBottom:6}}>⬡ CAMPAIGN BUILDER</div>
       <div style={{fontSize:12,color:"#82858C",lineHeight:1.6}}>Connect Copy, Images, Video, and A/B into one real multi-day workflow — not five separate tools.</div>
     </div>
-    <button className="sm" onClick={clearAllInfo} style={{borderColor:"#ff6a6a44",color:"#ff6a6a",marginBottom:16,width:"100%"}}>✕ CLEAR ALL &amp; START A NEW CAMPAIGN</button>
+    <button className="sm" onClick={clearAllInfo} style={{borderColor:"#ff6a6a44",color:"#ff6a6a",marginBottom:16,width:"100%"}}>Clear all &amp; START A NEW CAMPAIGN</button>
 
     {!activeProfileId&&(
-      <div style={{fontSize:12,color:"#45484F",lineHeight:1.6}}>💡 Save a brand profile above (Active Brand → Save As Profile) to start building campaigns.</div>
+      <div style={{fontSize:12,color:"#8A87A3",lineHeight:1.6}}>💡 Save a brand profile above (Active Brand → Save As Profile) to start building campaigns.</div>
     )}
 
     {activeProfileId&&!activeCampaign&&(
@@ -5014,13 +5024,13 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
         {campaignsList.length>0&&(
           <div style={{marginBottom:22}}>
             <div style={{fontSize:9.5,letterSpacing:2,color:"#82858C",textTransform:"uppercase",marginBottom:4}}>Saved Campaigns</div>
-            <div style={{fontSize:11,color:"#565A64",marginBottom:10}}>Everything is saved. Open one, or re-run it with the same setup.</div>
+            <div style={{fontSize:11,color:"#8A87A3",marginBottom:10}}>Everything is saved. Open one, or re-run it with the same setup.</div>
             <div style={{display:"flex",flexDirection:"column",gap:6}}>
               {campaignsList.map(c=>(
                 <div key={c.id} style={{padding:"10px 12px",borderRadius:9,border:"1px solid #24272E",background:"rgba(255,255,255,.02)"}}>
                   <div onClick={()=>openCampaign(c)} style={{cursor:"pointer"}}>
                     <div style={{fontSize:12.5,fontWeight:700,color:"#F0F1F4"}}>{c.name}</div>
-                    <div style={{fontSize:10.5,color:"#565A64",marginTop:2}}>{c.length_days} days · {c.goal||"no goal set"}{c.created_at?` · ${new Date(c.created_at).toLocaleDateString()}`:""}</div>
+                    <div style={{fontSize:10.5,color:"#8A87A3",marginTop:2}}>{c.length_days} days · {c.goal||"no goal set"}{c.created_at?` · ${new Date(c.created_at).toLocaleDateString()}`:""}</div>
                   </div>
                   <div style={{display:"flex",gap:6,marginTop:8}}>
                     <button className="sm" onClick={()=>openCampaign(c)} style={{borderColor:"#4DE8FF55",color:"#4DE8FF"}}>OPEN</button>
@@ -5033,13 +5043,13 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
         )}
 
         <div style={{fontSize:9.5,letterSpacing:2,color:"#82858C",textTransform:"uppercase",marginBottom:10}}>New Campaign</div>
-        <div style={{fontSize:9,letterSpacing:1,color:"#565A64",textTransform:"uppercase",marginBottom:6}}>Campaign Name</div>
+        <div style={{fontSize:9,letterSpacing:1,color:"#8A87A3",textTransform:"uppercase",marginBottom:6}}>Campaign Name</div>
         <input className="inp" placeholder={`${brand||"Brand"} Launch`} value={cName} onChange={e=>setCName(e.target.value)} style={{marginBottom:14}}/>
 
-        <div style={{fontSize:9,letterSpacing:1,color:"#565A64",textTransform:"uppercase",marginBottom:6}}>Campaign Goal *</div>
+        <div style={{fontSize:9,letterSpacing:1,color:"#8A87A3",textTransform:"uppercase",marginBottom:6}}>Campaign Goal *</div>
         <input className="inp" placeholder="Launch Urban Roots Hoodie" value={cGoal} onChange={e=>setCGoal(e.target.value)} style={{marginBottom:14}}/>
 
-        <div style={{fontSize:9,letterSpacing:1,color:"#565A64",textTransform:"uppercase",marginBottom:6}}>Length (Days)</div>
+        <div style={{fontSize:9,letterSpacing:1,color:"#8A87A3",textTransform:"uppercase",marginBottom:6}}>Length (Days)</div>
         <div style={{display:"flex",gap:6,marginBottom:14}}>
           {[3,5,7,10].map(n=>(
             <button key={n} onClick={()=>setCLength(n)}
@@ -5049,8 +5059,8 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
           ))}
         </div>
 
-        <div style={{fontSize:9,letterSpacing:1,color:"#565A64",textTransform:"uppercase",marginBottom:6}}>Products in this campaign</div>
-        <div style={{fontSize:11,color:"#6B6F7A",lineHeight:1.5,marginBottom:8}}>Pick as many as you want, or upload new photos and videos. BISHOP features one each day.</div>
+        <div style={{fontSize:9,letterSpacing:1,color:"#8A87A3",textTransform:"uppercase",marginBottom:6}}>Products in this campaign</div>
+        <div style={{fontSize:11,color:"#8A87A3",lineHeight:1.5,marginBottom:8}}>Pick as many as you want, or upload new photos and videos. BISHOP features one each day.</div>
         {products.length>0&&<div style={{display:"flex",flexWrap:"wrap",gap:6,marginBottom:8}}>
           {products.map(x=>{const on=cSelProducts.includes(x.id);return(
             <button key={x.id} onClick={()=>setCSelProducts(v=>on?v.filter(i=>i!==x.id):[...v,x.id])}
@@ -5076,7 +5086,7 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
         {vaultError&&<div style={{fontSize:11,color:"#ff6a6a",marginBottom:10}}>{vaultError}</div>}
         {!activeProfileId&&null}
 
-        <div style={{fontSize:9,letterSpacing:1,color:"#565A64",textTransform:"uppercase",marginBottom:6}}>Platforms</div>
+        <div style={{fontSize:9,letterSpacing:1,color:"#8A87A3",textTransform:"uppercase",marginBottom:6}}>Platforms</div>
         <div style={{display:"flex",flexWrap:"wrap",gap:6,marginBottom:18}}>
           {CAMPAIGN_PLATFORMS.map(p=>{
             const sel=cPlatforms.includes(p.id);
@@ -5111,7 +5121,7 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
   </div>
 )}
           <div>
-            <div className="sl" style={{color:mc}}>{mode==="ab"?"06":"05"} — Tone <span style={{opacity:.5,fontWeight:400,textTransform:"none",letterSpacing:0}}>(pick up to 2)</span></div>
+            <div className="sl" style={{color:mc}}>Tone <span style={{opacity:.5,fontWeight:400,textTransform:"none",letterSpacing:0}}>(pick up to 2)</span></div>
             <div style={{display:"flex",flexWrap:"wrap",gap:8}}>
               {TONES.map(t=>{
                 const locked=plan==="free"&&!t.free;
@@ -5141,7 +5151,7 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
           )}
 
           {/* Required selection hints */}
-          {(mode==="copy"||mode==="ab")&&(!brand||!niche)&&<div style={{fontSize:11,color:"#45484F",textAlign:"center",letterSpacing:1,marginTop:-10}}>Brand + Niche required</div>}
+          {(mode==="copy"||mode==="ab")&&(!brand||!niche)&&<div style={{fontSize:11,color:"#8A87A3",textAlign:"center",letterSpacing:1,marginTop:-10}}>Brand + Niche required</div>}
 
           {plan==="free"&&gensUsed>=3&&<div style={{background:"#0f0a00",border:"1px solid #f0b42922",borderRadius:6,padding:"12px",textAlign:"center"}}>
             <div style={{fontSize:12,color:"#f0b429",letterSpacing:1,marginBottom:6}}>{currentPlan.gens-gensUsed} free gens left</div>
@@ -5150,7 +5160,7 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
         </div>
 
         {/* CENTER OUTPUT */}
-        <div style={{
+        <div className="wk" style={{
           flex:1,
           display:isMobile?(mobileTab==="output"?"flex":"none"):"flex",
           flexDirection:"column",
@@ -5208,7 +5218,7 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
                             <div style={{fontSize:10,fontWeight:700,letterSpacing:1,color:statusColor,textTransform:"uppercase"}}>{p.status}{p.scheduled_date?` · ${p.scheduled_date}`:""}</div>
                           </div>
                           <div style={{fontSize:15,color:"#F0F1F4",lineHeight:1.65,whiteSpace:"pre-wrap",marginBottom:10}}>{parts.caption}</div>
-                          {parts.hashtags&&<div style={{fontSize:12.5,color:"#6B6F7A",lineHeight:1.6,marginBottom:10}}>{parts.hashtags}</div>}
+                          {parts.hashtags&&<div style={{fontSize:12.5,color:"#8A87A3",lineHeight:1.6,marginBottom:10}}>{parts.hashtags}</div>}
                           {parts.visual&&<div style={{fontSize:12.5,color:"#9591AC",lineHeight:1.55,padding:"10px 12px",borderRadius:10,background:"rgba(255,255,255,.03)",marginBottom:12}}><span style={{color:"#f0b429",fontSize:10,letterSpacing:1.5,textTransform:"uppercase"}}>Visual idea</span><br/>{parts.visual}</div>}
                 {p.status==="published"&&pieceMetrics[p.id]&&(()=>{
                   const draft=metricsDraft[p.id]||{views:0,likes:0,comments:0,shares:0,notes:""};
@@ -5219,7 +5229,7 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
                       <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr 1fr",gap:6,marginBottom:8}}>
                         {[["views","Views"],["likes","Likes"],["comments","Comments"],["shares","Shares"]].map(([field,label])=>(
                           <div key={field}>
-                            <div style={{fontSize:8.5,color:"#565A64",textTransform:"uppercase",marginBottom:3}}>{label}</div>
+                            <div style={{fontSize:8.5,color:"#8A87A3",textTransform:"uppercase",marginBottom:3}}>{label}</div>
                             <input type="number" min="0" value={draft[field]}
                               onChange={e=>updateMetricsDraft(p.id,field,e.target.value)}
                               style={{width:"100%",background:"#0E1013",border:"1px solid #24272E",borderRadius:5,padding:"6px 7px",color:"#F0F1F4",fontSize:12,fontFamily:"'Inter',-apple-system,'Helvetica Neue',sans-serif",outline:"none"}}/>
@@ -5253,11 +5263,11 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
                 <><button className={`sm ${abTab==="variants"?"on":""}`} onClick={()=>setAbTab("variants")}>⇄ Variants</button>
                 <button className={`sm ${abTab==="scores"?"on":""}`} onClick={()=>setAbTab("scores")} disabled={!abA||!abB}>◈ Scores</button></>
               ):(
-                <><div style={{fontSize:10,letterSpacing:3,color:"#565A64",textTransform:"uppercase"}}>
+                <><div style={{fontSize:14,fontWeight:600,color:"#F4F3FB"}}>
                   {mode==="image"?(IMAGE_TYPES.find(c=>c.id===imageType)?.label):mode==="video"?(VIDEO_AD_TYPES.find(c=>c.id===videoAdType)?.label):(CONTENT_TYPES.find(c=>c.id===contentType)?.label)}
                 </div>
                 {selTones.map(st=>(
-                  <div key={st.id} style={{fontSize:10,letterSpacing:2,padding:"2px 7px",border:`1px solid ${st.color}33`,color:st.color,textTransform:"uppercase"}}>{st.label}</div>
+                  <div key={st.id} style={{fontSize:12,padding:"3px 10px",borderRadius:99,border:"1px solid rgba(255,255,255,.12)",color:"#D6D3E6"}}>{plainLabel(st.label)}</div>
                 ))}
                 {mode==="image"&&<div style={{fontSize:10,letterSpacing:2,padding:"2px 7px",border:`1px solid ${IMAGE_TOOLS.find(t=>t.id===imageTool)?.color||"#2A2D33"}44`,color:IMAGE_TOOLS.find(t=>t.id===imageTool)?.color||"#6B6F7A",textTransform:"uppercase"}}>{IMAGE_TOOLS.find(t=>t.id===imageTool)?.label}</div>}
                 {mode==="video"&&<div style={{fontSize:10,letterSpacing:2,padding:"2px 7px",border:`1px solid ${VIDEO_TOOLS.find(t=>t.id===videoTool)?.color||"#2A2D33"}44`,color:VIDEO_TOOLS.find(t=>t.id===videoTool)?.color||"#6B6F7A",textTransform:"uppercase"}}>{VIDEO_TOOLS.find(t=>t.id===videoTool)?.label}</div>}
@@ -5266,11 +5276,11 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
               )}
             </div>
             <div style={{display:"flex",gap:6,alignItems:"center"}}>
-              {step==="done"&&mode!=="ab"&&<button className="sm" style={{color:copied==="main"?"#00ff88":""}} onClick={()=>copy(output,"main")}>{copied==="main"?"✓ COPIED":"COPY"}</button>}
+              {step==="done"&&mode!=="ab"&&<button className="sm" style={{color:copied==="main"?"#00ff88":""}} onClick={()=>copy(output,"main")}>{copied==="main"?"Copied":"Copy"}</button>}
               {step==="done"&&mode==="ab"&&abA&&abB&&abTab==="variants"&&!scoring&&!scores&&(
-                <button className="sm" style={{borderColor:"#7c83fd44",color:"#7c83fd"}} onClick={runScoring}>◈ ANALYZE & SCORE</button>
+                <button className="sm" style={{borderColor:"#7c83fd44",color:"#7c83fd"}} onClick={runScoring}>Analyze & score</button>
               )}
-              {scoring&&<div style={{fontSize:11,color:"#7c83fd",letterSpacing:2}}>ANALYZING...</div>}
+              {scoring&&<div style={{fontSize:11,color:"#7c83fd",letterSpacing:2}}>Analyzing…</div>}
               {step!=="idle"&&<button className="sm" onClick={reset}>← RESET</button>}
             </div>
           </div>
@@ -5291,69 +5301,27 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
               const knowledgePct=Math.round((readyCount/checks.length)*100);
               const configured=!!(brand.trim()&&niche.trim());
               return(
-                <div style={{display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",height:"100%",gap:22,userSelect:"none",padding:"0 20px"}}>
+                <div style={{display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",minHeight:"100%",gap:22,userSelect:"none",padding:"0 20px"}}>
                   <style>{`@keyframes bishopFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}`}</style>
 
                   {!configured?(
                     <>
                       <BishopCoreOrb size={130}/>
                       <div style={{textAlign:"center"}}>
-                        <div style={{fontFamily:"'Fraunces',serif",fontWeight:500,fontStyle:"italic",fontSize:24,color:"#F0F1F4",marginBottom:8}}>BISHOP is ready when you are</div>
+                        <div style={{fontFamily:"'Fraunces',serif",fontWeight:400,fontSize:28,letterSpacing:"-.015em",color:"#F4F3FB",marginBottom:8}}>BISHOP is ready when you are</div>
                         <div style={{fontSize:14,color:"#82858C",lineHeight:1.6,maxWidth:300}}>He just needs to know your brand's name and niche before he can start creating.</div>
                       </div>
-                      <button className="gbtn" onClick={()=>{handleModeSwitch("brand-brief");setActiveWorkspace("brand");setTimeout(()=>brandInputRef.current?.focus(),100);}} style={{width:"auto",padding:"14px 32px",background:`linear-gradient(135deg,${gold},#B8935A)`,color:"#0B0D12"}}>Complete Brand Brief →</button>
+                      <button className="gbtn" onClick={()=>{handleModeSwitch("brand-brief");setActiveWorkspace("brand");setTimeout(()=>brandInputRef.current?.focus(),100);}} style={{width:"auto",padding:"14px 28px",background:"#F4F3FB",color:"#0B0720",borderRadius:12}}>Complete Brand Brief →</button>
                     </>
                   ):(
-                    <div style={{width:"100%",maxWidth:920,display:"grid",gridTemplateColumns:isMobile?"repeat(2,1fr)":"repeat(4,1fr)",gap:14,padding:isMobile?"0":"8px 0"}}>
-
-                      {/* Hero tile — mascot + welcome, spans 2x2 */}
-                      <div style={{gridColumn:"span 2",gridRow:"span 2",background:"rgba(255,255,255,.035)",backdropFilter:"blur(20px)",border:"1px solid rgba(255,255,255,.09)",borderRadius:24,padding:isMobile?"24px 20px":"32px 28px",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",textAlign:"center",gap:14}}>
-                        <BishopCoreOrb size={90}/>
-                        <div>
-                          <div style={{fontFamily:"'Fraunces',serif",fontWeight:500,fontStyle:"italic",fontSize:isMobile?20:24,color:"#F0F1F4"}}>{brand} is loaded</div>
-                          <div style={{fontSize:12.5,color:"#6B7280",marginTop:5}}>BISHOP knows this brand — ready to create.</div>
-                        </div>
-                      </div>
-
-                      {/* Knowledge tile — spans 2x1 */}
-                      <div style={{gridColumn:"span 2",background:"rgba(255,255,255,.03)",backdropFilter:"blur(20px)",border:"1px solid rgba(255,255,255,.08)",borderRadius:22,padding:"18px 20px"}}>
-                        <div style={{display:"flex",justifyContent:"space-between",alignItems:"baseline",marginBottom:10}}>
-                          <span style={{fontSize:12,color:"#9BA0AC",fontWeight:500}}>BISHOP Knowledge</span>
-                          <span style={{fontSize:22,fontWeight:700,color:knowledgePct===100?"#4ADE80":gold,fontFamily:"'Fraunces',serif"}}>{knowledgePct}%</span>
-                        </div>
-                        <div style={{width:"100%",height:5,background:"rgba(255,255,255,.06)",borderRadius:4,overflow:"hidden"}}>
-                          <div style={{height:"100%",width:`${knowledgePct}%`,background:knowledgePct===100?"linear-gradient(90deg,#4ADE80,#22C55E)":`linear-gradient(90deg,${gold},#B8935A)`,borderRadius:4,transition:"width .5s ease"}}/>
-                        </div>
-                      </div>
-
-                      {/* Checklist tile — spans 2x1 */}
-                      <div style={{gridColumn:"span 2",background:"rgba(255,255,255,.03)",backdropFilter:"blur(20px)",border:"1px solid rgba(255,255,255,.08)",borderRadius:22,padding:"18px 20px"}}>
-                        <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8}}>
-                          {checks.map(c=>(
-                            <div key={c.label} style={{display:"flex",alignItems:"center",gap:7,fontSize:12.5}}>
-                              <span style={{color:c.ok?"#4ADE80":"#4a4d54",flexShrink:0}}>{c.ok?"✓":"○"}</span>
-                              <span style={{color:c.ok?"#D5D7DB":"#6B7280"}}>{c.label}</span>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-
-                      {/* Quick action tiles — 1x1 each, real navigation */}
-                      {[
-                        {label:"Create Content",sub:"Copy · Images · Video",action:()=>{handleModeSwitch("copy");setActiveWorkspace("create");}},
-                        {label:"Campaigns",sub:"Build & manage",action:()=>{handleModeSwitch("campaign");setActiveWorkspace("campaigns");}},
-                        {label:"AI Viz",sub:"Visibility check",action:()=>{handleModeSwitch("visibility");setActiveWorkspace("intelligence");}},
-                        {label:"Connections",sub:"Social accounts",action:()=>setShowAccount(true)},
-                      ].map(t=>(
-                        <div key={t.label} onClick={t.action}
-                          style={{background:"rgba(255,255,255,.03)",backdropFilter:"blur(20px)",border:"1px solid rgba(255,255,255,.08)",borderRadius:20,padding:"16px 16px",cursor:"pointer",transition:"all .2s",display:"flex",flexDirection:"column",justifyContent:"space-between",minHeight:88}}
-                          onMouseEnter={e=>{e.currentTarget.style.borderColor=`${gold}55`;e.currentTarget.style.transform="translateY(-3px)";}}
-                          onMouseLeave={e=>{e.currentTarget.style.borderColor="rgba(255,255,255,.08)";e.currentTarget.style.transform="translateY(0)";}}>
-                          <div style={{fontSize:13.5,fontWeight:600,color:"#EDEEF0"}}>{t.label}</div>
-                          <div style={{fontSize:11,color:"#6B7280",marginTop:4}}>{t.sub}</div>
-                        </div>
-                      ))}
-                    </div>
+                    <ReadyView brand={brand} niche={niche} pct={knowledgePct}
+                      checks={checks} orb={<BishopCoreOrb size={isMobile?72:88}/>}
+                      actions={[
+                        {label:"Create content",sub:"Copy · Images · Video",icon:"create",color:"#A78BFF",onClick:()=>{handleModeSwitch("copy");setActiveWorkspace("create");}},
+                        {label:"Campaigns",sub:"Build and manage",icon:"campaigns",color:"#3DE0FF",onClick:()=>{handleModeSwitch("campaign");setActiveWorkspace("campaigns");}},
+                        {label:"AI Viz",sub:"Visibility check",icon:"intelligence",color:"#4DFFB8",onClick:()=>{handleModeSwitch("visibility");setActiveWorkspace("intelligence");}},
+                        {label:"Connections",sub:"Social accounts",icon:"social",color:"#C9A961",onClick:()=>setShowAccount(true)},
+                      ]}/>
                   )}
                 </div>
               );
@@ -5362,11 +5330,11 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
             {(mode==="copy"||mode==="image"||mode==="video")&&(step==="running"||step==="done"||output.length>0||outputRef.current.length>0)&&(
               <div>
                 {brand&&<div style={{marginBottom:20,paddingBottom:14,borderBottom:"1px solid #1a1d24"}}>
-                  <div style={{fontSize:10,letterSpacing:4,color:"#45484F",textTransform:"uppercase",marginBottom:5}}>
+                  <div style={{fontSize:10,letterSpacing:4,color:"#8A87A3",textTransform:"uppercase",marginBottom:5}}>
                     {uploadedImage||uploadedVideo?"Analyzing":"Generating"} for
                   </div>
                   <div style={{fontFamily:"'Syne',sans-serif",fontWeight:800,fontSize:20,color:"#fff",letterSpacing:2}}>{brand}</div>
-                  <div style={{fontSize:12,color:"#565A64",marginTop:3}}>{niche}{mode==="video"&&VIDEO_AD_TYPES.find(v=>v.id===videoAdType)?.label&&` · ${VIDEO_AD_TYPES.find(v=>v.id===videoAdType).label}`}</div>
+                  <div style={{fontSize:12,color:"#8A87A3",marginTop:3}}>{niche}{mode==="video"&&VIDEO_AD_TYPES.find(v=>v.id===videoAdType)?.label&&` · ${VIDEO_AD_TYPES.find(v=>v.id===videoAdType).label}`}</div>
                 </div>}
 
                 {/* Uploaded image preview */}
@@ -5376,7 +5344,7 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
                     <div style={{flex:1}}>
                       <div style={{fontSize:12,letterSpacing:2,color:"#ff7c00",textTransform:"uppercase",marginBottom:4}}>Analyzing This Image</div>
                       <div style={{fontSize:13,color:"#bccfe0",marginBottom:2,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{uploadedImage.name}</div>
-                      <div style={{fontSize:11,color:"#6B6F7A"}}>{uploadedImage.size} KB</div>
+                      <div style={{fontSize:11,color:"#8A87A3"}}>{uploadedImage.size} KB</div>
                     </div>
                   </div>
                 )}
@@ -5427,7 +5395,7 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
                             <div style={{border:"2px dashed #2A2D33",background:"#0E1013",padding:"20px 16px",textAlign:"center",borderRadius:10,marginBottom:8}}>
                               <div style={{fontSize:30,marginBottom:8}}>🖼️</div>
                               <div style={{fontSize:14,color:"#F0F1F4",fontWeight:600,marginBottom:4}}>Upload Your Image</div>
-                              <div style={{fontSize:12,color:"#6B6F7A",marginBottom:14}}>JPG · PNG · WEBP · GIF</div>
+                              <div style={{fontSize:12,color:"#8A87A3",marginBottom:14}}>JPG · PNG · WEBP · GIF</div>
                               <input type="file" accept="image/*"
                                 onChange={e=>{if(e.target.files&&e.target.files[0])handleImageFile(e.target.files[0]);}}
                                 style={{display:"block",width:"100%",padding:"12px",background:"#00e5ff",color:"#000",border:"none",borderRadius:7,fontSize:13,fontWeight:700,cursor:"pointer",fontFamily:"'Inter',-apple-system,'Helvetica Neue',sans-serif"}}
@@ -5439,7 +5407,7 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
                             <div style={{border:"2px dashed #2A2D33",background:"#0E1013",padding:"20px 16px",textAlign:"center",borderRadius:10,marginBottom:8}}>
                               <div style={{fontSize:30,marginBottom:8}}>🎬</div>
                               <div style={{fontSize:14,color:"#F0F1F4",fontWeight:600,marginBottom:4}}>Upload Your Video</div>
-                              <div style={{fontSize:12,color:"#6B6F7A",marginBottom:14}}>MP4 · MOV · WEBM · AVI</div>
+                              <div style={{fontSize:12,color:"#8A87A3",marginBottom:14}}>MP4 · MOV · WEBM · AVI</div>
                               <input type="file" accept="video/*"
                                 onChange={e=>{if(e.target.files&&e.target.files[0])handleVideoFile(e.target.files[0]);}}
                                 style={{display:"block",width:"100%",padding:"12px",background:"#f0b429",color:"#000",border:"none",borderRadius:7,fontSize:13,fontWeight:700,cursor:"pointer",fontFamily:"'Inter',-apple-system,'Helvetica Neue',sans-serif"}}
@@ -5455,9 +5423,9 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
                       <div style={{marginBottom:20,display:"flex",gap:14,alignItems:"center",padding:"14px",background:"#08090B",border:"1px solid #00e5ff33",borderRadius:8}}>
                         <img src={uploadedImage.url} alt="ready" style={{width:80,height:80,objectFit:"cover",borderRadius:6,flexShrink:0,border:"2px solid #00e5ff44"}}/>
                         <div style={{flex:1}}>
-                          <div style={{fontSize:12,color:"#00e5ff",letterSpacing:1,marginBottom:3}}>✓ IMAGE READY TO PUBLISH</div>
+                          <div style={{fontSize:12,color:"#00e5ff",letterSpacing:1,marginBottom:3}}>Image ready to publish</div>
                           <div style={{fontSize:13,color:"#F0F1F4",marginBottom:4,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{uploadedImage.name}</div>
-                          <div style={{fontSize:11,color:"#565A64"}}>{uploadedImage.size} KB</div>
+                          <div style={{fontSize:11,color:"#8A87A3"}}>{uploadedImage.size} KB</div>
                         </div>
                         <button onClick={()=>setUploadedImage(null)} style={{background:"none",border:"1px solid #24272E",color:"#82858C",fontSize:11,padding:"5px 10px",cursor:"pointer",fontFamily:"inherit",borderRadius:4}}>Change</button>
                       </div>
@@ -5467,9 +5435,9 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
                         <video src={uploadedVideo.url} style={{width:"100%",maxHeight:160,display:"block",objectFit:"cover"}} muted playsInline preload="metadata"/>
                         <div style={{padding:"12px 14px",display:"flex",alignItems:"center",gap:12}}>
                           <div style={{flex:1}}>
-                            <div style={{fontSize:12,color:"#00e5ff",letterSpacing:1,marginBottom:2}}>✓ VIDEO READY TO PUBLISH</div>
+                            <div style={{fontSize:12,color:"#00e5ff",letterSpacing:1,marginBottom:2}}>Video ready to publish</div>
                             <div style={{fontSize:13,color:"#F0F1F4",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{uploadedVideo.name}</div>
-                            <div style={{fontSize:11,color:"#565A64",marginTop:2}}>{uploadedVideo.size} MB</div>
+                            <div style={{fontSize:11,color:"#8A87A3",marginTop:2}}>{uploadedVideo.size} MB</div>
                           </div>
                           <button onClick={()=>setUploadedVideo(null)} style={{background:"none",border:"1px solid #24272E",color:"#82858C",fontSize:11,padding:"5px 10px",cursor:"pointer",fontFamily:"inherit",borderRadius:4}}>Change</button>
                         </div>
@@ -5482,7 +5450,7 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
                       <textarea value={publishCaption} onChange={e=>setPublishCaption(e.target.value)}
                         placeholder={output.slice(0,200)||`${brand} — ${productName||niche} #newdrop`}
                         style={{width:"100%",background:"#0E1013",border:"1.5px solid #2A2D33",color:"#F5F6F8",fontFamily:"'Inter',-apple-system,'Helvetica Neue',sans-serif",fontSize:14,padding:"14px 16px",resize:"vertical",minHeight:90,outline:"none",lineHeight:1.8,borderRadius:6}}/>
-                      <div style={{fontSize:11,color:"#565A64",marginTop:4}}>{publishCaption.length>0?`${publishCaption.length} chars — copy-paste ready`:"Leave blank to use the AI-generated content above"}</div>
+                      <div style={{fontSize:11,color:"#8A87A3",marginTop:4}}>{publishCaption.length>0?`${publishCaption.length} chars — copy-paste ready`:"Leave blank to use the AI-generated content above"}</div>
                     </div>
 
                     {/* Platform URL Setup */}
@@ -5494,7 +5462,7 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
                           {showURLSetup?"Hide":"⚙ Setup URLs"}
                         </button>
                       </div>
-                      <div style={{fontSize:12,color:"#565A64",marginBottom:showURLSetup?12:0,lineHeight:1.6}}>
+                      <div style={{fontSize:12,color:"#8A87A3",marginBottom:showURLSetup?12:0,lineHeight:1.6}}>
                         {showURLSetup?"Enter your profile URLs below. Saved in your browser — enter once, use forever.":"Enter your URLs once and we'll direct-link you to post instantly on any platform."}
                       </div>
                       {showURLSetup&&(
@@ -5525,7 +5493,7 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
                     {postizStatus.connected&&postizStatus.integrations?.length>0&&(
                       <div style={{marginBottom:22,background:"#08090B",border:"1px solid #00ff8844",borderRadius:8,padding:"14px 16px"}}>
                         <div style={{fontSize:12,letterSpacing:2,color:"#00ff88",textTransform:"uppercase",marginBottom:4,fontWeight:600}}>🚀 Auto-Post — Live Accounts</div>
-                        <div style={{fontSize:11,color:"#6B6F7A",marginBottom:12,lineHeight:1.5}}>
+                        <div style={{fontSize:11,color:"#8A87A3",marginBottom:12,lineHeight:1.5}}>
                           {(uploadedImage?.storageUrl||uploadedVideo?.storageUrl)
                             ?"Posts directly to your connected account — no copy-paste, no new tab."
                             :(uploadedImage||uploadedVideo)
@@ -5545,7 +5513,7 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
                                 {intg.picture&&<img src={intg.picture} alt="" style={{width:26,height:26,borderRadius:"50%",flexShrink:0}}/>}
                                 <div style={{flex:1,minWidth:0}}>
                                   <div style={{fontSize:13,color:"#F0F1F4",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{intg.name||intg.username||intg.identifier}</div>
-                                  <div style={{fontSize:10,color:"#565A64",textTransform:"uppercase",letterSpacing:1}}>{intg.identifier||intg.platform||""}</div>
+                                  <div style={{fontSize:10,color:"#8A87A3",textTransform:"uppercase",letterSpacing:1}}>{intg.identifier||intg.platform||""}</div>
                                 </div>
                                 {isExpired?(
                                   <a href={`/api/postiz-connect?userId=${session.user.id}`}
@@ -5573,7 +5541,7 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
 
                     {/* Platform Picker — select up to 3 */}
                     <div style={{fontSize:12,letterSpacing:2,color:"#9BA0AC",textTransform:"uppercase",marginBottom:12,fontWeight:500}}>
-                      Select Platforms <span style={{color:"#565A64",fontSize:11,fontWeight:400,letterSpacing:1}}>(up to 3)</span>
+                      Select Platforms <span style={{color:"#8A87A3",fontSize:11,fontWeight:400,letterSpacing:1}}>(up to 3)</span>
                     </div>
                     <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8,marginBottom:16}}>
                       {PUBLISH_PLATFORMS.map(pf=>{
@@ -5605,7 +5573,7 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
                             :`↗ POST TO ${publishPicks.length} PLATFORMS AT ONCE`}
                         </button>
                         <div style={{background:"#08090B",border:"1px solid #1a1d24",borderRadius:6,padding:"12px 16px"}}>
-                          <div style={{fontSize:11,color:"#565A64",marginBottom:8,letterSpacing:1,textTransform:"uppercase"}}>What happens when you click:</div>
+                          <div style={{fontSize:11,color:"#8A87A3",marginBottom:8,letterSpacing:1,textTransform:"uppercase"}}>What happens when you click:</div>
                           {publishPicks.map(id=>{
                             const pf=PUBLISH_PLATFORMS.find(p=>p.id===id);
                             const hasURL=!!platformURLs[id];
@@ -5614,7 +5582,7 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
                                 <span style={{fontSize:15,flexShrink:0}}>{pf?.icon}</span>
                                 <div>
                                   <div style={{fontSize:13,color:pf?.color||"#9BA0AC",fontWeight:500,marginBottom:2}}>{pf?.label}</div>
-                                  <div style={{fontSize:11,color:"#6B6F7A",lineHeight:1.6}}>
+                                  <div style={{fontSize:11,color:"#8A87A3",lineHeight:1.6}}>
                                     {pf?.shareUrl
                                       ?"Caption auto-attached → Opens share page in new tab"
                                       :hasURL
@@ -5630,7 +5598,7 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
                     )}
                     {publishPicks.length===0&&(
                       <div style={{textAlign:"center",padding:"20px",border:"1px dashed #1a1d24",borderRadius:6}}>
-                        <div style={{fontSize:13,color:"#565A64"}}>↑ Select at least one platform above to publish</div>
+                        <div style={{fontSize:13,color:"#8A87A3"}}>↑ Select at least one platform above to publish</div>
                       </div>
                     )}
 
@@ -5660,7 +5628,7 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
                               </div>
                             ))}
                             <div style={{marginTop:16,padding:"12px 14px",background:"#0E1013",borderRadius:6,border:`1px solid ${guide.color}33`}}>
-                              <div style={{fontSize:11,color:"#6B6F7A",letterSpacing:1,textTransform:"uppercase",marginBottom:4}}>💡 Pro Tip</div>
+                              <div style={{fontSize:11,color:"#8A87A3",letterSpacing:1,textTransform:"uppercase",marginBottom:4}}>💡 Pro Tip</div>
                               <div style={{fontSize:12,color:"#9BA0AC",lineHeight:1.6}}>{guide.tip}</div>
                             </div>
                             <div style={{marginTop:14,padding:"10px 14px",background:`${guide.color}11`,borderRadius:6,display:"flex",alignItems:"center",gap:10}}>
@@ -5681,13 +5649,13 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
                         style={{padding:"12px 24px",border:"1px solid #24272E",background:"transparent",color:"#82858C",fontSize:12,letterSpacing:2,cursor:"pointer",fontFamily:"'Inter',-apple-system,'Helvetica Neue',sans-serif",borderRadius:6,textTransform:"uppercase"}}>
                         📱 Mobile Share (iOS/Android)
                       </button>
-                      <div style={{fontSize:11,color:"#45484F",marginTop:6}}>Opens native share sheet on mobile devices</div>
+                      <div style={{fontSize:11,color:"#8A87A3",marginTop:6}}>Opens native share sheet on mobile devices</div>
                     </div>
 
                     {/* Phase 2 notice */}
                     <div style={{marginTop:16,padding:"14px 16px",background:"#08090B",border:"1px solid #1a1d24",borderRadius:6}}>
-                      <div style={{fontSize:11,color:"#45484F",lineHeight:1.8}}>
-                        🔒 <span style={{color:"#565A64"}}>Auto-posting coming in Phase 2</span> — direct API posting to Instagram, TikTok & YouTube requires platform API approval. Currently the fastest manual flow: caption copies instantly, platform opens, paste & post in under 30 seconds.
+                      <div style={{fontSize:11,color:"#8A87A3",lineHeight:1.8}}>
+                        🔒 <span style={{color:"#8A87A3"}}>Auto-posting coming in Phase 2</span> — direct API posting to Instagram, TikTok & YouTube requires platform API approval. Currently the fastest manual flow: caption copies instantly, platform opens, paste & post in under 30 seconds.
                       </div>
                     </div>
                   </div>
@@ -5757,7 +5725,7 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
         </div>
 
         {/* RIGHT HISTORY */}
-        <div style={{
+        <div className="wk" style={{
           width:isMobile?"100%":200,
           borderLeft:isMobile?"none":"1px solid #1a1d24",
           background:"#08090B",
@@ -5771,32 +5739,25 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
           zIndex:isMobile?100:"auto",
         }}>
           <div style={{padding:"14px 16px",borderBottom:"1px solid #1a1d24",display:"flex",justifyContent:"space-between",alignItems:"center"}}>
-            <div style={{fontSize:10,letterSpacing:4,color:"#3a5572",textTransform:"uppercase"}}>Sessions</div>
-            {history.length>0&&<button onClick={()=>{if(window.confirm("Clear all sessions?"))setHistory([]);}} style={{background:"none",border:"none",color:"#45484F",cursor:"pointer",fontSize:11,fontFamily:"inherit"}}>CLEAR</button>}
+            <div style={{fontSize:13,fontWeight:600,color:"#D6D3E6"}}>Sessions</div>
+            {history.length>0&&<button onClick={()=>{if(window.confirm("Clear all sessions?"))setHistory([]);}} style={{background:"none",border:"none",color:"#8A87A3",cursor:"pointer",fontSize:11,fontFamily:"inherit"}}>Clear</button>}
           </div>
           <div style={{overflowY:"auto",flex:1}}>
             {history.length===0
-              ?<div style={{padding:14,fontSize:11,color:"#2A2D33",letterSpacing:.5,lineHeight:2}}>Auto-saved sessions appear here.</div>
+              ?<div style={{padding:14,fontSize:12.5,color:"#6D6A86",lineHeight:1.6}}>Auto-saved sessions appear here.</div>
               :history.map(e=>{
                 const mColor={copy:"#00e5ff",image:"#ff7c00",video:"#f0b429",ab:"#7c83fd",visibility:"#00ff88"}[mode]||"#6B6F7A";
                 const mIcon={copy:"◈",image:"⬡",video:"▷",ab:"⇄"}[e.mode]||"·";
                 const label=e.mode==="image"?(IMAGE_TYPES.find(c=>c.id===e.contentType)?.label):e.mode==="video"?(VIDEO_AD_TYPES.find(c=>c.id===e.contentType)?.label):(CONTENT_TYPES.find(c=>c.id===e.contentType)?.label)||e.contentType;
                 return(<div key={e.id} className="hi" onClick={()=>loadHist(e)} style={{borderLeftColor:histActive?.id===e.id?mColor:"transparent"}}>
                   <div style={{display:"flex",alignItems:"center",gap:5,marginBottom:2}}><span style={{fontSize:11,color:mColor}}>{mIcon}</span><span style={{fontSize:12,color:"#a8c0d8"}}>{e.brand}</span></div>
-                  <div style={{fontSize:10,color:"#565A64",letterSpacing:1,textTransform:"uppercase",marginBottom:1}}>{label}</div>
-                  <div style={{fontSize:10,color:"#2A2D33"}}>{e.ts}</div>
+                  <div style={{fontSize:10,color:"#8A87A3",letterSpacing:1,textTransform:"uppercase",marginBottom:1}}>{label}</div>
+                  <div style={{fontSize:10,color:"#8A87A3"}}>{e.ts}</div>
                 </div>);
               })
             }
           </div>
-          <div style={{padding:"12px",borderTop:"1px solid #1a1d24",fontSize:10,letterSpacing:1,lineHeight:2.4,textTransform:"uppercase"}}>
-            <div style={{color:"#f0b429",marginBottom:4,fontSize:11}}>GENTAGAI v{VERSION}</div>
-            <div style={{color:"#2A2D33"}}>{DOMAIN}</div>
-            <div style={{color:"#00e5ff44"}}>◈ Copy Engine</div>
-            <div style={{color:"#ff7c0044"}}>⬡ Image Prompts</div>
-            <div style={{color:"#f0b42944"}}>▷ Video Ads</div>
-            <div style={{color:"#7c83fd44"}}>⇄ A/B Testing</div>
-          </div>
+          <div style={{padding:"12px 16px",borderTop:"1px solid #1a1d24",fontSize:11.5,color:"#6D6A86"}}>GENTAGAI v{VERSION}</div>
         </div>
         </>)}
       </div>

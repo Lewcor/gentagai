@@ -375,3 +375,69 @@ export function BrandHQView({ isMobile, brand, pct, checks, cards, onBook, bookL
     </div>
   );
 }
+
+// ─────────────────────────────────────────────
+// READY VIEW — shown in Create when a brand is loaded. Fluid by design:
+// no fixed column spans, so it holds up at any pane width.
+// ─────────────────────────────────────────────
+const rcss = `
+.rv{width:100%;max-width:640px;margin:0 auto;font-family:'Inter',-apple-system,'Helvetica Neue',sans-serif;color:#F4F3FB;padding:8px 4px 24px}
+.rv-top{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.rv-top h2{font-family:'Fraunces',serif;font-weight:300;font-size:clamp(28px,4vw,40px);line-height:1.06;letter-spacing:-.022em;margin:0;overflow-wrap:anywhere;text-wrap:balance}
+.rv-top p{color:#A29FB8;font-size:15px;line-height:1.5;margin:10px 0 0}
+.rv-meter{margin:28px 0 14px;padding:18px 20px;border-radius:16px;border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.03)}
+.rv-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:28px}
+.rv-chip{display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border-radius:99px;font-size:13px;border:1px solid rgba(255,255,255,.09);color:#8A87A3}
+.rv-chip.ok{color:#D6D3E6;border-color:rgba(74,222,128,.3);background:rgba(74,222,128,.06)}
+.rv-chip.ok svg{color:#4ADE80}
+.rv-acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.rv-act{display:flex;align-items:center;gap:14px;padding:16px;border-radius:16px;border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.03);color:inherit;font:inherit;text-align:left;cursor:pointer;transition:background .2s,border-color .2s,transform .25s cubic-bezier(.16,1,.3,1)}
+.rv-act:hover{background:rgba(255,255,255,.06);border-color:rgba(139,108,255,.55);transform:translateY(-2px)}
+.rv-act:focus-visible{outline:2px solid #3DE0FF;outline-offset:2px}
+.rv-act:hover .rv-go{transform:translateX(3px);color:#F4F3FB}
+.rv-go{color:#6D6A86;transition:transform .25s cubic-bezier(.16,1,.3,1),color .2s;margin-left:auto}
+@media(prefers-reduced-motion:reduce){.rv-act{transition:none}.rv-act:hover{transform:none}}
+`;
+export function ReadyView({ brand, niche, pct, checks, actions, orb }) {
+  return (
+    <div className="rv hv">
+      <style>{css}{rcss}</style>
+      <div className="rv-top">
+        {orb ? <div style={{ flexShrink: 0 }}>{orb}</div> : null}
+        <div style={{ flex: "1 1 240px", minWidth: 0 }}>
+          <h2>{brand} is ready.</h2>
+          <p>BISHOP knows {niche ? `this ${niche.toLowerCase()} brand` : "this brand"}. Pick what to create.</p>
+        </div>
+      </div>
+      <div className="rv-meter">
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 12 }}>
+          <span style={{ fontSize: 14, fontWeight: 600 }}>BISHOP knowledge</span>
+          <span style={{ fontFamily: "'Fraunces',serif", fontSize: 26, fontWeight: 300, whiteSpace: "nowrap", color: pct === 100 ? "#4ADE80" : "#F4F3FB" }}>{pct}%</span>
+        </div>
+        <div style={{ height: 4, borderRadius: 4, background: "rgba(255,255,255,.08)", overflow: "hidden" }}>
+          <div style={{ height: "100%", width: `${pct}%`, borderRadius: 4, background: pct === 100 ? "#4ADE80" : "#8B6CFF", transition: "width .5s ease" }} />
+        </div>
+      </div>
+      <div className="rv-chips">
+        {checks.map((c) => (
+          <span key={c.label} className={"rv-chip" + (c.ok ? " ok" : "")}>
+            {c.ok ? <Icon name="check" size={14} stroke={2} /> : <span style={{ width: 14, height: 14, borderRadius: "50%", border: "1px solid rgba(255,255,255,.2)" }} />}
+            {c.label}
+          </span>
+        ))}
+      </div>
+      <div className="rv-acts">
+        {actions.map((a) => (
+          <button key={a.label} className="rv-act" onClick={a.onClick}>
+            <span className="hv-ico" style={{ "--c": a.color }}><Icon name={a.icon} size={19} /></span>
+            <span style={{ minWidth: 0 }}>
+              <span style={{ display: "block", fontSize: 15, fontWeight: 600 }}>{a.label}</span>
+              <span style={{ display: "block", fontSize: 13, color: "#A29FB8", marginTop: 3 }}>{a.sub}</span>
+            </span>
+            <Icon name="chevron" size={16} stroke={1.7} className="rv-go" />
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
