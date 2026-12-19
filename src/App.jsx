@@ -7,6 +7,7 @@ import BrandDNA from "./BrandDNA";
 import CampaignIdeas from "./CampaignIdeas";
 import Photoshoot from "./Photoshoot";
 import BrandBook from "./BrandBook";
+import { HomeView, Icon } from "./ui";
 
 // ─────────────────────────────────────────────
 // Supabase — real accounts, replaces localStorage-only plan state
@@ -1008,7 +1009,11 @@ function BishopCoreMesh(){
     <>
       <mesh ref={coreRef}>
         <icosahedronGeometry args={[1,1]}/>
-        <meshStandardMaterial color="#7C5CFF" emissive="#7C5CFF" emissiveIntensity={0.55} roughness={0.25} metalness={0.65}/>
+        <meshPhysicalMaterial color="#6A4BFF" emissive="#2B1B8F" emissiveIntensity={0.5} roughness={0.18} metalness={0.35} clearcoat={1} clearcoatRoughness={0.15} flatShading/>
+      </mesh>
+      <mesh scale={1.035}>
+        <icosahedronGeometry args={[1,1]}/>
+        <meshBasicMaterial color="#7DEBFF" wireframe transparent opacity={0.22}/>
       </mesh>
       <mesh ref={ringRef} rotation={[Math.PI/2.3,0,0]}>
         <torusGeometry args={[1.55,0.015,16,100]}/>
@@ -1038,8 +1043,9 @@ function BishopCoreOrb({size=220}){
       <div style={{width:size,height:size,flexShrink:0}}>
         <Canvas camera={{position:[0,0,4],fov:45}} dpr={[1,2]} gl={{alpha:true,antialias:true}} style={{width:"100%",height:"100%",display:"block"}}>
           <ambientLight intensity={0.4}/>
-          <pointLight position={[3,3,3]} intensity={1.3} color="#00E5FF"/>
-          <pointLight position={[-3,-2,2]} intensity={0.9} color="#7C5CFF"/>
+          <pointLight position={[3,3,3]} intensity={2.6} color="#3DE0FF"/>
+          <pointLight position={[-3,-2,2]} intensity={1.8} color="#A78BFF"/>
+          <pointLight position={[0,3,-2]} intensity={1.2} color="#FFFFFF"/>
           <BishopCoreMesh/>
         </Canvas>
       </div>
@@ -1058,20 +1064,19 @@ function PricingPage({onSelect,currentPlan,billing,setBilling}){
     <div style={{minHeight:"100vh",background:"linear-gradient(160deg,#0a1628 0%,#0d1e38 100%)",display:"flex",flexDirection:"column",alignItems:"center",padding:"40px 20px 60px",fontFamily:"'Inter',-apple-system,'Helvetica Neue',sans-serif"}}>
       <style>{`@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,500;9..144,600&family=Inter:wght@300;400;500;600;700&family=Syne:wght@700;800&display=swap');html,body,#root{height:100%;margin:0;padding:0;}
         @media(max-width:768px){
-          .gbtn{font-size:13px!important;padding:15px 0!important;letter-spacing:2px!important;}
-          .inp{font-size:13px!important;padding:12px 14px!important;}
-          .ctc{padding:12px 14px!important;}
-          .chip{font-size:11px!important;padding:9px 12px!important;}
-          .mbtn{font-size:11px!important;padding:8px 12px!important;}
-          .sm{font-size:11px!important;padding:7px 12px!important;}
-          .toolc{font-size:11px!important;padding:9px 12px!important;}
-          .nt{font-size:10px!important;padding:5px 9px!important;}
+        .gbtn{border:none;font-family:'Inter',-apple-system,'Helvetica Neue',sans-serif;font-weight:600;font-size:14px;letter-spacing:-.005em;text-transform:none;padding:15px 0;cursor:pointer;transition:transform .25s cubic-bezier(.16,1,.3,1),filter .2s,box-shadow .25s;width:100%;border-radius:12px;position:relative;overflow:hidden;box-shadow:0 8px 24px -10px rgba(0,0,0,.6);}
+        .inp{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.1);color:#F4F3FB;font-family:'Inter',-apple-system,'Helvetica Neue',sans-serif;font-size:15px;padding:14px 16px;width:100%;outline:none;transition:border-color .2s,box-shadow .2s;border-radius:12px;}
+        .ctc{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);padding:16px 18px;cursor:pointer;transition:all .2s;border-radius:14px;}
+        .chip{display:flex;align-items:center;border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.03);color:#ABA8BF;font-size:13.5px;letter-spacing:0;padding:12px 16px;cursor:pointer;gap:8px;transition:all .2s;border-radius:12px;}
+        .mbtn{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.09);color:#A29FB8;font-family:'Inter',-apple-system,'Helvetica Neue',sans-serif;font-size:13px;font-weight:500;letter-spacing:0;text-transform:none;padding:10px 16px;cursor:pointer;transition:all .2s;border-radius:10px;}
+        .sm{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.1);color:#A29FB8;font-family:'Inter',-apple-system,'Helvetica Neue',sans-serif;font-size:12px;font-weight:500;letter-spacing:0;text-transform:none;padding:8px 14px;cursor:pointer;transition:all .2s;border-radius:10px;}
+        .toolc{display:flex;align-items:center;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.03);color:#ABA8BF;font-size:13.5px;padding:12px 16px;cursor:pointer;gap:7px;transition:all .2s;border-radius:12px;}
+        .nt{font-family:'Inter',-apple-system,'Helvetica Neue',sans-serif;font-size:12px;padding:6px 12px;background:transparent;border:1px solid rgba(255,255,255,.1);color:#A29FB8;cursor:pointer;transition:all .15s;letter-spacing:0;border-radius:10px;}
         }*{box-sizing:border-box;margin:0;padding:0;}`}</style>
 
       {/* Logo */}
       <div style={{textAlign:"center",marginBottom:48}}>
         <div style={{display:"flex",alignItems:"center",justifyContent:"center",gap:10,marginBottom:12}}>
-          <div style={{display:"flex",gap:4}}>{["#ff2d2d","#f0b429","#7c83fd"].map((c,i)=><div key={i} style={{width:8,height:8,borderRadius:2,background:c}}/>)}</div>
           <div style={{fontFamily:"'Syne',sans-serif",fontWeight:800,fontSize:32,letterSpacing:3,color:"#fff"}}>GENTAGAI</div>
         </div>
         <div style={{fontSize:12,letterSpacing:5,color:"#6B6F7A",textTransform:"uppercase",marginBottom:20}}>gentagai.com — AI Marketing Engine</div>
@@ -2321,22 +2326,6 @@ OFFER: ${idea.offer}`;
   // Positioning → Goals). "done" shows the completion payoff screen. ──
   const [briefStep,setBriefStep]=useState(1);
 
-  // ── BISHOP MASCOT — cursor-tracking "looking around" tilt. Writes
-  // directly to the DOM via ref instead of React state so the whole app
-  // doesn't re-render on every mouse-move pixel; harmless no-op when
-  // the mascot isn't mounted (any page other than Home). ──
-  const bishopMascotRef=useRef(null);
-  useEffect(()=>{
-    function onMove(e){
-      const el=bishopMascotRef.current;
-      if(!el)return;
-      const nx=(e.clientX/window.innerWidth-0.5)*2;   // -1..1
-      const ny=(e.clientY/window.innerHeight-0.5)*2;   // -1..1
-      el.style.transform=`rotate(${nx*8}deg) translate(${nx*5}px, ${ny*4}px)`;
-    }
-    window.addEventListener("mousemove",onMove);
-    return()=>window.removeEventListener("mousemove",onMove);
-  },[]);
 
   // ── ASK BISHOP (⌘K) — a real quick-jump palette over the actual nav tree,
   // not a simulated AI command executor. Searches WORKSPACES pages only. ──
@@ -3464,9 +3453,9 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
           .nt{font-size:10px!important;padding:5px 9px!important;}
         }
         *{box-sizing:border-box;margin:0;padding:0;}
-        ::-webkit-scrollbar{width:3px;} ::-webkit-scrollbar-track{background:#08090B;} ::-webkit-scrollbar-thumb{background:#2A2D33;}
+        ::-webkit-scrollbar{width:8px;height:8px;} ::-webkit-scrollbar-track{background:transparent;} ::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:8px;border:2px solid transparent;background-clip:padding-box;} ::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.2);background-clip:padding-box;border:2px solid transparent;} ::selection{background:rgba(139,108,255,.4);color:#fff;} :focus-visible{outline:2px solid #3DE0FF;outline-offset:2px;} html{scroll-behavior:smooth;} body{-webkit-font-smoothing:antialiased;font-feature-settings:'cv11','ss01';}
         .gbtn{border:none;font-family:'Inter',-apple-system,'Helvetica Neue',sans-serif;font-weight:600;font-size:15px;letter-spacing:.2px;text-transform:none;padding:17px 0;cursor:pointer;transition:all .3s cubic-bezier(.2,.8,.2,1);width:100%;border-radius:999px;position:relative;overflow:hidden;box-shadow:0 4px 24px rgba(0,0,0,.35);}
-        .gbtn:hover{filter:brightness(1.1);transform:translateY(-2px);box-shadow:0 10px 34px rgba(0,0,0,.5);}
+        .gbtn:hover{filter:brightness(1.07);transform:translateY(-1px);}
         .gbtn:disabled{opacity:.32;cursor:not-allowed;transform:none;box-shadow:none;}
         .sm{background:rgba(255,255,255,.03);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.1);color:#9BA0AC;font-family:'Inter',-apple-system,'Helvetica Neue',sans-serif;font-size:11.5px;font-weight:500;letter-spacing:.2px;text-transform:none;padding:8px 16px;cursor:pointer;transition:all .2s;border-radius:999px;}
         .sm:hover{border-color:rgba(255,255,255,.22);color:#e8eaed;}
@@ -3502,13 +3491,11 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
         @keyframes corePulse{0%,100%{opacity:.25;transform:scale(.85);}50%{opacity:.9;transform:scale(1.05);}}
         .bishop-navitem{display:flex;align-items:center;gap:9px;padding:10px 10px;border-radius:11px;font-size:12px;font-weight:600;color:#82858C;cursor:pointer;transition:all .18s;}
         .bishop-navitem:hover{background:rgba(255,255,255,.05);filter:brightness(1.3);box-shadow:0 0 14px rgba(255,255,255,.06);}
-        .ambient-glow{animation:ambientBreathe 8s ease-in-out infinite;}
+        .ambient-glow{}
         @keyframes ambientBreathe{0%,100%{filter:brightness(1);}50%{filter:brightness(1.18);}}
         @keyframes bishopFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
-        .circuit-grid{position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.5;
-          background-image:linear-gradient(rgba(124,90,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(0,180,255,.04) 1px,transparent 1px);
-          background-size:48px 48px;mask-image:radial-gradient(ellipse 1000px 700px at 20% 0%,#000 40%,transparent 100%);}
-        .grad-shimmer{background-size:220% 220%;animation:gradShimmer 5s ease infinite;}
+        .circuit-grid{display:none;}
+        .grad-shimmer{background-size:100% 100%;animation:none;}
         @keyframes gradShimmer{0%{background-position:0% 50%;}50%{background-position:100% 50%;}100%{background-position:0% 50%;}}
         .pulse-ring{position:absolute;border-radius:50%;border:1px solid currentColor;animation:pulseRing 2.4s ease-out infinite;}
         @keyframes pulseRing{0%{transform:scale(.8);opacity:.7;}100%{transform:scale(2.4);opacity:0;}}
@@ -3562,21 +3549,21 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
         onClose={()=>setShowAccount(false)}/>}
 
       {/* TOP DOCK — single-row nav per Brand Universe brief: logo, 6 primary tabs, active brand, Ask BISHOP, account */}
-      <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",padding:isMobile?"10px 14px":"10px 20px",borderBottom:"1px solid rgba(255,255,255,.07)",background:"rgba(9,13,18,.75)",backdropFilter:"blur(24px)",flexShrink:0,zIndex:50,gap:16,flexWrap:isMobile?"wrap":"nowrap"}}>
+      <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",padding:isMobile?"10px 14px":"0 28px",minHeight:isMobile?undefined:60,borderBottom:"1px solid rgba(255,255,255,.07)",background:"rgba(8,5,26,.92)",flexShrink:0,zIndex:50,gap:16,flexWrap:isMobile?"wrap":"nowrap"}}>
 
         {/* Logo + primary tabs */}
         <div style={{display:"flex",alignItems:"center",gap:isMobile?10:28,flexShrink:0,order:isMobile?1:0}}>
           <div style={{display:"flex",alignItems:"center",gap:9}}>
-            <div style={{display:"flex",gap:3}}>{["#ff2d2d","#f0b429","#7c83fd"].map((c,i)=><div key={i} style={{width:5,height:5,borderRadius:1,background:c}}/>)}</div>
-            <div style={{fontFamily:"'Fraunces',serif",fontWeight:500,fontStyle:"italic",fontSize:isMobile?18:19,letterSpacing:.3,color:"#F5F0E8"}}>GENTAGAI<span style={{color:gold}}>.</span></div>
+            <div style={{fontFamily:"'Inter',sans-serif",fontWeight:700,fontSize:14,letterSpacing:".22em",color:"#F4F3FB"}}>GENTAGAI</div>
           </div>
           {!isMobile&&(
-            <div style={{display:"flex",alignItems:"center",gap:2}}>
+            <div style={{display:"flex",alignItems:"center",gap:4}}>
               {TOP_NAV.map(t=>{
                 const isActive=activeWorkspace===t.id;
                 return(
                   <div key={t.id} onClick={()=>{handleModeSwitch(t.mode);setActiveWorkspace(t.id);}}
-                    style={{padding:"8px 14px",borderRadius:10,fontSize:13.5,fontWeight:500,cursor:"pointer",transition:"all .18s",color:isActive?"#F5F6F8":"#7B7F87",background:isActive?"rgba(255,255,255,.06)":"transparent"}}>
+                    style={{display:"flex",alignItems:"center",height:60,padding:"0 14px",fontSize:13.5,fontWeight:500,cursor:"pointer",transition:"color .2s, box-shadow .25s",color:isActive?"#F4F3FB":"#8A87A3",boxShadow:isActive?"inset 0 -2px 0 #8B6CFF":"inset 0 -2px 0 transparent"}}
+                    onMouseEnter={e=>{if(!isActive)e.currentTarget.style.color="#D7D4E8";}} onMouseLeave={e=>{if(!isActive)e.currentTarget.style.color="#8A87A3";}}>
                     {t.label}
                   </div>
                 );
@@ -3603,10 +3590,10 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
         {/* Active Brand Selector */}
         <div style={{position:"relative",order:isMobile?3:0,width:isMobile?"100%":"auto",flexShrink:0}}>
           <div onClick={()=>setProfileSwitcherOpen(o=>!o)}
-            style={{display:"flex",alignItems:"center",gap:8,background:"rgba(255,255,255,.03)",border:`1px solid ${profileSwitcherOpen?gold+"55":"rgba(255,255,255,.08)"}`,borderRadius:999,padding:isMobile?"8px 12px":"6px 14px",cursor:"pointer",justifyContent:isMobile?"space-between":"flex-start"}}>
+            style={{display:"flex",alignItems:"center",gap:8,background:"rgba(255,255,255,.03)",border:`1px solid ${profileSwitcherOpen?gold+"55":"rgba(255,255,255,.08)"}`,borderRadius:10,padding:isMobile?"8px 12px":"8px 12px",cursor:"pointer",justifyContent:isMobile?"space-between":"flex-start"}}>
             <span style={{width:6,height:6,borderRadius:"50%",background:gold,boxShadow:`0 0 8px ${gold}`,flexShrink:0,marginRight:8}}/>
             <span style={{fontSize:13,fontWeight:600,color:"#F5F6F8",maxWidth:150,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{brand||niche||"Not set yet"}</span>
-            <span style={{fontSize:9,color:gold,marginLeft:8,transform:profileSwitcherOpen?"rotate(180deg)":"none",transition:"transform .2s"}}>▾</span>
+            <span style={{display:"inline-flex",color:"#8A87A3",marginLeft:8,transform:profileSwitcherOpen?"rotate(180deg)":"none",transition:"transform .2s"}}><Icon name="down" size={14} stroke={1.8}/></span>
           </div>
           {profileSwitcherOpen&&(
             <div style={{position:"absolute",top:"calc(100% + 6px)",right:0,minWidth:220,zIndex:60,background:"rgba(14,16,19,.98)",backdropFilter:"blur(24px)",border:"1px solid rgba(255,255,255,.1)",borderRadius:12,padding:7,maxHeight:280,overflowY:"auto",boxShadow:"0 24px 60px rgba(0,0,0,.7)"}}>
@@ -3622,7 +3609,7 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
                     <div style={{fontSize:12,fontWeight:700,color:activeProfileId===p.id?mc:"#F0F1F4",whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{p.brand_name}</div>
                     <div style={{fontSize:9.5,color:"#565A64",whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{p.niche||"No niche set"}</div>
                   </div>
-                  <span onClick={e=>deleteBrandProfile(p.id,e)} style={{fontSize:11,color:"#45484F",padding:"2px 6px",flexShrink:0}}>✕</span>
+                  <span onClick={e=>deleteBrandProfile(p.id,e)} style={{display:"inline-flex",color:"#6D6A86",padding:"2px 4px",flexShrink:0}}><Icon name="close" size={13} stroke={1.8}/></span>
                 </div>
               ))}
               <div onClick={startNewBrandProfile}
@@ -3640,15 +3627,16 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
               <div className="pulse-ring" style={{inset:0,width:6,height:6,color:running?gold:"#00ff88"}}/>
               <div style={{position:"relative",width:6,height:6,borderRadius:"50%",background:running?gold:"#00ff88",animation:running?"bl .9s steps(1) infinite":"none",boxShadow:`0 0 6px ${running?gold:"#00ff88"}`}}/>
             </div>
-            <span style={{fontSize:10,letterSpacing:1.5,color:running?gold:"#82858C",textTransform:"uppercase"}}>{running?"BISHOP GENERATING":"BISHOP ONLINE"}</span>
+            <span style={{fontSize:12.5,color:running?gold:"#9A97B2"}}>{running?"BISHOP is generating":"BISHOP online"}</span>
           </div>}
           {!isMobile&&(
             <div onClick={()=>{setCommandOpen(true);setCommandQuery("");}}
-              style={{display:"flex",alignItems:"center",gap:8,padding:"7px 12px",borderRadius:999,border:"1px solid rgba(255,255,255,.08)",background:"rgba(255,255,255,.03)",cursor:"pointer",transition:"all .15s"}}
+              style={{display:"flex",alignItems:"center",gap:10,padding:"8px 10px 8px 12px",minWidth:190,borderRadius:10,border:"1px solid rgba(255,255,255,.08)",background:"rgba(255,255,255,.03)",cursor:"pointer",transition:"all .15s"}}
               onMouseEnter={e=>e.currentTarget.style.borderColor="rgba(255,255,255,.14)"}
               onMouseLeave={e=>e.currentTarget.style.borderColor="rgba(255,255,255,.08)"}>
-              <span style={{fontSize:12,color:"#9BA0AC"}}>Ask BISHOP</span>
-              <span style={{fontSize:10,color:"#565A64",border:"1px solid rgba(255,255,255,.1)",borderRadius:5,padding:"1px 5px"}}>⌘K</span>
+              <span style={{display:"inline-flex",color:"#8A87A3"}}><Icon name="search" size={15} stroke={1.7}/></span>
+              <span style={{fontSize:13,color:"#8A87A3",flex:1}}>Ask BISHOP</span>
+              <span style={{fontSize:11,color:"#8A87A3",border:"1px solid rgba(255,255,255,.12)",borderRadius:6,padding:"1px 6px"}}>⌘K</span>
             </div>
           )}
           {!isMobile&&<div style={{display:"flex",alignItems:"center",gap:6,cursor:"pointer"}} onClick={()=>setShowAccount(true)}>
@@ -3657,8 +3645,8 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
             </div>
             <div style={{fontSize:10,color:"#6B6F7A"}}>{genLimit===Infinity?"∞":`${gensUsed}/${genLimit}`}</div>
           </div>}
-          <div onClick={()=>setShowAccount(true)} style={{fontSize:isMobile?10:11,letterSpacing:1,padding:"4px 10px",border:`1px solid ${currentPlan.color}44`,color:currentPlan.color,textTransform:"uppercase",cursor:"pointer",borderRadius:3}}>{currentPlan.badge}</div>
-          {!isMobile&&lastSaved&&<div style={{fontSize:9,color:saveFlash?"#00ff88":"#2A2D33",transition:"color .3s"}}>● SAVED</div>}
+          <div onClick={()=>setShowAccount(true)} style={{fontSize:11,fontWeight:600,letterSpacing:".06em",padding:"5px 11px",border:`1px solid ${currentPlan.color}55`,color:currentPlan.color,textTransform:"uppercase",cursor:"pointer",borderRadius:999}}>{currentPlan.badge}</div>
+          {!isMobile&&lastSaved&&<div style={{fontSize:12,color:saveFlash?"#4ADE80":"#4B4866",transition:"color .3s"}}>Saved</div>}
         </div>
 
         {/* ── ASK BISHOP — real quick-jump palette, ⌘K ── */}
@@ -3774,10 +3762,6 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
                 </div>
                 {!isMobile&&(
                   <div style={{display:"flex",alignItems:"center",gap:10,flexShrink:0}}>
-                    <div style={{position:"relative",width:64,height:64,animation:"bishopFloat 4s ease-in-out infinite"}}>
-                      <div style={{position:"absolute",inset:-10,borderRadius:"50%",background:"radial-gradient(circle,rgba(0,229,255,.2),transparent 70%)",filter:"blur(5px)"}}/>
-                      <img src="/bishop-mascot.png" alt="BISHOP" style={{position:"relative",width:64,height:64,objectFit:"contain",filter:"drop-shadow(0 6px 14px rgba(0,0,0,.4))"}}/>
-                    </div>
                     <BishopCoreOrb size={110}/>
                   </div>
                 )}
@@ -4424,10 +4408,7 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
                 const pct=Math.round((checks.filter(c=>c.ok).length/checks.length)*100);
                 return(
                   <div style={{textAlign:"center",padding:isMobile?"20px 10px":"20px"}}>
-                    <div style={{position:"relative",width:110,height:110,margin:"0 auto 20px",animation:"bishopFloat 3s ease-in-out infinite"}}>
-                      <div style={{position:"absolute",inset:-20,borderRadius:"50%",background:`radial-gradient(circle,${gold}33,transparent 70%)`,filter:"blur(8px)"}}/>
-                      <img src="/bishop-mascot.png" alt="BISHOP" style={{position:"relative",width:110,height:110,objectFit:"contain",filter:`drop-shadow(0 0 24px ${gold}66)`}}/>
-                    </div>
+                    <div style={{display:"flex",justifyContent:"center",marginBottom:20}}><BishopCoreOrb size={150}/></div>
                     <div style={{fontFamily:"'Fraunces',serif",fontWeight:500,fontStyle:"italic",fontSize:isMobile?24:30,color:"#F8F7FF",marginBottom:6}}>BISHOP understands your brand</div>
                     <div style={{fontSize:34,fontWeight:700,color:pct===100?"#4ADE80":gold,fontFamily:"'Fraunces',serif",marginBottom:20}}>{pct}%</div>
                     <div style={{display:"flex",justifyContent:"center",gap:16,flexWrap:"wrap",marginBottom:28}}>
@@ -4451,87 +4432,50 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
             </div>
           </div>
         ):mode==="home"?(
-          <div style={{flex:1,overflowY:"auto",display:"flex",justifyContent:"center",padding:isMobile?"28px 16px 100px":"56px 40px",minHeight:0}}>
-            <div style={{width:"100%",maxWidth:1100}}>
-
-              {/* Greeting */}
-              <div style={{marginBottom:36,position:"relative",display:"flex",alignItems:"center",justifyContent:"space-between",gap:20}}>
-                <div style={{position:"absolute",top:-60,left:-40,width:280,height:280,borderRadius:"50%",background:"radial-gradient(circle,rgba(124,90,255,.22),transparent 70%)",filter:"blur(10px)",pointerEvents:"none"}}/>
-                <div style={{position:"absolute",top:-30,left:180,width:180,height:180,borderRadius:"50%",background:"radial-gradient(circle,rgba(0,200,255,.18),transparent 70%)",filter:"blur(8px)",pointerEvents:"none"}}/>
-                <div style={{position:"relative",flex:1,minWidth:0}}>
-                  <div style={{fontSize:13,color:"#9B9FB0",marginBottom:8}}>{(()=>{const h=new Date().getHours();return h<12?"Good morning":h<18?"Good afternoon":"Good evening";})()}</div>
-                  <div style={{fontFamily:"'Fraunces',serif",fontWeight:500,fontStyle:"italic",fontSize:isMobile?24:32,color:"#F8F7FF",lineHeight:1.15,textShadow:"0 0 40px rgba(124,90,255,.3)"}}>
-                    {brand?`${brand}, Let's Make Noise Today.`:"Let's Make Your Brand Impossible To Ignore."}
-                  </div>
-                  <div style={{display:"flex",alignItems:"center",gap:8,marginTop:14}}>
-                    <div style={{position:"relative",width:7,height:7}}>
-                      <div className="pulse-ring" style={{inset:0,width:7,height:7,color:"#4ADE80"}}/>
-                      <div style={{position:"relative",width:7,height:7,borderRadius:"50%",background:"#4ADE80",boxShadow:"0 0 10px #4ADE80"}}/>
-                    </div>
-                    <span style={{fontSize:12.5,color:"#9BA0AC"}}>BISHOP MARKETING INTELLIGENCE ONLINE</span>
-                  </div>
-                </div>
-                {!isMobile&&(
-                  <div style={{display:"flex",alignItems:"center",gap:12,flexShrink:0}}>
-                    <div style={{position:"relative",width:100,height:100,animation:"bishopFloat 4s ease-in-out infinite"}}>
-                      <div style={{position:"absolute",inset:-16,borderRadius:"50%",background:"radial-gradient(circle,rgba(0,229,255,.22),transparent 70%)",filter:"blur(6px)"}}/>
-                      <img ref={bishopMascotRef} src="/bishop-mascot.png" alt="BISHOP" style={{position:"relative",width:100,height:100,objectFit:"contain",filter:"drop-shadow(0 10px 22px rgba(0,0,0,.4))",transition:"transform .35s cubic-bezier(.2,.8,.2,1)",willChange:"transform"}}/>
-                    </div>
-                    <BishopCoreOrb size={170}/>
-                  </div>
-                )}
-              </div>
-
-              {/* 6 large portal cards — glassmorphic gradient-edge tiles, LEWCOR digital-futures treatment */}
-              <div style={{display:"grid",gridTemplateColumns:isMobile?"1fr 1fr":"repeat(3,1fr)",gap:14,marginBottom:32}}>
-                {[
-                  {id:"brand",label:"Brand",sub:"Teach BISHOP your business",mode:"brand-hq",grad:"linear-gradient(115deg,#F0C468,#C9A961,#F0C468)",icon:"◆"},
-                  {id:"products",label:"Products",sub:"Manage what you sell",mode:"products",grad:"linear-gradient(115deg,#FF9D4D,#FF5F6D,#FF9D4D)",icon:"▣"},
-                  {id:"create",label:"Create",sub:"Copy · Images · Video · A/B",mode:"copy",grad:"linear-gradient(115deg,#4DE8FF,#7C5AFF,#4DE8FF)",icon:"▶"},
-                  {id:"campaigns",label:"Campaigns",sub:"Plan · Schedule · Publish",mode:"campaign",grad:"linear-gradient(115deg,#9D7CFF,#4D5FFF,#9D7CFF)",icon:"⬡"},
-                  {id:"intelligence",label:"Intelligence",sub:"Performance · AI Viz",mode:"visibility",grad:"linear-gradient(115deg,#4DFFB8,#00D4FF,#4DFFB8)",icon:"◉"},
-                  {id:"social",label:"Social",sub:postizStatus.connected?`${postizStatus.integrations?.length||0} account(s) connected`:"Connect Instagram, TikTok & more",mode:null,grad:postizStatus.connected?"linear-gradient(115deg,#00ff88,#00D4FF,#00ff88)":"linear-gradient(115deg,#FF6A9D,#FF5F6D,#FF6A9D)",icon:"🔗"},
-                ].map(p=>(
-                  <div key={p.id} onClick={()=>{if(p.id==="social"){setShowAccount(true);}else{handleModeSwitch(p.mode);setActiveWorkspace(p.id);}}} className="grad-shimmer"
-                    style={{padding:1.4,borderRadius:22,backgroundImage:p.grad,cursor:"pointer",transition:"opacity .25s ease, transform .25s ease, filter .25s ease",opacity:.75}}
-                    onMouseEnter={e=>{e.currentTarget.style.opacity="1";e.currentTarget.style.transform="translateY(-4px) scale(1.015)";e.currentTarget.style.filter="drop-shadow(0 16px 36px rgba(124,90,255,.35))";}}
-                    onMouseLeave={e=>{e.currentTarget.style.opacity=".75";e.currentTarget.style.transform="translateY(0) scale(1)";e.currentTarget.style.filter="none";}}>
-                    <div style={{position:"relative",background:"linear-gradient(165deg,#100B26,#0A0620)",borderRadius:21,padding:"22px 18px",minHeight:138,display:"flex",flexDirection:"column",justifyContent:"space-between",overflow:"hidden",height:"100%"}}>
-                      <div style={{position:"absolute",inset:0,background:"linear-gradient(160deg,rgba(255,255,255,.08),transparent 45%)",pointerEvents:"none"}}/>
-                      <div style={{position:"absolute",top:-26,right:-26,width:80,height:80,borderRadius:"50%",background:p.grad,opacity:.16,filter:"blur(8px)"}}/>
-                      <div style={{width:38,height:38,borderRadius:12,background:p.grad,display:"flex",alignItems:"center",justifyContent:"center",fontSize:17,color:"#0A0620",fontWeight:700,boxShadow:"0 4px 14px rgba(0,0,0,.35), inset 0 1px 2px rgba(255,255,255,.4)",position:"relative"}}>{p.icon}</div>
-                      <div style={{position:"relative"}}>
-                        <div style={{fontSize:16,fontWeight:600,color:"#F5F4FF"}}>{p.label}</div>
-                        <div style={{fontSize:12,color:"#9591AC",marginTop:6,lineHeight:1.5}}>{p.sub}</div>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              {/* Quick status — only real, known data, per the brief's own "never fake" rule */}
-              <div style={{fontSize:11,letterSpacing:1,color:"#565A64",textTransform:"uppercase",marginBottom:12}}>Quick Status</div>
-              <div style={{display:"grid",gridTemplateColumns:isMobile?"1fr 1fr":"repeat(4,1fr)",gap:12}}>
-                {[
-                  {label:"BISHOP Status",value:running?"Generating":"Online",color:running?gold:"#00ff88",dot:true},
-                  {label:"Active Brand",value:brand||"Not set",color:brand?gold:"#565A64"},
-                  {label:"Saved Brands",value:String(brandProfiles.length),color:brandProfiles.length?gold:"#565A64"},
-                  {label:"Generations",value:`${gensUsed}/${genLimit===Infinity?"∞":genLimit}`,color:"#00e5ff"},
-                  {label:"Active Campaigns",value:String(campaignsList.length),color:campaignsList.length?"#7c83fd":"#565A64"},
-                  {label:"AI Visibility",value:vizResult?`${vizResult.score}/100`:"Not scanned yet",color:vizResult?(vizResult.score>=70?"#00ff88":vizResult.score>=40?"#f0b429":"#ff6a6a"):"#565A64"},
-                  {label:"Social Connected",value:postizStatus.connected?`${postizStatus.integrations?.length||0} account(s)`:"Not connected",color:postizStatus.connected?"#00ff88":"#565A64",onClick:()=>setShowAccount(true)},
-                  {label:"Next Move",value:!brand||!niche?"Complete Brand Brief":!productDesc.trim()?"Add Product Info":!postizStatus.connected?"Connect Social Accounts":"Create Content",color:gold,onClick:!postizStatus.connected&&brand&&niche&&productDesc.trim()?()=>setShowAccount(true):undefined},
-                ].map(s=>(
-                  <div key={s.label} onClick={s.onClick} style={{background:"linear-gradient(165deg,rgba(124,90,255,.06),rgba(0,180,255,.04))",backdropFilter:"blur(16px)",border:`1px solid ${s.color}2e`,borderRadius:16,padding:"14px 16px",boxShadow:`0 0 24px ${s.color}0a`,cursor:s.onClick?"pointer":"default"}}>
-                    <div style={{fontSize:10.5,color:"#8B8FA3",marginBottom:5}}>{s.label}</div>
-                    <div style={{fontSize:15,fontWeight:600,color:s.color,display:"flex",alignItems:"center",gap:7}}>
-                      {s.dot&&<span style={{width:6,height:6,borderRadius:"50%",background:s.color,boxShadow:`0 0 8px ${s.color}`,flexShrink:0}}/>}
-                      {s.value}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
+          <div style={{flex:1,overflowY:"auto",display:"flex",justifyContent:"center",padding:isMobile?"24px 16px 100px":"56px 48px 96px",minHeight:0}}>
+            {(()=>{
+              const hasBrand=!!(brand&&niche), hasProduct=!!productDesc.trim(), hasSocial=!!postizStatus.connected, hasCreated=gensUsed>0;
+              const goBrand=()=>{handleModeSwitch("brand-hq");setActiveWorkspace("brand");};
+              const goProducts=()=>{handleModeSwitch("products");setActiveWorkspace("products");};
+              const goCreate=()=>{handleModeSwitch("copy");setActiveWorkspace("create");};
+              const goSocial=()=>setShowAccount(true);
+              const list=[
+                {id:"brand",label:"Brand Brief",done:hasBrand,onClick:goBrand},
+                {id:"products",label:"First product",done:hasProduct,onClick:goProducts},
+                {id:"social",label:"Social accounts",done:hasSocial,onClick:goSocial},
+                {id:"create",label:"First content",done:hasCreated,onClick:goCreate},
+              ];
+              const cur=list.findIndex(s=>!s.done);
+              const steps=list.map((s,i)=>({...s,current:i===cur}));
+              const moves=[
+                {title:"Complete your Brand Brief",detail:"Five short steps so BISHOP writes in your brand's voice.",cta:"Start Brand Brief",onClick:goBrand},
+                {title:"Add your first product",detail:"Tell BISHOP what you sell so every piece of content has something real to say.",cta:"Add product",onClick:goProducts},
+                {title:"Connect your social accounts",detail:"Link Instagram, TikTok and more to publish straight from GENTAGAI.",cta:"Connect accounts",onClick:goSocial},
+                {title:"Create your first content",detail:"Copy, images, video and A/B tests, all in your brand's voice.",cta:"Open Create",onClick:goCreate},
+              ];
+              const nextMove=cur===-1?{title:"Create your next piece of content",detail:"Pick up where you left off or start something new.",cta:"Open Create",onClick:goCreate}:moves[cur];
+              const socialN=postizStatus.integrations?.length||0;
+              const portals=[
+                {id:"brand",label:"Brand",sub:"Teach BISHOP your business",icon:"brand",color:"#C9A961",onOpen:goBrand},
+                {id:"products",label:"Products",sub:"Manage what you sell",icon:"products",color:"#FF8A5B",onOpen:goProducts},
+                {id:"create",label:"Create",sub:"Copy · Images · Video · A/B",icon:"create",color:"#3DE0FF",onOpen:goCreate},
+                {id:"campaigns",label:"Campaigns",sub:"Plan · Schedule · Publish",icon:"campaigns",color:"#8B6CFF",onOpen:()=>{handleModeSwitch("campaign");setActiveWorkspace("campaigns");}},
+                {id:"intelligence",label:"Intelligence",sub:"Performance · AI visibility",icon:"intelligence",color:"#4DFFB8",onOpen:()=>{handleModeSwitch("visibility");setActiveWorkspace("intelligence");}},
+                {id:"social",label:"Social",sub:hasSocial?`${socialN} account${socialN===1?"":"s"} connected`:"Connect Instagram, TikTok and more",icon:"social",color:hasSocial?"#4ADE80":"#FF6A9D",onOpen:goSocial},
+              ];
+              const score=vizResult?vizResult.score:null;
+              const status=[
+                {label:"BISHOP",value:running?"Generating":"Online",tone:running?"warn":"good",dot:true},
+                {label:"Active brand",value:brand||"Not set",tone:brand?"brand":"mute"},
+                {label:"Saved brands",value:String(brandProfiles.length),tone:brandProfiles.length?"brand":"mute"},
+                {label:"Generations",value:`${gensUsed}/${genLimit===Infinity?"∞":genLimit}`,tone:"info"},
+                {label:"Active campaigns",value:String(campaignsList.length),tone:campaignsList.length?"info":"mute"},
+                {label:"AI visibility",value:score!==null?`${score}/100`:"Not scanned yet",tone:score===null?"mute":score>=70?"good":score>=40?"warn":"bad"},
+                {label:"Social",value:hasSocial?`${socialN} account${socialN===1?"":"s"}`:"Not connected",tone:hasSocial?"good":"mute",onClick:goSocial},
+                {label:"Plan",value:currentPlan.badge,tone:"info",onClick:goSocial},
+              ];
+              return <HomeView isMobile={isMobile} brand={brand} running={running} orb={isMobile?null:<BishopCoreOrb size={230}/>} steps={steps} nextMove={nextMove} portals={portals} status={status} onCreate={goCreate} onTeach={goBrand}/>;
+            })()}
           </div>
         ):(<>
         {/* LEFT CONFIG */}
@@ -5537,11 +5481,7 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
 
                   {!configured?(
                     <>
-                      {/* BISHOP mascot — real THREE11 Motion Tech artwork, served from /public */}
-                      <div style={{position:"relative",width:120,height:120}}>
-                        <div style={{position:"absolute",inset:-20,borderRadius:"50%",background:`radial-gradient(circle,${gold}22,transparent 70%)`,filter:"blur(6px)"}}/>
-                        <img src="/bishop-mascot.png" alt="BISHOP" style={{position:"relative",width:120,height:120,objectFit:"contain",filter:"drop-shadow(0 10px 24px rgba(0,0,0,.4))"}}/>
-                      </div>
+                      <BishopCoreOrb size={130}/>
                       <div style={{textAlign:"center"}}>
                         <div style={{fontFamily:"'Fraunces',serif",fontWeight:500,fontStyle:"italic",fontSize:24,color:"#F0F1F4",marginBottom:8}}>BISHOP is ready when you are</div>
                         <div style={{fontSize:14,color:"#82858C",lineHeight:1.6,maxWidth:300}}>He just needs to know your brand's name and niche before he can start creating.</div>
@@ -5553,10 +5493,7 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
 
                       {/* Hero tile — mascot + welcome, spans 2x2 */}
                       <div style={{gridColumn:"span 2",gridRow:"span 2",background:"rgba(255,255,255,.035)",backdropFilter:"blur(20px)",border:"1px solid rgba(255,255,255,.09)",borderRadius:24,padding:isMobile?"24px 20px":"32px 28px",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",textAlign:"center",gap:14}}>
-                        <div style={{position:"relative",width:76,height:76,animation:"bishopFloat 4s ease-in-out infinite"}}>
-                          <div style={{position:"absolute",inset:-14,borderRadius:"50%",background:`radial-gradient(circle,${gold}20,transparent 70%)`,filter:"blur(4px)"}}/>
-                          <img src="/bishop-mascot.png" alt="BISHOP" style={{position:"relative",width:76,height:76,objectFit:"contain",filter:"drop-shadow(0 8px 18px rgba(0,0,0,.4))"}}/>
-                        </div>
+                        <BishopCoreOrb size={90}/>
                         <div>
                           <div style={{fontFamily:"'Fraunces',serif",fontWeight:500,fontStyle:"italic",fontSize:isMobile?20:24,color:"#F0F1F4"}}>{brand} is loaded</div>
                           <div style={{fontSize:12.5,color:"#6B7280",marginTop:5}}>BISHOP knows this brand — ready to create.</div>
