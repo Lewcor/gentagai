@@ -267,7 +267,7 @@ export function PricingView({ plans, domain, currentPlan, billing, setBilling, o
       <style>{pcss}</style>
       <div className="pv-wrap">
         <div className="pv-top">
-          <span className="pv-mark">GENTAGAI</span>
+          <span className="pv-mark">GANTAG AI</span>
           <span className="pv-dom">{domain}</span>
         </div>
         <div className="pv-head hv-in" style={{ animation: "hvIn .7s cubic-bezier(.16,1,.3,1) both" }}>
@@ -344,7 +344,7 @@ export function UpgradeDialog({ featureName, onClose, onUpgrade }) {
       <style>{pcss}</style>
       <div className="um-box">
         <h2>Unlock {featureName}</h2>
-        <p>This needs a Pro or Agency plan. Upgrade to use the full GENTAGAI engine.</p>
+        <p>This needs a Pro or Agency plan. Upgrade to use the full GANTAG AI engine.</p>
         <div className="um-row">
           <button onClick={onClose} style={{ background: "transparent", color: "#F4F3FB", border: "1px solid rgba(255,255,255,.2)" }}>Not now</button>
           <button ref={ref} onClick={onUpgrade} style={{ background: "#F4F3FB", color: "#0B0820", border: 0 }}>See plans</button>
