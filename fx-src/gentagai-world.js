@@ -164,7 +164,10 @@ function frame(now) {
   s.ring.rotation.set(1.2 + ptr.sy * 0.2, 0.3 + (reduce ? 0 : s.t * 0.1), 0.2 + ptr.sx * 0.2);
   s.ring2.rotation.set(1.9 - ptr.sy * 0.15, -0.5 - (reduce ? 0 : s.t * 0.07), 0.9);
   const rs = 1 + 0.12 * Math.sin(Math.min(4, s.morph) * 1.2);
-  s.ring.scale.setScalar(rs); s.ring2.scale.setScalar(rs * 0.97);
+  const ra = Math.max(0, 1 - s.morph / 0.6), rk = ra * ra * (3 - 2 * ra);
+  s.ring.visible = s.ring2.visible = rk > 0.01;
+  s.ring.scale.setScalar(rs * (0.7 + 0.3 * rk)); s.ring2.scale.setScalar(rs * 0.97 * (0.7 + 0.3 * rk));
+  s.ringMat.opacity = rk; s.ringMat.transparent = true;
   s.stars.rotation.y = s.t * 0.01 + s.morph * 0.18; s.stars.rotation.x = s.morph * 0.05;
   s.cam.position.set(ptr.sx * 0.25, ptr.sy * 0.18, 7.5 - Math.sin(Math.min(4, s.morph) * 0.8) * 0.6);
   s.cam.lookAt(0, 0, 0);
