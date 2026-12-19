@@ -7,6 +7,7 @@ import BrandDNA from "./BrandDNA";
 import CampaignIdeas from "./CampaignIdeas";
 import Photoshoot from "./Photoshoot";
 import BrandBook from "./BrandBook";
+import { LandingView } from "./landing";
 import { HomeView, Icon, PricingView, UpgradeDialog, PageHead, BrandHQView, ReadyView } from "./ui";
 
 // ─────────────────────────────────────────────
@@ -1211,7 +1212,7 @@ function AccountPanel({plan,billing,gensUsed,gensLimit,onManage,onLogout,onClose
 // ─────────────────────────────────────────────
 export default function Gentagai(){
   // ── Subscription state ──────────────────────
-  const [screen,setScreen]=useState("pricing"); // pricing | app
+  const [screen,setScreen]=useState("landing"); // landing | pricing | app
   const [plan,setPlan]=useState("free");
   const [billing,setBilling]=useState("monthly");
   const [gensUsed,setGensUsed]=useState(0);
@@ -3302,6 +3303,10 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
         })}
       </div>
     );
+  }
+
+  if(screen==="landing"){
+    return <LandingView onEnter={()=>setScreen("pricing")}/>;
   }
 
   if(screen==="pricing"){
