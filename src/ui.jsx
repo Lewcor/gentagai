@@ -222,6 +222,31 @@ const pcss = `
 @media(max-width:860px){.pv-grid{grid-template-columns:1fr;max-width:460px;margin:0 auto}.pv-all{grid-template-columns:1fr}.pv-all ul{grid-template-columns:1fr 1fr}.pv-top{margin-bottom:44px}}
 @media(max-width:480px){.pv-wrap{padding:22px 16px 48px}.pv-all ul{grid-template-columns:1fr}.pv-amt{font-size:46px}.pv-card{padding:24px}}
 @media(prefers-reduced-motion:reduce){.pv-cta{transition:none}}
+.pv-wrap{max-width:1180px}
+.pv::after{content:"";position:absolute;left:0;right:0;top:0;height:760px;pointer-events:none;
+  background:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px) 0 0/28px 28px,linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px) 0 0/28px 28px;
+  -webkit-mask-image:radial-gradient(ellipse 70% 70% at 60% 25%,#000 25%,transparent 80%);mask-image:radial-gradient(ellipse 70% 70% at 60% 25%,#000 25%,transparent 80%)}
+.pv-wrap{z-index:1}
+.pv-mark{letter-spacing:.34em}
+.pv-top{margin-bottom:28px}
+.pv-head{text-align:left;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:center;gap:8px;margin-bottom:52px}
+.pv h1{font-family:'Inter',-apple-system,sans-serif;font-weight:300;font-size:clamp(44px,6.6vw,96px);line-height:.95;letter-spacing:-.045em;margin:0;max-width:none}
+.pv h1 em{font-family:'Fraunces',serif;font-style:italic;font-weight:300;letter-spacing:-.03em}
+.pv-sub{margin:24px 0 0;max-width:42ch;font-size:17px}
+.pv-tog{margin:34px 0 0}
+.pv-stage{position:relative;height:360px}
+.pv-3d{position:absolute;inset:0}
+.pv-hud{position:absolute;font:500 10.5px/1.6 ui-monospace,'SF Mono','JetBrains Mono',Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:#C9C4E8;padding:10px 12px}
+.pv-hud b{color:#F4F3FB;font-weight:600}
+.pv-hud::before,.pv-hud::after{content:"";position:absolute;width:9px;height:9px;border:1px solid #9D86FF}
+.pv-hud.tl{left:0;top:6px}.pv-hud.tl::before{left:0;top:0;border-right:0;border-bottom:0}.pv-hud.tl::after{display:none}
+.pv-hud.br{right:0;bottom:6px;text-align:right}.pv-hud.br::after{right:0;bottom:0;border-left:0;border-top:0}.pv-hud.br::before{display:none}
+.pv-card{background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.015));border-color:rgba(255,255,255,.11);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 40px 70px -50px rgba(0,0,0,.9);transition:transform .45s cubic-bezier(.16,1,.3,1),border-color .3s}
+.pv-card:hover{transform:translateY(-6px);border-color:rgba(157,134,255,.55)}
+.pv-card.feat{background:linear-gradient(180deg,rgba(139,108,255,.22),rgba(139,108,255,.05));box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 40px 90px -40px rgba(139,108,255,.75)}
+.pv-all{background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.01))}
+@media(max-width:860px){.pv-head{grid-template-columns:1fr}.pv-stage{height:240px;order:-1}.pv-hud{display:none}.pv-card:hover{transform:none}}
+@media(prefers-reduced-motion:reduce){.pv-card{transition:none}.pv-card:hover{transform:none}}
 .um{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:20px;background:rgba(5,3,16,.82)}
 .um-box{width:100%;max-width:420px;padding:32px;border-radius:20px;background:#120C2B;border:1px solid rgba(255,255,255,.12);font-family:'Inter',-apple-system,sans-serif;color:#F4F3FB;box-shadow:0 40px 100px -30px rgba(0,0,0,.8)}
 .um-box h2{font-family:'Fraunces',serif;font-weight:400;font-size:28px;line-height:1.1;letter-spacing:-.015em;margin:0 0 10px}
@@ -247,11 +272,18 @@ export function PricingView({ plans, domain, currentPlan, billing, setBilling, o
         </div>
         <div className="pv-head hv-in" style={{ animation: "hvIn .7s cubic-bezier(.16,1,.3,1) both" }}>
           <style>{`@keyframes hvIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){.pv-head{animation:none!important}}`}</style>
-          <h1>Make every brand impossible to ignore.</h1>
-          <p className="pv-sub">Copy, images, video ads, A/B testing and SEO in one engine. Pick a plan and start creating.</p>
-          <div className="pv-tog" role="group" aria-label="Billing period">
-            <button aria-pressed={billing === "monthly"} onClick={() => setBilling("monthly")}>Monthly</button>
-            <button aria-pressed={billing === "yearly"} onClick={() => setBilling("yearly")}>Yearly <span className="pv-save">Save up to 43%</span></button>
+          <div style={{ minWidth: 0 }}>
+            <h1>Make every brand <em>impossible</em> to ignore.</h1>
+            <p className="pv-sub">Copy, images, video ads, A/B testing and SEO in one engine. Pick a plan and start creating.</p>
+            <div className="pv-tog" role="group" aria-label="Billing period">
+              <button aria-pressed={billing === "monthly"} onClick={() => setBilling("monthly")}>Monthly</button>
+              <button aria-pressed={billing === "yearly"} onClick={() => setBilling("yearly")}>Yearly <span className="pv-save">Save up to 43%</span></button>
+            </div>
+          </div>
+          <div className="pv-stage" aria-hidden="true">
+            <div className="pv-3d" data-lux />
+            <div className="pv-hud tl">Plans<br /><b>Start free</b></div>
+            <div className="pv-hud br">Billing<br /><b>{billing}</b></div>
           </div>
         </div>
 
