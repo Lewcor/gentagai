@@ -381,51 +381,61 @@ export function BrandHQView({ isMobile, brand, pct, checks, cards, onBook, bookL
 // no fixed column spans, so it holds up at any pane width.
 // ─────────────────────────────────────────────
 const rcss = `
-.rv{width:100%;max-width:640px;margin:0 auto;font-family:'Inter',-apple-system,'Helvetica Neue',sans-serif;color:#F4F3FB;padding:8px 4px 24px}
-.rv-top{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
-.rv-top h2{font-family:'Fraunces',serif;font-weight:300;font-size:clamp(28px,4vw,40px);line-height:1.06;letter-spacing:-.022em;margin:0;overflow-wrap:anywhere;text-wrap:balance}
-.rv-top p{color:#A29FB8;font-size:15px;line-height:1.5;margin:10px 0 0}
-.rv-meter{margin:28px 0 14px;padding:18px 20px;border-radius:16px;border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.03)}
-.rv-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:28px}
-.rv-chip{display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border-radius:99px;font-size:13px;border:1px solid rgba(255,255,255,.09);color:#8A87A3}
-.rv-chip.ok{color:#D6D3E6;border-color:rgba(74,222,128,.3);background:rgba(74,222,128,.06)}
-.rv-chip.ok svg{color:#4ADE80}
-.rv-acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
-.rv-act{display:flex;align-items:center;gap:14px;padding:16px;border-radius:16px;border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.03);color:inherit;font:inherit;text-align:left;cursor:pointer;transition:background .2s,border-color .2s,transform .25s cubic-bezier(.16,1,.3,1)}
-.rv-act:hover{background:rgba(255,255,255,.06);border-color:rgba(139,108,255,.55);transform:translateY(-2px)}
+.rv{width:100%;max-width:720px;margin:0 auto;font-family:'Inter',-apple-system,'Helvetica Neue',sans-serif;color:#F4F3FB;padding:0 4px 32px;text-align:center}
+.rv-stage{position:relative;margin:0 auto;width:100%;max-width:640px}
+.rv-3d{height:clamp(220px,34vh,340px);margin:-8px auto 0;width:100%;max-width:440px}
+.rv-hud{position:absolute;top:50%;transform:translateY(-50%);font:500 10.5px/1.6 ui-monospace,'SF Mono','JetBrains Mono',Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:#C9C4E8;padding:10px 12px;text-align:left}
+.rv-hud::before,.rv-hud::after{content:"";position:absolute;width:9px;height:9px;border:1px solid #9D86FF}
+.rv-hud.l{left:0}.rv-hud.l::before{left:0;top:0;border-right:0;border-bottom:0}.rv-hud.l::after{left:0;bottom:0;border-right:0;border-top:0}
+.rv-hud.r{right:0;text-align:right}.rv-hud.r::before{right:0;top:0;border-left:0;border-bottom:0}.rv-hud.r::after{right:0;bottom:0;border-left:0;border-top:0}
+.rv-hud b{color:#F4F3FB;font-weight:600}
+@media(max-width:700px){.rv-hud{display:none}}
+.rv h2{font-family:'Fraunces',serif;font-weight:300;font-size:clamp(38px,6vw,68px);line-height:1;letter-spacing:-.035em;margin:0;overflow-wrap:anywhere;text-wrap:balance}
+.rv-lead{color:#A29FB8;font-size:16px;line-height:1.55;margin:16px auto 0;max-width:460px}
+.rv-meter{display:flex;align-items:center;gap:14px;max-width:420px;margin:30px auto 16px}
+.rv-meter .bar{flex:1;height:2px;border-radius:2px;background:rgba(255,255,255,.12);overflow:hidden}
+.rv-meter .bar i{display:block;height:100%;background:linear-gradient(90deg,#8B6CFF,#3DE0FF)}
+.rv-meter span{font-size:13px;color:#A29FB8;white-space:nowrap}
+.rv-meter b{font-weight:600;color:#F4F3FB}
+.rv-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-bottom:34px}
+.rv-chip{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:99px;font-size:12.5px;border:1px solid rgba(255,255,255,.09);color:#8A87A3}
+.rv-chip.ok{color:#D6D3E6;background:rgba(255,255,255,.04)}
+.rv-chip.ok svg{color:#9D86FF}
+.rv-acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px;text-align:left}
+.rv-act{display:flex;align-items:center;gap:14px;padding:16px;border-radius:18px;border:1px solid rgba(255,255,255,.10);background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02));color:inherit;font:inherit;text-align:left;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.06);transition:border-color .25s,transform .3s cubic-bezier(.16,1,.3,1),background .25s}
+.rv-act:hover{border-color:rgba(157,134,255,.7);transform:translateY(-3px);background:linear-gradient(180deg,rgba(139,108,255,.16),rgba(255,255,255,.03))}
 .rv-act:focus-visible{outline:2px solid #3DE0FF;outline-offset:2px}
 .rv-act:hover .rv-go{transform:translateX(3px);color:#F4F3FB}
 .rv-go{color:#6D6A86;transition:transform .25s cubic-bezier(.16,1,.3,1),color .2s;margin-left:auto}
 @media(prefers-reduced-motion:reduce){.rv-act{transition:none}.rv-act:hover{transform:none}}
 `;
-export function ReadyView({ brand, niche, pct, checks, actions, orb, heading, lead, compact }) {
+export function ReadyView({ brand, niche, pct, checks, actions, heading, lead, compact }) {
   return (
     <div className="rv hv">
       <style>{css}{rcss}</style>
-      <div className="rv-top">
-        {orb ? <div style={{ flexShrink: 0 }}>{orb}</div> : null}
-        <div style={{ flex: "1 1 240px", minWidth: 0 }}>
-          <h2>{heading || `${brand} is ready.`}</h2>
-          <p>{lead || `BISHOP knows ${niche ? `this ${niche.toLowerCase()} brand` : "this brand"}. Pick what to create.`}</p>
-        </div>
+      <div className="rv-stage">
+        <div className="rv-hud l">Engine<br /><b>Online</b></div>
+        <div className="rv-3d" data-lux aria-hidden="true" />
+        <div className="rv-hud r">Knowledge<br /><b>{pct}%</b></div>
       </div>
-      {!compact && <div className="rv-meter">
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 12 }}>
-          <span style={{ fontSize: 14, fontWeight: 600 }}>BISHOP knowledge</span>
-          <span style={{ fontFamily: "'Fraunces',serif", fontSize: 26, fontWeight: 300, whiteSpace: "nowrap", color: pct === 100 ? "#4ADE80" : "#F4F3FB" }}>{pct}%</span>
+      <h2>{heading || `${brand} is ready.`}</h2>
+      <p className="rv-lead">{lead || `BISHOP knows ${niche ? `this ${niche.toLowerCase()} brand` : "this brand"}. Pick what to create.`}</p>
+      {!compact && (
+        <div className="rv-meter">
+          <div className="bar"><i style={{ width: `${pct}%` }} /></div>
+          <span><b>{pct}%</b> BISHOP knowledge</span>
         </div>
-        <div style={{ height: 4, borderRadius: 4, background: "rgba(255,255,255,.08)", overflow: "hidden" }}>
-          <div style={{ height: "100%", width: `${pct}%`, borderRadius: 4, background: pct === 100 ? "#4ADE80" : "#8B6CFF", transition: "width .5s ease" }} />
+      )}
+      {!compact && (
+        <div className="rv-chips">
+          {checks.map((c) => (
+            <span key={c.label} className={"rv-chip" + (c.ok ? " ok" : "")}>
+              {c.ok ? <Icon name="check" size={13} stroke={2} /> : null}
+              {c.label}
+            </span>
+          ))}
         </div>
-      </div>}
-      {!compact && <div className="rv-chips">
-        {checks.map((c) => (
-          <span key={c.label} className={"rv-chip" + (c.ok ? " ok" : "")}>
-            {c.ok ? <Icon name="check" size={14} stroke={2} /> : <span style={{ width: 14, height: 14, borderRadius: "50%", border: "1px solid rgba(255,255,255,.2)" }} />}
-            {c.label}
-          </span>
-        ))}
-      </div>}
+      )}
       <div className="rv-acts" style={compact ? { marginTop: 28 } : null}>
         {actions.map((a) => (
           <button key={a.label} className="rv-act" onClick={a.onClick}>

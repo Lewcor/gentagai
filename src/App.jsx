@@ -3370,7 +3370,15 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
         @keyframes ambientBreathe{0%,100%{filter:brightness(1);}50%{filter:brightness(1.18);}}
         @keyframes bishopFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
         .circuit-grid{display:none;}
-        .grad-shimmer{background-image:none!important;background-color:rgba(139,108,255,.42)!important;animation:none;}
+        @media(max-width:1200px){.lux-status{display:none!important}}
+@media(min-width:769px){
+.lux-dock{margin:12px 12px 0!important;border:1px solid rgba(255,255,255,.10)!important;border-radius:20px;box-shadow:0 20px 60px -30px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.06)}
+.wkl,.wkc,.wkr{margin-top:12px!important;margin-bottom:12px!important;border:1px solid rgba(255,255,255,.09)!important;border-radius:22px!important;background:rgba(10,7,26,.66)!important;box-shadow:0 30px 80px -40px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.05)}
+.wkl{margin-left:12px!important}.wkc{margin-left:12px!important}.wkr{margin-left:12px!important;margin-right:12px!important}
+.wkc{overflow:hidden;background:linear-gradient(rgba(255,255,255,.028) 1px,transparent 1px) 0 0/26px 26px,linear-gradient(90deg,rgba(255,255,255,.028) 1px,transparent 1px) 0 0/26px 26px,rgba(10,7,26,.66)!important}
+.wkc>div:first-child{background:transparent!important}
+}
+.grad-shimmer{background-image:none!important;background-color:rgba(139,108,255,.42)!important;animation:none;}
         .grad-shimmer>*{height:100%;box-sizing:border-box;}
         .wk [style*="letter-spacing"]{letter-spacing:.02em!important}
         .wk .sl,.wk [style*="text-transform: uppercase"]{text-transform:none!important}
@@ -3434,7 +3442,7 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
         onClose={()=>setShowAccount(false)}/>}
 
       {/* TOP DOCK — single-row nav per Brand Universe brief: logo, 6 primary tabs, active brand, Ask BISHOP, account */}
-      <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",padding:isMobile?"10px 14px":"0 28px",minHeight:isMobile?undefined:60,borderBottom:"1px solid rgba(255,255,255,.07)",background:"rgba(8,5,26,.92)",flexShrink:0,zIndex:50,gap:16,flexWrap:isMobile?"wrap":"nowrap"}}>
+      <div className={isMobile?undefined:"lux-dock"} style={{display:"flex",alignItems:"center",justifyContent:"space-between",padding:isMobile?"10px 14px":"0 22px 0 26px",minHeight:isMobile?undefined:60,borderBottom:isMobile?"1px solid rgba(255,255,255,.07)":"none",background:isMobile?"rgba(8,5,26,.92)":"rgba(12,8,30,.72)",flexShrink:0,zIndex:50,gap:16,flexWrap:isMobile?"wrap":"nowrap"}}>
 
         {/* Logo + primary tabs */}
         <div style={{display:"flex",alignItems:"center",gap:isMobile?10:28,flexShrink:0,order:isMobile?1:0}}>
@@ -3507,7 +3515,7 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
 
         {/* Right side — BISHOP status + Ask BISHOP + account */}
         <div style={{display:"flex",alignItems:"center",gap:isMobile?8:12,flexShrink:0,order:isMobile?2:0}}>
-          {!isMobile&&<div style={{display:"flex",alignItems:"center",gap:6}}>
+          {!isMobile&&<div className="lux-status" style={{display:"flex",alignItems:"center",gap:6}}>
             <div style={{position:"relative",width:6,height:6}}>
               <div className="pulse-ring" style={{inset:0,width:6,height:6,color:running?gold:"#00ff88"}}/>
               <div style={{position:"relative",width:6,height:6,borderRadius:"50%",background:running?gold:"#00ff88",animation:running?"bl .9s steps(1) infinite":"none",boxShadow:`0 0 6px ${running?gold:"#00ff88"}`}}/>
@@ -4304,7 +4312,7 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
           </div>
         ):(<>
         {/* LEFT CONFIG */}
-        <div className="wk" style={{
+        <div className="wk wkl" style={{
           ...((mode==="campaign"||mode==="visibility")?{display:"flex",flexDirection:"column"}:{}),
           width:isMobile?"100%":370,
           maxWidth:isMobile?"100%":"35vw",
@@ -5161,7 +5169,7 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
         </div>
 
         {/* CENTER OUTPUT */}
-        <div className="wk" style={{
+        <div className="wk wkc" style={{
           flex:1,
           display:isMobile?(mobileTab==="output"?"flex":"none"):"flex",
           flexDirection:"column",
@@ -5319,7 +5327,7 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
                       compact={mode==="campaign"||mode==="visibility"}
                       heading={mode==="visibility"?`How AI sees ${brand}.`:mode==="campaign"?`Plan a campaign for ${brand}.`:undefined}
                       lead={mode==="visibility"?"Paste your site on the left and scan. BISHOP checks what ChatGPT, Claude, Gemini and Perplexity can read.":mode==="campaign"?"Connect copy, images and video into one multi-day workflow. Start it on the left.":undefined}
-                      checks={checks} orb={<BishopCoreOrb size={isMobile?72:88}/>}
+                      checks={checks}
                       actions={[
                         {label:"Create content",sub:"Copy · Images · Video",icon:"create",color:"#A78BFF",onClick:()=>{handleModeSwitch("copy");setActiveWorkspace("create");}},
                         {label:"Campaigns",sub:"Build and manage",icon:"campaigns",color:"#3DE0FF",onClick:()=>{handleModeSwitch("campaign");setActiveWorkspace("campaigns");}},
@@ -5729,7 +5737,7 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
         </div>
 
         {/* RIGHT HISTORY */}
-        <div className="wk" style={{
+        <div className="wk wkr" style={{
           width:isMobile?"100%":200,
           borderLeft:isMobile?"none":"1px solid #1a1d24",
           background:"#08090B",
