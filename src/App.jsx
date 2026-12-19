@@ -7,7 +7,7 @@ import BrandDNA from "./BrandDNA";
 import CampaignIdeas from "./CampaignIdeas";
 import Photoshoot from "./Photoshoot";
 import BrandBook from "./BrandBook";
-import { HomeView, Icon, PricingView, UpgradeDialog } from "./ui";
+import { HomeView, Icon, PricingView, UpgradeDialog, PageHead, BrandHQView } from "./ui";
 
 // ─────────────────────────────────────────────
 // Supabase — real accounts, replaces localStorage-only plan state
@@ -3369,7 +3369,8 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
         @keyframes ambientBreathe{0%,100%{filter:brightness(1);}50%{filter:brightness(1.18);}}
         @keyframes bishopFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
         .circuit-grid{display:none;}
-        .grad-shimmer{background-size:100% 100%;animation:none;}
+        .grad-shimmer{background-image:none!important;background-color:rgba(139,108,255,.42)!important;animation:none;}
+        .grad-shimmer>*{height:100%;box-sizing:border-box;}
         @keyframes gradShimmer{0%{background-position:0% 50%;}50%{background-position:100% 50%;}100%{background-position:0% 50%;}}
         .pulse-ring{position:absolute;border-radius:50%;border:1px solid currentColor;animation:pulseRing 2.4s ease-out infinite;}
         @keyframes pulseRing{0%{transform:scale(.8);opacity:.7;}100%{transform:scale(2.4);opacity:0;}}
@@ -3604,76 +3605,31 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
           <SettingsPage session={session} gold={gold} isMobile={isMobile} plan={plan} planName={currentPlan.name} gensUsed={gensUsed} genLimit={genLimit} aiBrain={aiBrain} setAiBrain={setAiBrain} aiBrains={AI_BRAINS} postizStatus={postizStatus} onNavigate={navToPage} onManagePlan={()=>setShowAccount(true)} onLogout={signOutAccount}/>
         ):mode==="brand-hq"?(
           <div style={{flex:1,overflowY:"auto",display:"flex",justifyContent:"center",padding:isMobile?"28px 16px 100px":"52px 40px",minHeight:0}}>
-            <div style={{width:"100%",maxWidth:1000}}>
-
-              {/* Immersive intro — orb + mascot + knowledge meter, same world as Home */}
-              <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:20,marginBottom:40,position:"relative"}}>
-                <div style={{position:"absolute",top:-50,left:-30,width:240,height:240,borderRadius:"50%",background:"radial-gradient(circle,rgba(124,90,255,.20),transparent 70%)",filter:"blur(10px)",pointerEvents:"none"}}/>
-                <div style={{position:"relative",flex:1,minWidth:0}}>
-                  <div style={{fontSize:11,letterSpacing:2,color:gold,textTransform:"uppercase",marginBottom:8}}>Brand</div>
-                  <div style={{fontFamily:"'Fraunces',serif",fontWeight:500,fontStyle:"italic",fontSize:isMobile?28:38,color:"#F8F7FF",lineHeight:1.15,textShadow:"0 0 40px rgba(124,90,255,.3)"}}>Brand HQ</div>
-                  <div style={{fontSize:13.5,color:"#9591AC",marginTop:8,maxWidth:420,lineHeight:1.6}}>
-                    Everything BISHOP knows about {brand||"your business"}.
-                  </div>
-                  {(()=>{
-                    const hqChecks=[!!brand.trim(),!!niche.trim(),!!audience.trim(),tone&&tone.length>0,!!goal.trim(),!!keywords.trim()];
-                    const hqPct=Math.round((hqChecks.filter(Boolean).length/hqChecks.length)*100);
-                    return(
-                      <div style={{marginTop:18,maxWidth:280}}>
-                        <div style={{display:"flex",justifyContent:"space-between",marginBottom:6}}>
-                          <span style={{fontSize:11,color:"#9BA0AC"}}>BISHOP Knowledge</span>
-                          <span style={{fontSize:13,fontWeight:700,color:hqPct===100?"#4ADE80":gold}}>{hqPct}%</span>
-                        </div>
-                        <div style={{width:"100%",height:5,background:"rgba(255,255,255,.06)",borderRadius:4,overflow:"hidden"}}>
-                          <div style={{height:"100%",width:`${hqPct}%`,background:hqPct===100?"linear-gradient(90deg,#4ADE80,#22C55E)":`linear-gradient(90deg,${gold},#B8935A)`,borderRadius:4,transition:"width .5s ease"}}/>
-                        </div>
-                      </div>
-                    );
-                  })()}
-                  <button onClick={()=>setShowBook(true)} style={{marginTop:16,padding:"10px 18px",borderRadius:12,border:"1px solid rgba(230,199,119,.5)",background:"rgba(230,199,119,.08)",color:"#E6C777",fontSize:13,fontWeight:600,cursor:"pointer"}}>
-                    📘 Brand Book {plan==="agency"?"":"· Agency"}
-                  </button>
-                </div>
-                {!isMobile&&(
-                  <div style={{display:"flex",alignItems:"center",gap:10,flexShrink:0}}>
-                    <BishopCoreOrb size={110}/>
-                  </div>
-                )}
-              </div>
-
-              {/* 4 premium glass gradient-edge cards — command hub, not a form yet */}
-              <div style={{display:"grid",gridTemplateColumns:isMobile?"1fr 1fr":"repeat(4,1fr)",gap:14}}>
-                {[
-                  {id:"brand-brief",label:"Brand Brief",sub:"Identity · Audience · Voice",grad:"linear-gradient(115deg,#F0C468,#C9A961,#F0C468)",icon:"◆",action:()=>{handleModeSwitch("brand-brief");}},
-                  {id:"brand-memory",label:"BISHOP Memory",sub:activeProfileId?`${brandMemories.filter(m=>m.active).length} active rules`:"Save a brand to enable",grad:"linear-gradient(115deg,#4DE8FF,#7C5AFF,#4DE8FF)",icon:"◈",action:()=>{handleModeSwitch("brand-memory");}},
-                  {id:"brand-vault",label:"Brand Vault",sub:activeProfileId?`${vaultAssets.length} assets`:"Save a brand to enable",grad:"linear-gradient(115deg,#9D7CFF,#4D5FFF,#9D7CFF)",icon:"▣",action:()=>{handleModeSwitch("brand-vault");}},
-                  {id:"learn-brand",label:"Learn My Brand",sub:"Website · Instagram · Images",grad:"linear-gradient(115deg,#4DFFB8,#00D4FF,#4DFFB8)",icon:"✦",action:()=>{handleModeSwitch("learn-brand");}},
-                ].map(c=>(
-                  <div key={c.id} onClick={()=>c.action&&c.action()} className={c.action?"grad-shimmer":""}
-                    style={{padding:1.4,borderRadius:22,backgroundImage:c.action?c.grad:"linear-gradient(115deg,#2A2D38,#2A2D38)",cursor:c.action?"pointer":"not-allowed",transition:"opacity .25s ease, transform .25s ease, filter .25s ease",opacity:c.action?.75:.4}}
-                    onMouseEnter={e=>{if(c.action){e.currentTarget.style.opacity="1";e.currentTarget.style.transform="translateY(-4px) scale(1.015)";e.currentTarget.style.filter="drop-shadow(0 16px 36px rgba(124,90,255,.35))";}}}
-                    onMouseLeave={e=>{if(c.action){e.currentTarget.style.opacity=".75";e.currentTarget.style.transform="translateY(0) scale(1)";e.currentTarget.style.filter="none";}}}>
-                    <div style={{position:"relative",background:"linear-gradient(165deg,#100B26,#0A0620)",borderRadius:21,padding:"20px 16px",minHeight:130,display:"flex",flexDirection:"column",justifyContent:"space-between",overflow:"hidden",height:"100%"}}>
-                      <div style={{position:"absolute",inset:0,background:"linear-gradient(160deg,rgba(255,255,255,.08),transparent 45%)",pointerEvents:"none"}}/>
-                      <div style={{width:36,height:36,borderRadius:11,background:c.action?c.grad:"#3A3D48",display:"flex",alignItems:"center",justifyContent:"center",fontSize:16,color:"#0A0620",fontWeight:700,boxShadow:"0 4px 14px rgba(0,0,0,.35), inset 0 1px 2px rgba(255,255,255,.4)",position:"relative"}}>{c.icon}</div>
-                      <div style={{position:"relative"}}>
-                        <div style={{fontSize:14.5,fontWeight:600,color:"#F5F4FF"}}>{c.label}</div>
-                        <div style={{fontSize:11.5,color:"#9591AC",marginTop:5,lineHeight:1.5}}>{c.sub}</div>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
+            {(()=>{
+              const hqChecks=[
+                {label:"Brand name",done:!!brand.trim()},
+                {label:"Niche",done:!!niche.trim()},
+                {label:"Audience",done:!!audience.trim()},
+                {label:"Tone of voice",done:!!(tone&&tone.length>0)},
+                {label:"Goal",done:!!goal.trim()},
+                {label:"Keywords",done:!!keywords.trim()},
+              ];
+              const hqPct=Math.round((hqChecks.filter(c=>c.done).length/hqChecks.length)*100);
+              return <BrandHQView isMobile={isMobile} brand={brand} pct={hqPct} checks={hqChecks}
+                orb={isMobile?null:<BishopCoreOrb size={96}/>}
+                onBook={()=>setShowBook(true)} bookLabel={plan==="agency"?"":"Agency"}
+                cards={[
+                  {id:"brand-brief",label:"Brand Brief",sub:"Identity · Audience · Voice",icon:"brand",color:"#C9A961",onClick:()=>handleModeSwitch("brand-brief")},
+                  {id:"brand-memory",label:"BISHOP Memory",sub:activeProfileId?`${brandMemories.filter(m=>m.active).length} active rules`:"Save a brand to enable",icon:"create",color:"#3DE0FF",onClick:()=>handleModeSwitch("brand-memory")},
+                  {id:"brand-vault",label:"Brand Vault",sub:activeProfileId?`${vaultAssets.length} assets`:"Save a brand to enable",icon:"products",color:"#A78BFF",onClick:()=>handleModeSwitch("brand-vault")},
+                  {id:"learn-brand",label:"Learn My Brand",sub:"Website · Instagram · Images",icon:"social",color:"#4DFFB8",onClick:()=>handleModeSwitch("learn-brand")},
+                ]}/>;
+            })()}
           </div>
         ):mode==="brand-memory"?(
           <div style={{flex:1,overflowY:"auto",display:"flex",justifyContent:"center",padding:isMobile?"24px 16px 100px":"48px 40px",minHeight:0}}>
             <div style={{width:"100%",maxWidth:760}}>
-              <div style={{marginBottom:28}}>
-                <div style={{fontSize:11,letterSpacing:2,color:"#4DE8FF",textTransform:"uppercase",marginBottom:8}}>Brand · Retained Intelligence</div>
-                <div style={{fontFamily:"'Fraunces',serif",fontWeight:500,fontStyle:"italic",fontSize:isMobile?26:34,color:"#F8F7FF",textShadow:"0 0 30px rgba(77,232,255,.25)"}}>BISHOP Memory</div>
-                <div style={{fontSize:13.5,color:"#9591AC",marginTop:8}}>Standing rules BISHOP carries into every generation for {brand||"this brand"}.</div>
-              </div>
+              <PageHead title="BISHOP Memory" sub={<>Standing rules BISHOP carries into every generation for {brand||"this brand"}.</>}/>
 
               {!activeProfileId?(
                 <div style={{padding:1.4,borderRadius:22,backgroundImage:"linear-gradient(115deg,#4DE8FF,#7C5AFF,#4DE8FF)"}} className="grad-shimmer">
@@ -3725,11 +3681,7 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
         ):mode==="brand-vault"?(
           <div style={{flex:1,overflowY:"auto",display:"flex",justifyContent:"center",padding:isMobile?"24px 16px 100px":"48px 40px",minHeight:0}}>
             <div style={{width:"100%",maxWidth:920}}>
-              <div style={{marginBottom:28}}>
-                <div style={{fontSize:11,letterSpacing:2,color:"#9D7CFF",textTransform:"uppercase",marginBottom:8}}>Brand · Asset Library</div>
-                <div style={{fontFamily:"'Fraunces',serif",fontWeight:500,fontStyle:"italic",fontSize:isMobile?26:34,color:"#F8F7FF",textShadow:"0 0 30px rgba(157,124,255,.25)"}}>Brand Vault</div>
-                <div style={{fontSize:13.5,color:"#9591AC",marginTop:8}}>{vaultAssets.length} assets saved for {brand||"this brand"}.</div>
-              </div>
+              <PageHead title="Brand Vault" sub={<>{vaultAssets.length} assets saved for {brand||"this brand"}.</>}/>
 
               {!activeProfileId?(
                 <div style={{padding:1.4,borderRadius:22,backgroundImage:"linear-gradient(115deg,#9D7CFF,#4D5FFF,#9D7CFF)"}} className="grad-shimmer">
@@ -3781,11 +3733,7 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
         ):mode==="learn-brand"?(
           <div style={{flex:1,overflowY:"auto",display:"flex",justifyContent:"center",padding:isMobile?"24px 16px 100px":"48px 40px",minHeight:0}}>
             <div style={{width:"100%",maxWidth:760}}>
-              <div style={{marginBottom:28}}>
-                <div style={{fontSize:11,letterSpacing:2,color:"#4DFFB8",textTransform:"uppercase",marginBottom:8}}>Brand · BISHOP Learning Chamber</div>
-                <div style={{fontFamily:"'Fraunces',serif",fontWeight:500,fontStyle:"italic",fontSize:isMobile?26:34,color:"#F8F7FF",textShadow:"0 0 30px rgba(77,255,184,.25)"}}>Teach BISHOP</div>
-                <div style={{fontSize:13.5,color:"#9591AC",marginTop:8}}>Paste a description, upload a photo, upload your logo, or connect Instagram — BISHOP reads your real voice, never guesses.</div>
-              </div>
+              <PageHead title="Teach BISHOP" sub={<>Paste a description, upload a photo, upload your logo, or connect Instagram — BISHOP reads your real voice, never guesses.</>}/>
 
               <div style={{display:"grid",gridTemplateColumns:isMobile?"1fr 1fr":"repeat(5,1fr)",gap:12,marginBottom:24}}>
                 {[{id:"dna",label:"✦ One-link DNA"},{id:"text",label:"Paste Description"},{id:"photo",label:"Upload Photo"},{id:"logo",label:"Upload Logo"},{id:"instagram",label:"Connect Instagram"}].map(t=>{
@@ -3926,11 +3874,7 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
 
               {!activeProduct?(<>
                 {/* ── SHOWROOM ── */}
-                <div style={{marginBottom:28}}>
-                  <div style={{fontSize:11,letterSpacing:2,color:"#FF9D4D",textTransform:"uppercase",marginBottom:8}}>Products · Showroom</div>
-                  <div style={{fontFamily:"'Fraunces',serif",fontWeight:500,fontStyle:"italic",fontSize:isMobile?26:34,color:"#F8F7FF",textShadow:"0 0 30px rgba(255,157,77,.25)"}}>Product Showroom</div>
-                  <div style={{fontSize:13.5,color:"#9591AC",marginTop:8}}>Everything {brand||"your brand"} sells, organized for BISHOP. {products.length} product{products.length===1?"":"s"}.</div>
-                </div>
+                <PageHead title="Product Showroom" sub={<>Everything {brand||"your brand"} sells, organized for BISHOP. {products.length} product{products.length===1?"":"s"}.</>}/>
 
                 {!activeProfileId?(
                   <div style={{padding:1.4,borderRadius:22,backgroundImage:"linear-gradient(115deg,#FF9D4D,#FF5F6D,#FF9D4D)"}} className="grad-shimmer">
@@ -4130,10 +4074,7 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
           <div style={{flex:1,overflowY:"auto",display:"flex",justifyContent:"center",padding:isMobile?"24px 16px 100px":"48px 40px",minHeight:0}}>
             <div style={{width:"100%",maxWidth:720}}>
 
-              <div style={{marginBottom:28}}>
-                <div style={{fontSize:11,letterSpacing:2,color:gold,textTransform:"uppercase",marginBottom:8}}>Brand · Guided Setup</div>
-                <div style={{fontFamily:"'Fraunces',serif",fontWeight:500,fontStyle:"italic",fontSize:isMobile?26:34,color:"#F8F7FF",textShadow:"0 0 30px rgba(201,169,97,.25)"}}>Brand Brief</div>
-              </div>
+              <PageHead title="Brand Brief"/>
 
               {/* Saved brands — quick switch, kept lightweight on step 1 only */}
               {briefStep===1&&(
