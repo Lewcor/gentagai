@@ -1101,7 +1101,7 @@ function AccountPanel({plan,billing,gensUsed,gensLimit,onManage,onLogout,onClose
                   <input type="checkbox" checked={agreedToTerms} onChange={e=>setAgreedToTerms(e.target.checked)}
                     style={{marginTop:2,flexShrink:0,accentColor:"#00e5ff"}}/>
                   <span style={{fontSize:11.5,color:"#82858C",lineHeight:1.5}}>
-                    I agree to GENTAGAI's{" "}
+                    I agree to GANTAG AI's{" "}
                     <a href="/terms.html" target="_blank" rel="noopener" style={{color:"#00e5ff"}}>Terms of Service</a>
                     {" "}and{" "}
                     <a href="/privacy.html" target="_blank" rel="noopener" style={{color:"#00e5ff"}}>Privacy Policy</a>.
@@ -3453,7 +3453,7 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
         {/* Logo + primary tabs */}
         <div style={{display:"flex",alignItems:"center",gap:isMobile?10:28,flexShrink:0,order:isMobile?1:0}}>
           <div style={{display:"flex",alignItems:"center",gap:9}}>
-            <div style={{fontFamily:"'Inter',sans-serif",fontWeight:700,fontSize:14,letterSpacing:".22em",color:"#F4F3FB"}}>GENTAGAI</div>
+            <div style={{fontFamily:"'Inter',sans-serif",fontWeight:700,fontSize:14,letterSpacing:".22em",color:"#F4F3FB"}}>GANTAG AI</div>
           </div>
           {!isMobile&&(
             <div style={{display:"flex",alignItems:"center",gap:4}}>
@@ -4289,7 +4289,7 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
               const moves=[
                 {title:"Complete your Brand Brief",detail:"Five short steps so BISHOP writes in your brand's voice.",cta:"Start Brand Brief",onClick:goBrand},
                 {title:"Add your first product",detail:"Tell BISHOP what you sell so every piece of content has something real to say.",cta:"Add product",onClick:goProducts},
-                {title:"Connect your social accounts",detail:"Link Instagram, TikTok and more to publish straight from GENTAGAI.",cta:"Connect accounts",onClick:goSocial},
+                {title:"Connect your social accounts",detail:"Link Instagram, TikTok and more to publish straight from GANTAG AI.",cta:"Connect accounts",onClick:goSocial},
                 {title:"Create your first content",detail:"Copy, images, video and A/B tests, all in your brand's voice.",cta:"Open Create",onClick:goCreate},
               ];
               const nextMove=cur===-1?{title:"Create your next piece of content",detail:"Pick up where you left off or start something new.",cta:"Open Create",onClick:goCreate}:moves[cur];
@@ -5775,7 +5775,7 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
               })
             }
           </div>
-          <div style={{padding:"12px 16px",borderTop:"1px solid #1a1d24",fontSize:11.5,color:"#6D6A86"}}>GENTAGAI v{VERSION}</div>
+          <div style={{padding:"12px 16px",borderTop:"1px solid #1a1d24",fontSize:11.5,color:"#6D6A86"}}>GANTAG AI v{VERSION}</div>
         </div>
         </>)}
       </div>
