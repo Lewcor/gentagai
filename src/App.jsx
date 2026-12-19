@@ -7,7 +7,7 @@ import BrandDNA from "./BrandDNA";
 import CampaignIdeas from "./CampaignIdeas";
 import Photoshoot from "./Photoshoot";
 import BrandBook from "./BrandBook";
-import { HomeView, Icon, PricingView, UpgradeDialog, PageHead, BrandHQView } from "./ui";
+import { HomeView, Icon, PricingView, UpgradeDialog, PageHead, BrandHQView, ReadyView } from "./ui";
 
 // ─────────────────────────────────────────────
 // Supabase — real accounts, replaces localStorage-only plan state
@@ -310,6 +310,7 @@ const AI_BRAINS = [
     model:"multi",free:true,
   },
 ];
+const plainLabel=(l)=>String(l||"").replace(/^[^A-Za-z0-9]+\s*/,"");
 const TONES = [
   {id:"hype",label:"🔥 Hype",color:"#ff4500",free:true},
   {id:"luxury",label:"✦ Luxury",color:"#f0b429",free:true},
@@ -4175,7 +4176,7 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
                             });
                           }}
                           style={{padding:"9px 16px",border:`1px solid ${selected&&!locked?gold:"rgba(255,255,255,.1)"}`,background:selected&&!locked?`${gold}14`:"rgba(255,255,255,.03)",cursor:locked?"not-allowed":"pointer",color:selected&&!locked?gold:"#9BA0AC",fontSize:13.5,borderRadius:12,transition:"all .15s",opacity:locked?.45:1}}>
-                          {t.label}{selected&&<span style={{marginLeft:6}}>✓</span>}{locked&&<span className="lock-icon">🔒</span>}
+                          {plainLabel(t.label)}{selected&&<span style={{marginLeft:6}}>✓</span>}{locked&&<span className="lock-icon">🔒</span>}
                         </div>;
                       })}
                     </div>
@@ -5262,11 +5263,11 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
                 <><button className={`sm ${abTab==="variants"?"on":""}`} onClick={()=>setAbTab("variants")}>⇄ Variants</button>
                 <button className={`sm ${abTab==="scores"?"on":""}`} onClick={()=>setAbTab("scores")} disabled={!abA||!abB}>◈ Scores</button></>
               ):(
-                <><div style={{fontSize:10,letterSpacing:3,color:"#8A87A3",textTransform:"uppercase"}}>
+                <><div style={{fontSize:14,fontWeight:600,color:"#F4F3FB"}}>
                   {mode==="image"?(IMAGE_TYPES.find(c=>c.id===imageType)?.label):mode==="video"?(VIDEO_AD_TYPES.find(c=>c.id===videoAdType)?.label):(CONTENT_TYPES.find(c=>c.id===contentType)?.label)}
                 </div>
                 {selTones.map(st=>(
-                  <div key={st.id} style={{fontSize:10,letterSpacing:2,padding:"2px 7px",border:`1px solid ${st.color}33`,color:st.color,textTransform:"uppercase"}}>{st.label}</div>
+                  <div key={st.id} style={{fontSize:12,padding:"3px 10px",borderRadius:99,border:"1px solid rgba(255,255,255,.12)",color:"#D6D3E6"}}>{plainLabel(st.label)}</div>
                 ))}
                 {mode==="image"&&<div style={{fontSize:10,letterSpacing:2,padding:"2px 7px",border:`1px solid ${IMAGE_TOOLS.find(t=>t.id===imageTool)?.color||"#2A2D33"}44`,color:IMAGE_TOOLS.find(t=>t.id===imageTool)?.color||"#6B6F7A",textTransform:"uppercase"}}>{IMAGE_TOOLS.find(t=>t.id===imageTool)?.label}</div>}
                 {mode==="video"&&<div style={{fontSize:10,letterSpacing:2,padding:"2px 7px",border:`1px solid ${VIDEO_TOOLS.find(t=>t.id===videoTool)?.color||"#2A2D33"}44`,color:VIDEO_TOOLS.find(t=>t.id===videoTool)?.color||"#6B6F7A",textTransform:"uppercase"}}>{VIDEO_TOOLS.find(t=>t.id===videoTool)?.label}</div>}
@@ -5300,7 +5301,7 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
               const knowledgePct=Math.round((readyCount/checks.length)*100);
               const configured=!!(brand.trim()&&niche.trim());
               return(
-                <div style={{display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",height:"100%",gap:22,userSelect:"none",padding:"0 20px"}}>
+                <div style={{display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",minHeight:"100%",gap:22,userSelect:"none",padding:"0 20px"}}>
                   <style>{`@keyframes bishopFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}`}</style>
 
                   {!configured?(
@@ -5313,56 +5314,14 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
                       <button className="gbtn" onClick={()=>{handleModeSwitch("brand-brief");setActiveWorkspace("brand");setTimeout(()=>brandInputRef.current?.focus(),100);}} style={{width:"auto",padding:"14px 28px",background:"#F4F3FB",color:"#0B0720",borderRadius:12}}>Complete Brand Brief →</button>
                     </>
                   ):(
-                    <div style={{width:"100%",maxWidth:920,display:"grid",gridTemplateColumns:isMobile?"repeat(2,1fr)":"repeat(4,1fr)",gap:14,padding:isMobile?"0":"8px 0"}}>
-
-                      {/* Hero tile — mascot + welcome, spans 2x2 */}
-                      <div style={{gridColumn:"span 2",gridRow:"span 2",background:"rgba(255,255,255,.035)",backdropFilter:"blur(20px)",border:"1px solid rgba(255,255,255,.09)",borderRadius:24,padding:isMobile?"24px 20px":"32px 28px",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",textAlign:"center",gap:14}}>
-                        <BishopCoreOrb size={90}/>
-                        <div>
-                          <div style={{fontFamily:"'Fraunces',serif",fontWeight:500,fontStyle:"italic",fontSize:isMobile?20:24,color:"#F0F1F4"}}>{brand} is loaded</div>
-                          <div style={{fontSize:12.5,color:"#6B7280",marginTop:5}}>BISHOP knows this brand — ready to create.</div>
-                        </div>
-                      </div>
-
-                      {/* Knowledge tile — spans 2x1 */}
-                      <div style={{gridColumn:"span 2",background:"rgba(255,255,255,.03)",backdropFilter:"blur(20px)",border:"1px solid rgba(255,255,255,.08)",borderRadius:22,padding:"18px 20px"}}>
-                        <div style={{display:"flex",justifyContent:"space-between",alignItems:"baseline",marginBottom:10}}>
-                          <span style={{fontSize:12,color:"#9BA0AC",fontWeight:500}}>BISHOP Knowledge</span>
-                          <span style={{fontSize:22,fontWeight:700,color:knowledgePct===100?"#4ADE80":gold,fontFamily:"'Fraunces',serif"}}>{knowledgePct}%</span>
-                        </div>
-                        <div style={{width:"100%",height:5,background:"rgba(255,255,255,.06)",borderRadius:4,overflow:"hidden"}}>
-                          <div style={{height:"100%",width:`${knowledgePct}%`,background:knowledgePct===100?"linear-gradient(90deg,#4ADE80,#22C55E)":`linear-gradient(90deg,${gold},#B8935A)`,borderRadius:4,transition:"width .5s ease"}}/>
-                        </div>
-                      </div>
-
-                      {/* Checklist tile — spans 2x1 */}
-                      <div style={{gridColumn:"span 2",background:"rgba(255,255,255,.03)",backdropFilter:"blur(20px)",border:"1px solid rgba(255,255,255,.08)",borderRadius:22,padding:"18px 20px"}}>
-                        <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8}}>
-                          {checks.map(c=>(
-                            <div key={c.label} style={{display:"flex",alignItems:"center",gap:7,fontSize:12.5}}>
-                              <span style={{color:c.ok?"#4ADE80":"#4a4d54",flexShrink:0}}>{c.ok?"✓":"○"}</span>
-                              <span style={{color:c.ok?"#D5D7DB":"#6B7280"}}>{c.label}</span>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-
-                      {/* Quick action tiles — 1x1 each, real navigation */}
-                      {[
-                        {label:"Create Content",sub:"Copy · Images · Video",action:()=>{handleModeSwitch("copy");setActiveWorkspace("create");}},
-                        {label:"Campaigns",sub:"Build & manage",action:()=>{handleModeSwitch("campaign");setActiveWorkspace("campaigns");}},
-                        {label:"AI Viz",sub:"Visibility check",action:()=>{handleModeSwitch("visibility");setActiveWorkspace("intelligence");}},
-                        {label:"Connections",sub:"Social accounts",action:()=>setShowAccount(true)},
-                      ].map(t=>(
-                        <div key={t.label} onClick={t.action}
-                          style={{background:"rgba(255,255,255,.03)",backdropFilter:"blur(20px)",border:"1px solid rgba(255,255,255,.08)",borderRadius:20,padding:"16px 16px",cursor:"pointer",transition:"all .2s",display:"flex",flexDirection:"column",justifyContent:"space-between",minHeight:88}}
-                          onMouseEnter={e=>{e.currentTarget.style.borderColor=`${gold}55`;e.currentTarget.style.transform="translateY(-3px)";}}
-                          onMouseLeave={e=>{e.currentTarget.style.borderColor="rgba(255,255,255,.08)";e.currentTarget.style.transform="translateY(0)";}}>
-                          <div style={{fontSize:13.5,fontWeight:600,color:"#EDEEF0"}}>{t.label}</div>
-                          <div style={{fontSize:11,color:"#6B7280",marginTop:4}}>{t.sub}</div>
-                        </div>
-                      ))}
-                    </div>
+                    <ReadyView brand={brand} niche={niche} pct={knowledgePct}
+                      checks={checks} orb={<BishopCoreOrb size={isMobile?72:88}/>}
+                      actions={[
+                        {label:"Create content",sub:"Copy · Images · Video",icon:"create",color:"#A78BFF",onClick:()=>{handleModeSwitch("copy");setActiveWorkspace("create");}},
+                        {label:"Campaigns",sub:"Build and manage",icon:"campaigns",color:"#3DE0FF",onClick:()=>{handleModeSwitch("campaign");setActiveWorkspace("campaigns");}},
+                        {label:"AI Viz",sub:"Visibility check",icon:"intelligence",color:"#4DFFB8",onClick:()=>{handleModeSwitch("visibility");setActiveWorkspace("intelligence");}},
+                        {label:"Connections",sub:"Social accounts",icon:"social",color:"#C9A961",onClick:()=>setShowAccount(true)},
+                      ]}/>
                   )}
                 </div>
               );
