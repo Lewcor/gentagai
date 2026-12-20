@@ -455,7 +455,8 @@ export function LandingView({ onEnter, returning }) {
   const go = (id) => { setMapOpen(false); jump(id, true); };
   const [hearing, setHearing] = useState(false);
   const [hearErr, setHearErr] = useState(false);
-  const welcome = useRef(null), ampRaf = useRef(0), actx = useRef(null);
+  const welcome = useRef(null), ampRaf = useRef(0);
+  const ENV = "0049960295306921496543012566531000233331037654310000000000000000046776210099211111100000000158775103575566665434487620010011112100045000201331000000000000000399887653782015785459853100010000000000000"; // BISHOP's loudness, one digit per 40ms, measured from the recording itself
   const endHear = useCallback(() => {
     window.cancelAnimationFrame(ampRaf.current); ampRaf.current = 0;
     setHearing(false); if (ctlRef.current) ctlRef.current.setTalk(false);
@@ -466,22 +467,15 @@ export function LandingView({ onEnter, returning }) {
     if (hearing) { if (welcome.current) { welcome.current.pause(); welcome.current.currentTime = 0; } endHear(); return; }
     if (typeof window.speechSynthesis !== "undefined") window.speechSynthesis.cancel();
     let a = welcome.current;
-    if (!a) { a = document.createElement("audio"); a.src = "/brand/bishop-welcome.mp3"; a.preload = "auto"; a.volume = 1; a.setAttribute("playsinline", ""); a.onended = endHear; a.onerror = () => { setHearErr(true); endHear(); }; welcome.current = a; }
+    if (!a) { a = new Audio("/brand/bishop-welcome.mp3"); a.preload = "auto"; a.volume = 1; a.onended = endHear; a.onerror = () => { setHearErr(true); endHear(); }; welcome.current = a; }
     a.muted = false; a.currentTime = 0;
-    // voice-reactive: the portrait breathes and glows with BISHOP's actual voice
-    try {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (AC && !actx.current) { const c = new AC(), src = c.createMediaElementSource(a), an = c.createAnalyser(); an.fftSize = 256; src.connect(an); an.connect(c.destination); actx.current = { c, an, buf: new Uint8Array(an.frequencyBinCount) }; }
-      if (actx.current && actx.current.c.state === "suspended") actx.current.c.resume();
-    } catch (e) { actx.current = null; }
     const pr = a.play();
     const started = () => {
       setHearing(true); if (ctlRef.current) ctlRef.current.setTalk(true);
       let sm = 0;
       const loop = () => {
-        let amp = 0.35 + 0.25 * Math.sin(performance.now() / 120);
-        if (actx.current) { const { an, buf } = actx.current; an.getByteFrequencyData(buf); let t = 0; for (let i = 2; i < 40; i++) t += buf[i]; amp = Math.min(1, t / 38 / 150); }
-        sm += (amp - sm) * 0.35;
+        const i = Math.floor(a.currentTime / 0.04), v = (ENV.charCodeAt(i) - 48) / 9;
+        sm += ((v >= 0 ? v : 0) - sm) * 0.4;
         if (root.current) root.current.style.setProperty("--amp", sm.toFixed(3));
         ampRaf.current = window.requestAnimationFrame(loop);
       };
@@ -489,7 +483,7 @@ export function LandingView({ onEnter, returning }) {
     };
     if (pr && pr.then) pr.then(started).catch(() => { setHearErr(true); endHear(); }); else started();
   };
-  useEffect(() => () => { window.cancelAnimationFrame(ampRaf.current); if (welcome.current) welcome.current.pause(); if (actx.current && actx.current.c) actx.current.c.close(); }, []);
+  useEffect(() => () => { window.cancelAnimationFrame(ampRaf.current); if (welcome.current) welcome.current.pause(); }, []);
   const onTalk = useCallback((on) => { if (ctlRef.current) ctlRef.current.setTalk(on); }, []);
 
   return (
