@@ -1072,11 +1072,20 @@ function UpgradeModal({onClose,onUpgrade,featureName}){
 // ─────────────────────────────────────────────
 // ACCOUNT PANEL
 // ─────────────────────────────────────────────
-function AccountPanel({plan,billing,gensUsed,gensLimit,onManage,onLogout,onClose,
+function AccountPanel({plan,billing,gensUsed,gensLimit,onManage,onLogout,onClose,onRedeem,
   session,authEmail,setAuthEmail,sendMagicLink,magicLinkSent,authLoading,postizStatus,postizDisconnecting,disconnectPostizAccount}){
   const p=PLANS[plan]||PLANS.free;
   const pct=gensLimit===Infinity?0:Math.min(100,Math.round((gensUsed/gensLimit)*100));
   const [agreedToTerms,setAgreedToTerms]=useState(false);
+  const [codeVal,setCodeVal]=useState("");
+  const [codeMsg,setCodeMsg]=useState("");
+  const [codeBusy,setCodeBusy]=useState(false);
+  const redeem=async()=>{
+    if(!codeVal.trim()||codeBusy)return;
+    setCodeBusy(true);setCodeMsg("");
+    const r=await onRedeem(codeVal);
+    setCodeBusy(false);setCodeMsg(r.message);if(r.ok)setCodeVal("");
+  };
   return(
     <div style={{position:"fixed",inset:0,background:"rgba(0,0,0,.7)",zIndex:200,display:"flex",alignItems:"flex-start",justifyContent:"flex-end"}} onClick={onClose}>
       <div onClick={e=>e.stopPropagation()} style={{background:"#15181D",border:"1px solid #2A2D33",borderLeft:"1px solid #2A2D33",width:300,height:"100vh",padding:"24px 20px",display:"flex",flexDirection:"column",fontFamily:"'Inter',-apple-system,'Helvetica Neue',sans-serif",overflowY:"auto"}}>
@@ -1195,6 +1204,18 @@ function AccountPanel({plan,billing,gensUsed,gensLimit,onManage,onLogout,onClose
             <span style={{fontSize:13,color:"#9BA0AC"}}>{f}</span>
           </div>
         ))}
+
+        {session&&plan!=="agency"&&(
+          <div style={{marginTop:22,paddingTop:18,borderTop:"1px solid #24272E"}}>
+            <div style={{fontSize:11,letterSpacing:3,color:"#565A64",textTransform:"uppercase",marginBottom:10}}>Have a code?</div>
+            <div style={{display:"flex",gap:8}}>
+              <input value={codeVal} onChange={e=>setCodeVal(e.target.value)} onKeyDown={e=>{if(e.key==="Enter")redeem();}} placeholder="Enter your code" aria-label="Redeem code" autoCapitalize="characters" autoComplete="off" spellCheck={false}
+                style={{flex:1,minWidth:0,padding:"10px 12px",background:"rgba(0,0,0,.25)",border:"1px solid #2A2D33",color:"#E8EAEE",fontSize:13,fontFamily:"inherit",outline:"none"}}/>
+              <button onClick={redeem} disabled={codeBusy||!codeVal.trim()} style={{padding:"10px 14px",border:"1px solid #88DEFF66",background:"transparent",color:"#88DEFF",fontSize:12,letterSpacing:2,textTransform:"uppercase",cursor:codeBusy?"wait":"pointer",fontFamily:"inherit",opacity:codeVal.trim()?1:.5}}>{codeBusy?"...":"Redeem"}</button>
+            </div>
+            {codeMsg&&<div role="status" style={{fontSize:12,marginTop:8,color:codeMsg.startsWith("Done")?"#6FD99A":"#E8A0A0"}}>{codeMsg}</div>}
+          </div>
+        )}
 
         <div style={{flex:1}}/>
         <div style={{display:"flex",flexDirection:"column",gap:8,marginTop:20}}>
@@ -2250,6 +2271,17 @@ OFFER: ${idea.offer}`;
     const link=STRIPE_LINKS[linkKey];
     if(link&&!link.includes("YOUR_")){window.open(link,"_blank");}
     else{window.alert("Checkout isn't available for this plan yet.");}
+  }
+
+  // Redeem a staff / VIP code from the account panel (checked on the server).
+  async function redeemFromPanel(code){
+    if(!session?.user)return{ok:false,message:"Sign in first, then enter your code."};
+    try{
+      const res=await apiFetch("/api/redeem-code",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code})});
+      const d=await res.json().catch(()=>({}));
+      if(res.ok){setPlan("agency");setBilling("yearly");return{ok:true,message:"Done. Your account is on the Agency plan."};}
+      return{ok:false,message:d.error||"That code didn't work."};
+    }catch{return{ok:false,message:"Couldn't reach the server. Try again."};}
   }
 
   // Server-counted generation. Returns true if the user may proceed.
@@ -3439,7 +3471,7 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
       )}
 
       {/* ACCOUNT PANEL */}
-      {showAccount&&<AccountPanel plan={plan} billing={billing} gensUsed={gensUsed} gensLimit={genLimit}
+      {showAccount&&<AccountPanel onRedeem={redeemFromPanel} plan={plan} billing={billing} gensUsed={gensUsed} gensLimit={genLimit}
         session={session} authEmail={authEmail} setAuthEmail={setAuthEmail}
         sendMagicLink={sendMagicLink} magicLinkSent={magicLinkSent} authLoading={authLoading}
         postizStatus={postizStatus} postizDisconnecting={postizDisconnecting} disconnectPostizAccount={disconnectPostizAccount}
