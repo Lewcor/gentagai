@@ -461,7 +461,7 @@ export function LandingView({ onEnter, returning }) {
   const ENV = "0000000018741167545212675541155452323554332221000000000000478837411221020000036613778555656640345553225200201100000000000568998723766766512400000000"; // BISHOP's loudness, one digit per 40ms, measured from the video's own audio
   const endHear = useCallback(() => {
     window.cancelAnimationFrame(ampRaf.current); ampRaf.current = 0;
-    const v = vid.current; if (v) { v.loop = true; v.muted = true; v.currentTime = 0; const r = v.play(); if (r && r.catch) r.catch(() => {}); }
+    const v = vid.current; if (v) { v.loop = false; v.pause(); v.currentTime = 0; }
     setHearing(false); if (ctlRef.current) ctlRef.current.setTalk(false);
     if (root.current) root.current.style.setProperty("--amp", "0");
   }, []);
@@ -485,7 +485,7 @@ export function LandingView({ onEnter, returning }) {
     };
     if (pr && pr.then) pr.then(started).catch(() => { if (!auto) setHearErr(true); endHear(); if (auto && auto.blocked) auto.blocked(); }); else started();
   };
-  const autoVoice = useRef(false), ambientReady = useRef(false);
+  const autoVoice = useRef(false);
   useEffect(() => {
     if (autoVoice.current || still) return; autoVoice.current = true;
     const evs = ["pointerdown", "keydown", "touchend"];
@@ -499,17 +499,13 @@ export function LandingView({ onEnter, returning }) {
     return off;
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => { window.cancelAnimationFrame(ampRaf.current); if (vid.current) vid.current.pause(); }, []);
-  useEffect(() => {
-    const v = vid.current; if (!v || hearing) return;
-    if (!ambientReady.current) { ambientReady.current = true; return; }
-    if (cur === 0 && !still) { v.loop = true; v.muted = true; const r = v.play(); if (r && r.catch) r.catch(() => {}); } else v.pause();
-  }, [cur, still, hearing]);
+  useEffect(() => { const v = vid.current; if (v && cur !== 0 && !hearing) v.pause(); }, [cur, hearing]);
   const onTalk = useCallback((on) => { if (ctlRef.current) ctlRef.current.setTalk(on); }, []);
 
   return (
     <div className={"fg" + (still ? " still" : "") + (gl ? " gl" : "") + (cur === CH.length - 1 ? " last" : "") + (hearing ? " speak" : "")} ref={root}>
       <style>{css}</style>
-      <div className="fg-portrait" aria-hidden="true"><video ref={vid} src="/brand/bishop-talk.mp4" poster="/brand/bishop-talk-poster.webp" muted loop playsInline autoPlay={!still} preload="auto" onEnded={endHear} onError={() => { setHearErr(true); endHear(); }} /></div>
+      <div className="fg-portrait" aria-hidden="true"><video ref={vid} src="/brand/bishop-talk.mp4" poster="/brand/bishop-talk-poster.webp" playsInline preload="auto" onEnded={endHear} onError={() => { setHearErr(true); endHear(); }} /></div>
       {cur === 0 && <button className={"fg-hear" + (hearing ? " on" : "")} onClick={() => hear()} aria-label={hearing ? "Stop BISHOP greeting" : "Hear BISHOP say welcome"}><i aria-hidden="true" />{hearErr ? "Tap to retry" : hearing ? "Stop" : "Hear BISHOP"}</button>}
       <canvas id="fg-canvas" aria-hidden="true" />
       <div className="fg-still-bg" aria-hidden="true"><img src="/brand/gantag-mark.png" alt="" width="520" height="520" /></div>
