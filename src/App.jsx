@@ -1032,12 +1032,16 @@ function BishopCoreOrbFallback({size}){
   // Pure-CSS glow, guaranteed to render regardless of WebGL support.
   return(
     <div style={{width:size,height:size,flexShrink:0,position:"relative",display:"flex",alignItems:"center",justifyContent:"center"}}>
-      <div style={{position:"absolute",inset:0,borderRadius:"50%",background:"radial-gradient(circle,rgba(124,92,255,.35),transparent 70%)",filter:"blur(6px)",animation:"ambientBreathe 4s ease-in-out infinite"}}/>
-      <div style={{width:size*0.5,height:size*0.5,borderRadius:"50%",background:"linear-gradient(145deg,#7C5CFF,#00E5FF)",boxShadow:"0 0 50px rgba(124,92,255,.6), inset 0 4px 12px rgba(255,255,255,.3)",animation:"bishopFloat 4s ease-in-out infinite"}}/>
+      <div style={{position:"absolute",inset:0,borderRadius:"50%",background:"radial-gradient(circle,rgba(136,222,255,.35),transparent 70%)",filter:"blur(6px)",animation:"ambientBreathe 4s ease-in-out infinite"}}/>
+      <div style={{width:size*0.5,height:size*0.5,borderRadius:"50%",background:"linear-gradient(145deg,#7C5CFF,#00E5FF)",boxShadow:"0 0 50px rgba(136,222,255,.6), inset 0 4px 12px rgba(255,255,255,.3)",animation:"bishopFloat 4s ease-in-out infinite"}}/>
     </div>
   );
 }
 function BishopCoreOrb({size=220}){
+  // The approved platinum GA mark replaces the old blue 3D orb everywhere.
+  return <img src="/brand/gantag-logo.png" alt="GANTAG AI" width={size} height={size} draggable={false} style={{width:size,height:size,objectFit:"contain",flexShrink:0,userSelect:"none",filter:"drop-shadow(0 8px 28px rgba(136,222,255,.18))"}}/>;
+}
+function BishopCoreOrbLegacy({size=220}){
   const [webglOK]=useState(()=>hasWebGL());
   if(!webglOK)return<BishopCoreOrbFallback size={size}/>;
   return(
@@ -2251,7 +2255,12 @@ OFFER: ${idea.offer}`;
     // Staff codes are checked on the server (AGENCY_CODES env var) — the
     // browser never sees the list, and the plan is written by the server.
     if(enteredCode&&enteredCode.trim()){
-      if(!session?.user){setScreen("app");setShowAccount(true);return;}
+      if(!session?.user){
+        try{localStorage.setItem("gantag_pending_code",enteredCode.trim());}catch{}
+        setScreen("app");setShowAccount(true);
+        window.alert("Sign in first with your email. Your code is saved and will apply as soon as you are signed in.");
+        return;
+      }
       try{
         const res=await apiFetch("/api/redeem-code",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code:enteredCode})});
         const d=await res.json().catch(()=>({}));
@@ -2274,8 +2283,20 @@ OFFER: ${idea.offer}`;
   }
 
   // Redeem a staff / VIP code from the account panel (checked on the server).
+  // A code typed while signed out is kept and applied once the person signs in.
+  useEffect(()=>{
+    if(!session?.user)return;
+    let c="";try{c=localStorage.getItem("gantag_pending_code")||"";}catch{}
+    if(!c)return;
+    try{localStorage.removeItem("gantag_pending_code");}catch{}
+    redeemFromPanel(c).then(r=>{window.alert(r.ok?"Your code worked. You're on the Agency plan.":"Your code didn't apply: "+r.message);});
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  },[session]);
   async function redeemFromPanel(code){
-    if(!session?.user)return{ok:false,message:"Sign in first, then enter your code."};
+    if(!session?.user){
+      try{localStorage.setItem("gantag_pending_code",String(code||"").trim());}catch{}
+      return{ok:false,message:"Sign in first. Your code is saved and will apply right after you sign in."};
+    }
     try{
       const res=await apiFetch("/api/redeem-code",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code})});
       const d=await res.json().catch(()=>({}));
@@ -3339,7 +3360,7 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
   }
 
   if(screen==="landing"){
-    return <LandingView returning={hasApp} onEnter={()=>setScreen(hasApp?"app":"pricing")}/>;
+    return <LandingView returning={hasApp} onEnter={()=>setScreen(hasApp?"app":"pricing")} onPlans={()=>setScreen("pricing")}/>;
   }
 
   if(screen==="pricing"){
@@ -3351,7 +3372,7 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
 
   // ── APP SCREEN ──────────────────────────────
   return(
-    <div className="ambient-glow" style={{minHeight:"100vh",height:"100vh",background:`radial-gradient(ellipse 1300px 800px at 10% -10%, rgba(124,90,255,0.20), transparent 55%),radial-gradient(ellipse 1100px 750px at 100% 0%, rgba(0,180,255,0.16), transparent 55%),radial-gradient(ellipse 900px 650px at 30% 115%, rgba(255,90,190,0.10), transparent 55%),radial-gradient(ellipse 700px 500px at 80% 100%, ${mc}14, transparent 60%),#08051A`,color:"#F5F6F8",fontFamily:"'Inter',-apple-system,'Helvetica Neue',sans-serif",display:"flex",flexDirection:"column",overflow:"hidden",transition:"background 1.2s ease",position:"relative"}}>
+    <div className="ambient-glow" style={{minHeight:"100vh",height:"100vh",background:`radial-gradient(ellipse 1300px 800px at 10% -10%, rgba(136,222,255,0.10), transparent 55%),radial-gradient(ellipse 1100px 750px at 100% 0%, rgba(136,222,255,0.08), transparent 55%),radial-gradient(ellipse 900px 650px at 30% 115%, rgba(185,196,207,0.05), transparent 55%),radial-gradient(ellipse 700px 500px at 80% 100%, ${mc}14, transparent 60%),#050609`,color:"#F5F6F8",fontFamily:"'Inter',-apple-system,'Helvetica Neue',sans-serif",display:"flex",flexDirection:"column",overflow:"hidden",transition:"background 1.2s ease",position:"relative"}}>
       <div className="circuit-grid"/>
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,500;9..144,600&family=Inter:wght@300;400;500;600;700&family=Syne:wght@700;800&display=swap');html,body,#root{height:100%;margin:0;padding:0;}
@@ -3366,7 +3387,7 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
           .nt{font-size:10px!important;padding:5px 9px!important;}
         }
         *{box-sizing:border-box;margin:0;padding:0;}
-        ::-webkit-scrollbar{width:8px;height:8px;} ::-webkit-scrollbar-track{background:transparent;} ::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:8px;border:2px solid transparent;background-clip:padding-box;} ::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.2);background-clip:padding-box;border:2px solid transparent;} ::selection{background:rgba(139,108,255,.4);color:#fff;} :focus-visible{outline:2px solid #3DE0FF;outline-offset:2px;} html{scroll-behavior:smooth;} body{-webkit-font-smoothing:antialiased;font-feature-settings:'cv11','ss01';}
+        ::-webkit-scrollbar{width:8px;height:8px;} ::-webkit-scrollbar-track{background:transparent;} ::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:8px;border:2px solid transparent;background-clip:padding-box;} ::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.2);background-clip:padding-box;border:2px solid transparent;} ::selection{background:rgba(136,222,255,.4);color:#fff;} :focus-visible{outline:2px solid #3DE0FF;outline-offset:2px;} html{scroll-behavior:smooth;} body{-webkit-font-smoothing:antialiased;font-feature-settings:'cv11','ss01';}
         .gbtn{border:none;font-family:'Inter',-apple-system,'Helvetica Neue',sans-serif;font-weight:600;font-size:15px;letter-spacing:.2px;text-transform:none;padding:17px 0;cursor:pointer;transition:all .3s cubic-bezier(.2,.8,.2,1);width:100%;border-radius:999px;position:relative;overflow:hidden;box-shadow:0 4px 24px rgba(0,0,0,.35);}
         .gbtn:hover{filter:brightness(1.07);transform:translateY(-1px);}
         .gbtn:disabled{opacity:.32;cursor:not-allowed;transform:none;box-shadow:none;}
@@ -3416,7 +3437,7 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
 .wkc{overflow:hidden;background:linear-gradient(rgba(255,255,255,.028) 1px,transparent 1px) 0 0/26px 26px,linear-gradient(90deg,rgba(255,255,255,.028) 1px,transparent 1px) 0 0/26px 26px,rgba(10,7,26,.66)!important}
 .wkc>div:first-child{background:transparent!important}
 }
-.grad-shimmer{background-image:none!important;background-color:rgba(139,108,255,.42)!important;animation:none;}
+.grad-shimmer{background-image:none!important;background-color:rgba(136,222,255,.42)!important;animation:none;}
         .grad-shimmer>*{height:100%;box-sizing:border-box;}
         .wk [style*="letter-spacing"]{letter-spacing:.02em!important}
         .wk .sl,.wk [style*="text-transform: uppercase"]{text-transform:none!important}
@@ -3424,8 +3445,8 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
         .wk .sl::after{background:rgba(255,255,255,.06)}
         .wk .inp,.wk .chip,.wk .ctc,.wk .toolc{backdrop-filter:none}
         .wk .ctc{border-radius:14px}
-        .wk .ctc.on,.wk .chip.on{border-color:rgba(139,108,255,.7);background:rgba(139,108,255,.12);color:#F4F3FB;box-shadow:none}
-        .wk .inp:focus{border-color:rgba(139,108,255,.7);box-shadow:0 0 0 3px rgba(139,108,255,.16)}
+        .wk .ctc.on,.wk .chip.on{border-color:rgba(136,222,255,.7);background:rgba(136,222,255,.12);color:#F4F3FB;box-shadow:none}
+        .wk .inp:focus{border-color:rgba(136,222,255,.7);box-shadow:0 0 0 3px rgba(136,222,255,.16)}
         .wk .hi{border-radius:10px}
         @keyframes gradShimmer{0%{background-position:0% 50%;}50%{background-position:100% 50%;}100%{background-position:0% 50%;}}
         .pulse-ring{position:absolute;border-radius:50%;border:1px solid currentColor;animation:pulseRing 2.4s ease-out infinite;}
@@ -3470,6 +3491,14 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
         </div>
       )}
 
+      {/* Always-visible shortcut to the code box (the top bar can clip on narrower windows) */}
+      {screen==="app"&&plan!=="agency"&&!showAccount&&(
+        <button onClick={()=>setShowAccount(true)} aria-label="Enter a staff or VIP code"
+          style={{position:"fixed",left:16,bottom:16,zIndex:150,padding:"10px 16px",border:"1px solid #88DEFF77",background:"rgba(8,10,16,.92)",color:"#88DEFF",fontSize:12,letterSpacing:2,textTransform:"uppercase",cursor:"pointer",fontFamily:"inherit",borderRadius:999,backdropFilter:"blur(8px)"}}>
+          Have a code?
+        </button>
+      )}
+
       {/* ACCOUNT PANEL */}
       {showAccount&&<AccountPanel onRedeem={redeemFromPanel} plan={plan} billing={billing} gensUsed={gensUsed} gensLimit={genLimit}
         session={session} authEmail={authEmail} setAuthEmail={setAuthEmail}
@@ -3480,7 +3509,7 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
         onClose={()=>setShowAccount(false)}/>}
 
       {/* TOP DOCK — single-row nav per Brand Universe brief: logo, 6 primary tabs, active brand, Ask BISHOP, account */}
-      <div className={isMobile?undefined:"lux-dock"} style={{display:"flex",alignItems:"center",justifyContent:"space-between",padding:isMobile?"10px 14px":"0 22px 0 26px",minHeight:isMobile?undefined:60,borderBottom:isMobile?"1px solid rgba(255,255,255,.07)":"none",background:isMobile?"rgba(8,5,26,.92)":"rgba(12,8,30,.72)",flexShrink:0,zIndex:50,gap:16,flexWrap:isMobile?"wrap":"nowrap"}}>
+      <div className={isMobile?undefined:"lux-dock"} style={{display:"flex",alignItems:"center",justifyContent:"space-between",padding:isMobile?"10px 14px":"0 22px 0 26px",minHeight:isMobile?undefined:60,borderBottom:isMobile?"1px solid rgba(255,255,255,.07)":"none",background:isMobile?"rgba(5,6,9,.92)":"rgba(10,13,18,.72)",flexShrink:0,zIndex:50,gap:16,flexWrap:isMobile?"wrap":"nowrap"}}>
 
         {/* Logo + primary tabs */}
         <div style={{display:"flex",alignItems:"center",gap:isMobile?10:28,flexShrink:0,order:isMobile?1:0}}>
@@ -3493,7 +3522,7 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
                 const isActive=activeWorkspace===t.id;
                 return(
                   <div key={t.id} onClick={()=>{handleModeSwitch(t.mode);setActiveWorkspace(t.id);}}
-                    style={{display:"flex",alignItems:"center",height:60,padding:"0 14px",fontSize:13.5,fontWeight:500,cursor:"pointer",transition:"color .2s, box-shadow .25s",color:isActive?"#F4F3FB":"#8A87A3",boxShadow:isActive?"inset 0 -2px 0 #8B6CFF":"inset 0 -2px 0 transparent"}}
+                    style={{display:"flex",alignItems:"center",height:60,padding:"0 14px",fontSize:13.5,fontWeight:500,cursor:"pointer",transition:"color .2s, box-shadow .25s",color:isActive?"#F4F3FB":"#8A87A3",boxShadow:isActive?"inset 0 -2px 0 #88DEFF":"inset 0 -2px 0 transparent"}}
                     onMouseEnter={e=>{if(!isActive)e.currentTarget.style.color="#D7D4E8";}} onMouseLeave={e=>{if(!isActive)e.currentTarget.style.color="#8A87A3";}}>
                     {t.label}
                   </div>
@@ -4330,7 +4359,7 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
                 {id:"brand",label:"Brand",sub:"Teach BISHOP your business",icon:"brand",color:"#C9A961",onOpen:goBrand},
                 {id:"products",label:"Products",sub:"Manage what you sell",icon:"products",color:"#FF8A5B",onOpen:goProducts},
                 {id:"create",label:"Create",sub:"Copy · Images · Video · A/B",icon:"create",color:"#3DE0FF",onOpen:goCreate},
-                {id:"campaigns",label:"Campaigns",sub:"Plan · Schedule · Publish",icon:"campaigns",color:"#8B6CFF",onOpen:()=>{handleModeSwitch("campaign");setActiveWorkspace("campaigns");}},
+                {id:"campaigns",label:"Campaigns",sub:"Plan · Schedule · Publish",icon:"campaigns",color:"#88DEFF",onOpen:()=>{handleModeSwitch("campaign");setActiveWorkspace("campaigns");}},
                 {id:"intelligence",label:"Intelligence",sub:"Performance · AI visibility",icon:"intelligence",color:"#4DFFB8",onOpen:()=>{handleModeSwitch("visibility");setActiveWorkspace("intelligence");}},
                 {id:"social",label:"Social",sub:hasSocial?`${socialN} account${socialN===1?"":"s"} connected`:"Connect Instagram, TikTok and more",icon:"social",color:hasSocial?"#4ADE80":"#FF6A9D",onOpen:goSocial},
               ];
@@ -5181,7 +5210,7 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
                       return [...prev,t.id];
                     });
                   }}
-                  style={{padding:"7px 14px",borderRadius:99,border:`1px solid ${selected&&!locked?"#9D86FF":"rgba(255,255,255,.12)"}`,background:selected&&!locked?"rgba(139,108,255,.16)":"rgba(255,255,255,.03)",cursor:locked?"not-allowed":"pointer",color:selected&&!locked?"#F4F3FB":"#A29FB8",fontSize:13,transition:"all .15s",opacity:locked?.55:1}}>
+                  style={{padding:"7px 14px",borderRadius:99,border:`1px solid ${selected&&!locked?"#9D86FF":"rgba(255,255,255,.12)"}`,background:selected&&!locked?"rgba(136,222,255,.16)":"rgba(255,255,255,.03)",cursor:locked?"not-allowed":"pointer",color:selected&&!locked?"#F4F3FB":"#A29FB8",fontSize:13,transition:"all .15s",opacity:locked?.55:1}}>
                   {plainLabel(t.label)}{selected&&<span style={{marginLeft:6}}>✓</span>}{locked&&<span style={{marginLeft:6,fontSize:11,color:"#9D86FF"}}>Pro</span>}
                 </div>;
               })}

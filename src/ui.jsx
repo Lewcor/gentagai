@@ -30,7 +30,7 @@ export function Icon({ name, size = 18, stroke = 1.5, style }) {
 const TONE = { good: "#4ADE80", warn: "#F0B429", bad: "#FF6A6A", brand: "#C9A961", info: "#3DE0FF", mute: "#8A87A3" };
 
 const css = `
-.hv{--ink:#F4F3FB;--mute:#9A97B2;--faint:#6D6A86;--line:rgba(255,255,255,.08);--panel:rgba(255,255,255,.028);--violet:#8B6CFF;--cyan:#3DE0FF;
+.hv{--ink:#F4F3FB;--mute:#9A97B2;--faint:#6D6A86;--line:rgba(255,255,255,.08);--panel:rgba(255,255,255,.028);--violet:#88DEFF;--cyan:#3DE0FF;
   width:100%;max-width:1160px;font-family:'Inter',-apple-system,'Helvetica Neue',sans-serif;color:var(--ink)}
 .hv *{box-sizing:border-box}
 .hv-in{animation:hvIn .7s cubic-bezier(.16,1,.3,1) both}
@@ -42,8 +42,8 @@ const css = `
 .hv-btn{display:inline-flex;align-items:center;gap:9px;height:44px;padding:0 20px;border-radius:12px;font:600 14px 'Inter',sans-serif;letter-spacing:-.005em;cursor:pointer;
   transition:transform .25s cubic-bezier(.16,1,.3,1),background .2s,border-color .2s,box-shadow .25s;white-space:nowrap}
 .hv-btn:focus-visible,.hv-row:focus-visible,.hv-sys:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
-.hv-pri{background:#F4F3FB;color:#0B0720;border:1px solid #F4F3FB;box-shadow:0 8px 24px -8px rgba(139,108,255,.55)}
-.hv-pri:hover{transform:translateY(-1px);box-shadow:0 12px 30px -8px rgba(139,108,255,.7)}
+.hv-pri{background:#F4F3FB;color:#050609;border:1px solid #F4F3FB;box-shadow:0 8px 24px -8px rgba(136,222,255,.55)}
+.hv-pri:hover{transform:translateY(-1px);box-shadow:0 12px 30px -8px rgba(136,222,255,.7)}
 .hv-sec{background:transparent;color:var(--ink);border:1px solid rgba(255,255,255,.16)}
 .hv-sec:hover{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.28)}
 .hv-panel{background:var(--panel);border:1px solid var(--line);border-radius:20px}
@@ -52,7 +52,7 @@ const css = `
 .hv-row:hover{background:rgba(255,255,255,.035)}
 .hv-row:hover .hv-chev{transform:translateX(3px);color:var(--ink)}
 .hv-chev{color:var(--faint);transition:transform .25s cubic-bezier(.16,1,.3,1),color .2s}
-.hv-ico{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--c,#8B6CFF)}
+.hv-ico{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--c,#88DEFF)}
 .hv-step{display:flex;align-items:center;gap:12px;width:100%;padding:11px 0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
 .hv-dot{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(255,255,255,.18);color:transparent;flex-shrink:0}
 .hv-dot.on{background:rgba(74,222,128,.14);border-color:rgba(74,222,128,.5);color:#4ADE80}
@@ -83,6 +83,11 @@ const css = `
 .hv-hud.br{right:0;bottom:6px;text-align:right}.hv-hud.br::after{right:0;bottom:0;border-left:0;border-top:0}.hv-hud.br::before{display:none}
 .hv-panel{background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.018));box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 30px 60px -40px rgba(0,0,0,.8);border-color:rgba(255,255,255,.10)}
 @media(max-width:900px){.hv-hero{grid-template-columns:1fr;min-height:0}.hv-stage{height:240px;order:-1}.hv-hud{display:none}}
+
+.hv{--violet:#88DEFF;--cyan:#88DEFF;--mute:#9AA6B2;--faint:#6B7683;--line:rgba(185,196,207,.14)}
+.hv-3d::before,.rv-3d::before{content:"";position:absolute;inset:0;background:url(/brand/bishop-portrait.webp) 68% 24%/cover no-repeat;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 22%),linear-gradient(to bottom,transparent 0,#000 20%,#000 80%,transparent 100%);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent 0,#000 22%),linear-gradient(to bottom,transparent 0,#000 20%,#000 80%,transparent 100%);mask-composite:intersect}
+.rv-3d{position:relative}
+.hv-hud{color:#B9C4CF}.hv-hud b{color:#F4F6F9}
 `;
 
 export function HomeView({ isMobile, brand, running, orb, steps, nextMove, portals, status, onCreate, onTeach }) {
@@ -108,7 +113,7 @@ export function HomeView({ isMobile, brand, running, orb, steps, nextMove, porta
           </div>
         </div>
         <div className="hv-stage">
-          <div className="hv-3d" data-lux aria-hidden="true" />
+          <div className="hv-3d" aria-hidden="true" />
           <div className="hv-hud tl">Engine<br /><b>{running ? "Generating" : "Online"}</b></div>
           <div className="hv-hud br">Workspace<br /><b>Ready</b></div>
         </div>
@@ -173,10 +178,10 @@ export function HomeView({ isMobile, brand, running, orb, steps, nextMove, porta
 // PRICING — redesigned plan page + upgrade modal
 // ─────────────────────────────────────────────
 const pcss = `
-.pv{--ink:#F4F3FB;--mute:#A29FB8;--faint:#6D6A86;--line:rgba(255,255,255,.09);--violet:#8B6CFF;--cyan:#3DE0FF;
+.pv{--ink:#F4F3FB;--mute:#A29FB8;--faint:#6D6A86;--line:rgba(255,255,255,.09);--violet:#88DEFF;--cyan:#3DE0FF;
   min-height:100vh;background:#08051A;color:var(--ink);font-family:'Inter',-apple-system,'Helvetica Neue',sans-serif;position:relative;overflow-x:hidden}
 .pv *{box-sizing:border-box}
-.pv::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(900px 500px at 50% -10%,rgba(139,108,255,.18),transparent 70%),radial-gradient(700px 420px at 90% 30%,rgba(61,224,255,.07),transparent 70%)}
+.pv::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(900px 500px at 50% -10%,rgba(136,222,255,.18),transparent 70%),radial-gradient(700px 420px at 90% 30%,rgba(61,224,255,.07),transparent 70%)}
 .pv-wrap{position:relative;max-width:1080px;margin:0 auto;padding:28px 24px 64px}
 .pv-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:72px}
 .pv-mark{font-weight:700;font-size:14px;letter-spacing:.22em;color:var(--ink)}
@@ -190,9 +195,9 @@ const pcss = `
 .pv-save{font-size:12px;font-weight:600;color:#4ADE80}
 .pv-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;align-items:stretch}
 .pv-card{display:flex;flex-direction:column;padding:28px;border-radius:20px;background:rgba(255,255,255,.03);border:1px solid var(--line)}
-.pv-card.feat{background:linear-gradient(180deg,rgba(139,108,255,.16),rgba(139,108,255,.05));border-color:rgba(139,108,255,.55);box-shadow:0 24px 60px -30px rgba(139,108,255,.6)}
+.pv-card.feat{background:linear-gradient(180deg,rgba(136,222,255,.16),rgba(136,222,255,.05));border-color:rgba(136,222,255,.55);box-shadow:0 24px 60px -30px rgba(136,222,255,.6)}
 .pv-name{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:600}
-.pv-tag{font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:99px;background:rgba(139,108,255,.25);color:#D9CFFF}
+.pv-tag{font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:99px;background:rgba(136,222,255,.25);color:#CFEFFF}
 .pv-line{font-size:14px;color:var(--mute);margin-top:6px;min-height:21px}
 .pv-price{display:flex;align-items:baseline;gap:8px;margin:22px 0 4px}
 .pv-amt{font-family:'Fraunces',serif;font-weight:300;font-size:52px;letter-spacing:-.03em;line-height:1}
@@ -243,7 +248,7 @@ const pcss = `
 .pv-hud.br{right:0;bottom:6px;text-align:right}.pv-hud.br::after{right:0;bottom:0;border-left:0;border-top:0}.pv-hud.br::before{display:none}
 .pv-card{background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.015));border-color:rgba(255,255,255,.11);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 40px 70px -50px rgba(0,0,0,.9);transition:transform .45s cubic-bezier(.16,1,.3,1),border-color .3s}
 .pv-card:hover{transform:translateY(-6px);border-color:rgba(157,134,255,.55)}
-.pv-card.feat{background:linear-gradient(180deg,rgba(139,108,255,.22),rgba(139,108,255,.05));box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 40px 90px -40px rgba(139,108,255,.75)}
+.pv-card.feat{background:linear-gradient(180deg,rgba(136,222,255,.22),rgba(136,222,255,.05));box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 40px 90px -40px rgba(136,222,255,.75)}
 .pv-all{background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.01))}
 @media(max-width:860px){.pv-head{grid-template-columns:1fr}.pv-stage{height:240px;order:-1}.pv-hud{display:none}.pv-card:hover{transform:none}}
 @media(prefers-reduced-motion:reduce){.pv-card{transition:none}.pv-card:hover{transform:none}}
@@ -423,12 +428,12 @@ export function BrandHQView({ isMobile, brand, pct, checks, cards, onBook, bookL
             </div>
           </div>
           <div className="hv-stage" style={{ height: isMobile ? 200 : 230, margin: "6px 0 -6px" }}>
-            <div className="hv-3d" data-lux aria-hidden="true" />
+            <div className="hv-3d" aria-hidden="true" />
             <div className="hv-hud tl">Knowledge<br /><b>{pct}%</b></div>
             <div className="hv-hud br">Brand<br /><b>{brand || "Not set"}</b></div>
           </div>
           <div style={{ height: 4, borderRadius: 4, background: "rgba(255,255,255,.08)", overflow: "hidden", margin: "22px 0 12px" }}>
-            <div style={{ height: "100%", width: `${pct}%`, borderRadius: 4, background: pct === 100 ? "#4ADE80" : "#8B6CFF", transition: "width .5s ease" }} />
+            <div style={{ height: "100%", width: `${pct}%`, borderRadius: 4, background: pct === 100 ? "#4ADE80" : "#88DEFF", transition: "width .5s ease" }} />
           </div>
           <div style={{ marginTop: 8 }}>
             {checks.map((c) => (
@@ -477,7 +482,7 @@ const rcss = `
 .rv-lead{color:#A29FB8;font-size:16px;line-height:1.55;margin:16px auto 0;max-width:460px}
 .rv-meter{display:flex;align-items:center;gap:14px;max-width:420px;margin:30px auto 16px}
 .rv-meter .bar{flex:1;height:2px;border-radius:2px;background:rgba(255,255,255,.12);overflow:hidden}
-.rv-meter .bar i{display:block;height:100%;background:linear-gradient(90deg,#8B6CFF,#3DE0FF)}
+.rv-meter .bar i{display:block;height:100%;background:linear-gradient(90deg,#88DEFF,#3DE0FF)}
 .rv-meter span{font-size:13px;color:#A29FB8;white-space:nowrap}
 .rv-meter b{font-weight:600;color:#F4F3FB}
 .rv-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-bottom:34px}
@@ -486,19 +491,20 @@ const rcss = `
 .rv-chip.ok svg{color:#9D86FF}
 .rv-acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px;text-align:left}
 .rv-act{display:flex;align-items:center;gap:14px;padding:16px;border-radius:18px;border:1px solid rgba(255,255,255,.10);background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02));color:inherit;font:inherit;text-align:left;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.06);transition:border-color .25s,transform .3s cubic-bezier(.16,1,.3,1),background .25s}
-.rv-act:hover{border-color:rgba(157,134,255,.7);transform:translateY(-3px);background:linear-gradient(180deg,rgba(139,108,255,.16),rgba(255,255,255,.03))}
+.rv-act:hover{border-color:rgba(157,134,255,.7);transform:translateY(-3px);background:linear-gradient(180deg,rgba(136,222,255,.16),rgba(255,255,255,.03))}
 .rv-act:focus-visible{outline:2px solid #3DE0FF;outline-offset:2px}
 .rv-act:hover .rv-go{transform:translateX(3px);color:#F4F3FB}
 .rv-go{color:#6D6A86;transition:transform .25s cubic-bezier(.16,1,.3,1),color .2s;margin-left:auto}
 @media(prefers-reduced-motion:reduce){.rv-act{transition:none}.rv-act:hover{transform:none}}
-`;
+.hv-3d::before,.rv-3d::before{content:"";position:absolute;inset:0;background:url(/brand/bishop-portrait.webp) 68% 24%/cover no-repeat;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 22%),linear-gradient(to bottom,transparent 0,#000 20%,#000 80%,transparent 100%);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent 0,#000 22%),linear-gradient(to bottom,transparent 0,#000 20%,#000 80%,transparent 100%);mask-composite:intersect}
+.rv-3d{position:relative}`;
 export function ReadyView({ brand, niche, pct, checks, actions, heading, lead, compact }) {
   return (
     <div className="rv hv">
       <style>{css}{rcss}</style>
       <div className="rv-stage">
         <div className="rv-hud l">Engine<br /><b>Online</b></div>
-        <div className="rv-3d" data-lux aria-hidden="true" />
+        <div className="rv-3d" aria-hidden="true" />
         <div className="rv-hud r">Knowledge<br /><b>{pct}%</b></div>
       </div>
       <h2>{heading || `${brand} is ready.`}</h2>
