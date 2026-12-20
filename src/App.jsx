@@ -3471,7 +3471,7 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
       )}
 
       {/* Always-visible shortcut to the code box (the top bar can clip on narrower windows) */}
-      {screen==="app"&&session&&plan!=="agency"&&!showAccount&&(
+      {screen==="app"&&plan!=="agency"&&!showAccount&&(
         <button onClick={()=>setShowAccount(true)} aria-label="Enter a staff or VIP code"
           style={{position:"fixed",left:16,bottom:16,zIndex:150,padding:"10px 16px",border:"1px solid #88DEFF77",background:"rgba(8,10,16,.92)",color:"#88DEFF",fontSize:12,letterSpacing:2,textTransform:"uppercase",cursor:"pointer",fontFamily:"inherit",borderRadius:999,backdropFilter:"blur(8px)"}}>
           Have a code?
