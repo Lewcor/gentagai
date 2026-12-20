@@ -16,6 +16,12 @@ const css = `
 .fg a{color:inherit;text-decoration:none}
 .fg :where(button){font:inherit;color:inherit;cursor:pointer}
 .fg :focus-visible{outline:2px solid var(--ice);outline-offset:3px}
+.fg-portrait{position:fixed;right:-5vw;top:2svh;height:96svh;width:min(52vw,960px);z-index:1;pointer-events:none;opacity:var(--po,1);transition:opacity .25s linear;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 16%),linear-gradient(to bottom,transparent 0,#000 16%,#000 82%,transparent 100%);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent 0,#000 16%),linear-gradient(to bottom,transparent 0,#000 16%,#000 82%,transparent 100%);mask-composite:intersect}
+.fg-portrait img{width:100%;height:100%;object-fit:cover;object-position:70% 30%;display:block;transform:scale(calc(1 + var(--pz,0) * .06));transform-origin:55% 35%}
+.fg-portrait::after{content:"";position:absolute;inset:0;background:radial-gradient(60% 55% at 48% 38%,rgba(136,222,255,.10),transparent 70%);mix-blend-mode:screen;animation:fgbr 6s ease-in-out infinite alternate}
+@keyframes fgbr{from{opacity:.4}to{opacity:1}}
+.fg.still .fg-portrait::after{animation:none}
+@media(max-width:759px){.fg-portrait{width:100%;height:46svh;mask-image:linear-gradient(to bottom,transparent 0,#000 14%,#000 70%,transparent 100%);-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 14%,#000 70%,transparent 100%)}.fg-portrait img{object-position:50% 20%}}
 #fg-canvas{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:0;transition:opacity .9s ease}
 .fg.gl #fg-canvas{opacity:1}
 .fg-vig{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(120% 90% at 50% 45%,transparent 45%,rgba(5,6,9,.78) 100%),repeating-linear-gradient(0deg,rgba(255,255,255,.012) 0 1px,transparent 1px 3px)}
@@ -89,7 +95,7 @@ const css = `
 
 .fg-hero{align-items:flex-end;padding-bottom:clamp(96px,14vh,150px)}
 .fg-hero .fg-panel{width:min(1100px,100%)}
-.fg-hero .fg-h{font-size:clamp(46px,10.4vw,176px);line-height:.88;margin-top:18px}.fg-hero .fg-h em{color:var(--ice)}
+.fg-hero .fg-h{font-size:clamp(44px,7.4vw,132px);line-height:.88;margin-top:18px}.fg-hero .fg-h em{color:var(--ice)}
 .fg-hero .fg-lead{max-width:50ch}
 .fg-hero .fg-h span{display:block;overflow:hidden;padding-bottom:.06em}
 .fg-hero .fg-h span>span{display:block;animation:fgu .9s cubic-bezier(.2,.7,.2,1) both}
@@ -401,6 +407,7 @@ export function LandingView({ onEnter, returning }) {
       const max = document.documentElement.scrollHeight - window.innerHeight, k = max > 0 ? window.scrollY / max : 0;
       const p = chapterPos(), idx = Math.round(p);
       if (ctlRef.current) ctlRef.current.setPos(p);
+      if (root.current) { const po = Math.max(0, 1 - p / 0.45); root.current.style.setProperty("--po", po.toFixed(3)); root.current.style.setProperty("--pz", Math.min(1, p / 0.45).toFixed(3)); }
       if (prog.current) prog.current.style.transform = `scaleX(${k})`;
       if (hint.current) hint.current.style.opacity = window.scrollY > 80 ? "0" : "1";
       if (tRef.current) { const t = k * 59.99; tRef.current.textContent = "T+" + pad(Math.floor(t / 60)) + ":" + pad(Math.floor(t % 60)) + "." + pad(Math.floor((t % 1) * 100)); }
@@ -439,6 +446,7 @@ export function LandingView({ onEnter, returning }) {
   return (
     <div className={"fg" + (still ? " still" : "") + (gl ? " gl" : "") + (cur === CH.length - 1 ? " last" : "")} ref={root}>
       <style>{css}</style>
+      <div className="fg-portrait" aria-hidden="true"><img src="/brand/bishop-portrait.webp" alt="" width="992" height="800" fetchpriority="high" decoding="async" /></div>
       <canvas id="fg-canvas" aria-hidden="true" />
       <div className="fg-still-bg" aria-hidden="true"><img src="/brand/gantag-mark.png" alt="" width="520" height="520" /></div>
       <div className="fg-vig" aria-hidden="true" />

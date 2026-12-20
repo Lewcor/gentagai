@@ -29,6 +29,10 @@ function build(n, seed, fn) {
 }
 const jit = (r, k) => (r() - 0.5) * k;
 
+// home chapter: a soft luminous cloud (BISHOP's portrait sits over it, then dissolves into the dots)
+function shapeFace(n) {
+  return build(n, 61, (u, r, v) => { const a = r() * TAU, b = Math.acos(2 * r() - 1), rr = 1.7 * Math.cbrt(r()); v[0] = Math.sin(b) * Math.cos(a) * rr * 1.2; v[1] = Math.cos(b) * rr * 1.3; v[2] = Math.sin(b) * Math.sin(a) * rr * 0.8; });
+}
 function shapeBillet(n) {
   const X = 3.4, Y = 1.5, Z = 1.5, A = [Y * Z, X * Z, X * Y].map((a) => a * 2), T = A[0] + A[1] + A[2];
   return build(n, 11, (u, r, v) => {
@@ -217,7 +221,7 @@ function mount(canvas) {
   const FIG = { x: [2.7, -3.1, 3.1, -3.1, 3.2, -3.1, 3.1, -3.1, 3.4, 3.4], y: -1.05, z: [2.3, 1.1, 1.1, 1.1, 1.1, 1.1, 1.1, 1.1, 1.1, 1.1] };
 
   // --- the particle system
-  const T = [shapeBillet(N), shapeHelix(N), shapeFrames(N), shapeDial(N), shapeCalendar(N), shapeGlobe(N), shapePedestal(N), shapeVault(N), shapeRing(N)];
+  const T = [shapeFace(N), shapeHelix(N), shapeFrames(N), shapeDial(N), shapeCalendar(N), shapeGlobe(N), shapePedestal(N), shapeVault(N), shapeRing(N)];
   const gA = new Float32Array(T[0]), gB = new Float32Array(T[1]), aR = new Float32Array(N * 4); { const q = rng(3); for (let i = 0; i < N; i++) { const x = q() * 2 - 1, y = q() * 2 - 1, z = q() * 2 - 1, l = Math.hypot(x, y, z) || 1; aR[i * 4] = x / l; aR[i * 4 + 1] = y / l; aR[i * 4 + 2] = z / l; aR[i * 4 + 3] = q(); } }
   const geo = new THREE.BufferGeometry();
   const bA = new THREE.BufferAttribute(gA, 3), bB = new THREE.BufferAttribute(gB, 3); bA.setUsage(THREE.DynamicDrawUsage); bB.setUsage(THREE.DynamicDrawUsage);
@@ -297,7 +301,7 @@ void main(){ float d=aR.w; float tt=clamp((uM-d*0.42)/0.58,0.,1.); float e=tt*tt
       const px0 = mob0 ? fx * 0.9 : fx, py0 = FIG.y + Math.sin(S.t * 1.3) * 0.05 + (mob0 ? 0.2 : 0), pz0 = lerp(FIG.z[i], FIG.z[Math.min(9, i + 1)], sm(0.2, 0.8, f));
       fig.position.set(lerp(px0, 0, hz), lerp(py0, mob0 ? -1.1 : -1.25, hz), lerp(pz0, 0, hz));
       fig.scale.setScalar(lerp(mob0 ? 0.56 : 0.86, mob0 ? 1.35 : 1.85, hz));
-      const toObj = Math.atan2(-px0, -pz0); fig.rotation.y = lerp(lerp(toObj, 0, 0.32 + S.talk * 0.35), Math.sin(S.t * 0.4) * 0.12, hz);
+      fig.visible = false; const toObj = Math.atan2(-px0, -pz0); fig.rotation.y = lerp(lerp(toObj, 0, 0.32 + S.talk * 0.35), Math.sin(S.t * 0.4) * 0.12, hz);
       S.talk = lerp(S.talk, S.talkT, 1 - Math.exp(-dt * 6)); figU.uT.value = S.t; figU.uBase.value = fig.position.y; figU.uSc.value = fig.scale.x; figU.uTalk.value = S.talk;
       fHead.rotation.y = S.px * 0.45 - fig.rotation.y * 0.3; fHead.rotation.x = -S.py * 0.15 + Math.sin(S.t * 9) * 0.03 * S.talk;
       armR.sh.rotation.set(-1.5 + Math.sin(S.t * 1.6) * 0.05, -0.1, -0.12); armR.fa.rotation.x = -0.25 + Math.sin(S.t * 2.1) * 0.06 - S.talk * Math.sin(S.t * 7) * 0.08;
@@ -306,7 +310,7 @@ void main(){ float d=aR.w; float tt=clamp((uM-d*0.42)/0.58,0.,1.); float e=tt*tt
     // camera: orbit values blended between chapters, with pointer parallax
     S.px = lerp(S.px, S.tx, 1 - Math.exp(-dt * 4)); S.py = lerp(S.py, S.ty, 1 - Math.exp(-dt * 4));
     const k = sm(0.2, 0.8, f), a = camAt(i), b = camAt(i + 1);
-    const az = rad(lerp(a[0], b[0], k)) + S.px * 0.12 + Math.sin(S.t * 0.15) * 0.04, el = rad(lerp(a[1], b[1], k)) + S.py * 0.06, di = Math.max(lerp(a[2], b[2], k), 6.6 / (2 * Math.tan(rad(17)) * cam.aspect));
+    const az = rad(lerp(a[0], b[0], k)) + (S.px * 0.12 + Math.sin(S.t * 0.15) * 0.04) * (1 - hero), el = rad(lerp(a[1], b[1], k)) + S.py * 0.06 * (1 - hero), di = Math.max(lerp(a[2], b[2], k), 6.6 / (2 * Math.tan(rad(17)) * cam.aspect));
     cam.position.set(Math.sin(az) * Math.cos(el) * di, Math.sin(el) * di + lerp(a[3], b[3], k), Math.cos(az) * Math.cos(el) * di); cam.lookAt(0, lerp(a[3], b[3], k), 0);
     const mob = S.w < 760, sx2 = mob ? 0 : lerp(a[4], b[4], k), sy2 = mob ? lerp(a[5], b[5], k) : 0;
     cam.setViewOffset(S.w, S.h, -sx2 * S.w, sy2 * S.h, S.w, S.h);
