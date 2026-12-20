@@ -29,19 +29,9 @@ function build(n, seed, fn) {
 }
 const jit = (r, k) => (r() - 0.5) * k;
 
-// BISHOP's face: a side-profile head silhouette, drawn to a canvas once and sampled into dots (same dots as every other chapter)
-const FACE = [[30,160],[28,112],[22,88],[20,60],[28,32],[48,12],[74,8],[94,22],[102,44],[104,58],[108,70],[118,90],[108,97],[107,105],[103,110],[107,116],[102,126],[94,134],[80,138],[68,128],[64,140],[68,160]];
+// home chapter: a soft luminous cloud (BISHOP's portrait sits over it, then dissolves into the dots)
 function shapeFace(n) {
-  const W = 128, H = 160, c = document.createElement('canvas'); c.width = W; c.height = H;
-  const g = c.getContext('2d', { willReadFrequently: true }); g.fillStyle = '#fff'; g.beginPath(); FACE.forEach((p, i) => (i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]))); g.closePath(); g.fill();
-  const d = g.getImageData(0, 0, W, H).data, px = []; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (d[(y * W + x) * 4] > 128) px.push(x, y);
-  const m = px.length / 2, sc = 3.9 / H;
-  return build(n, 61, (u, r, v) => {
-    let x, y;
-    if (r() < 0.42) { const e = Math.floor(r() * FACE.length), a = FACE[e], b = FACE[(e + 1) % FACE.length], k = r(); x = a[0] + (b[0] - a[0]) * k; y = a[1] + (b[1] - a[1]) * k; }
-    else { const j = Math.floor(r() * m) * 2; x = px[j] + r(); y = px[j + 1] + r(); }
-    v[0] = -(x - 64) * sc; v[1] = -(y - 80) * sc + 0.05; v[2] = (r() + r() - 1) * 0.32;
-  });
+  return build(n, 61, (u, r, v) => { const a = r() * TAU, b = Math.acos(2 * r() - 1), rr = 1.7 * Math.cbrt(r()); v[0] = Math.sin(b) * Math.cos(a) * rr * 1.2; v[1] = Math.cos(b) * rr * 1.3; v[2] = Math.sin(b) * Math.sin(a) * rr * 0.8; });
 }
 function shapeBillet(n) {
   const X = 3.4, Y = 1.5, Z = 1.5, A = [Y * Z, X * Z, X * Y].map((a) => a * 2), T = A[0] + A[1] + A[2];
@@ -138,7 +128,7 @@ function markShape(img, n) {
 // ---------------------------------------------------------------- chapter camera + layout
 // [azimuth°, elevation°, distance, targetY, shiftX(desktop), shiftY(mobile)]
 const CAM = [
-  [4, 5, 8.8, 0.0, 0.24, 0.2], [-14, 4, 10.2, 0.0, 0.2, 0.2], [18, 6, 9.8, 0.0, -0.2, 0.2], [0, 2, 10.9, 0.0, 0.2, 0.2], [-22, 15, 10.4, 0.0, -0.2, 0.2],
+  [30, 9, 8.8, 0.0, 0.24, 0.2], [-14, 4, 10.2, 0.0, 0.2, 0.2], [18, 6, 9.8, 0.0, -0.2, 0.2], [0, 2, 10.9, 0.0, 0.2, 0.2], [-22, 15, 10.4, 0.0, -0.2, 0.2],
   [16, 8, 9.8, 0.0, 0.2, 0.2], [-12, 9, 9.2, 0.0, -0.2, 0.2], [26, 16, 9.8, 0.0, 0.2, 0.2], [0, 6, 14, 0.0, 0.0, 0.0], [0, 0, 8.8, 0.0, 0.0, 0.12],
 ];
 const SHAPE_OF = [0, 1, 2, 3, 4, 5, 6, 7, 7, 8]; // plans keeps the vault, enter forms the mark
@@ -288,7 +278,7 @@ void main(){ float d=aR.w; float tt=clamp((uM-d*0.42)/0.58,0.,1.); float e=tt*tt
     const diff = S.tp - S.dp; S.dp += diff * (1 - Math.exp(-dt * (4.5 + Math.abs(diff) * 2.2)));
     const p = clamp(S.dp, 0, 9), i = Math.min(8, Math.floor(p)), f = p - i; setPair(i);
     U.uM.value = clamp((f - 0.22) / 0.56, 0, 1); U.uT.value = S.t;
-    U.uAlpha.value = Math.max(sm(0.0, 0.34, p), 1 - sm(0.04, 0.3, p)) * (1 - 0.72 * sm(7.5, 8.0, p) * (1 - sm(8.2, 8.9, p)));
+    U.uAlpha.value = sm(0.0, 0.34, p) * (1 - 0.72 * sm(7.5, 8.0, p) * (1 - sm(8.2, 8.9, p)));
     U.uIce.value = lerp(ICE[i], ICE[i + 1], sm(0.3, 0.7, f));
     if (dissolve) dissolve.value = sm(0.02, 0.4, p);
     billet.visible = false; floor.material.uniforms.uA.value = 1 - sm(0.2, 0.9, p) * 0.55;
