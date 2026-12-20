@@ -453,12 +453,16 @@ export function LandingView({ onEnter, returning }) {
   const [hearing, setHearing] = useState(false);
   const welcome = useRef(null);
   const hear = () => {
-    let a = welcome.current;
-    if (!a) { a = new Audio("/brand/bishop-welcome.mp3"); a.preload = "auto"; welcome.current = a; a.onended = () => { setHearing(false); if (ctlRef.current) ctlRef.current.setTalk(false); }; }
-    if (hearing) { a.pause(); a.currentTime = 0; setHearing(false); if (ctlRef.current) ctlRef.current.setTalk(false); return; }
+    const stop = () => { const a = welcome.current; if (a) { a.onended = null; a.pause(); } setHearing(false); if (ctlRef.current) ctlRef.current.setTalk(false); };
+    if (hearing) { stop(); return; }
     if (typeof window.speechSynthesis !== "undefined") window.speechSynthesis.cancel();
-    a.currentTime = 0; setHearing(true); if (ctlRef.current) ctlRef.current.setTalk(true);
-    const pr = a.play(); if (pr && pr.catch) pr.catch(() => { setHearing(false); if (ctlRef.current) ctlRef.current.setTalk(false); });
+    const lines = ["/brand/bishop-welcome-1.mp3", "/brand/bishop-welcome-2.mp3"];
+    const play = (i) => {
+      if (i >= lines.length) { stop(); return; }
+      const a = new Audio(lines[i]); welcome.current = a; a.onended = () => play(i + 1);
+      const pr = a.play(); if (pr && pr.catch) pr.catch(() => stop());
+    };
+    setHearing(true); if (ctlRef.current) ctlRef.current.setTalk(true); play(0);
   };
   useEffect(() => () => { if (welcome.current) welcome.current.pause(); }, []);
   const onTalk = useCallback((on) => { if (ctlRef.current) ctlRef.current.setTalk(on); }, []);
