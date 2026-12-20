@@ -1342,6 +1342,15 @@ export default function Gentagai(){
     setAiBrain(id);setShowKeyInput(null);
   }
 
+  // A code typed while signed out is kept and applied once the person signs in.
+  useEffect(()=>{
+    if(!session?.user)return;
+    let c="";try{c=localStorage.getItem("gantag_pending_code")||"";}catch{}
+    if(!c)return;
+    try{localStorage.removeItem("gantag_pending_code");}catch{}
+    redeemFromPanel(c).then(r=>{window.alert(r.ok?"Your code worked. You're on the Agency plan.":"Your code didn't apply: "+r.message);});
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  },[session]);
   const outRef=useRef(null);
   const outputRef=useRef(""); // Keep output in ref for reliable access
   const running=step==="running";
@@ -2251,7 +2260,12 @@ OFFER: ${idea.offer}`;
     // Staff codes are checked on the server (AGENCY_CODES env var) — the
     // browser never sees the list, and the plan is written by the server.
     if(enteredCode&&enteredCode.trim()){
-      if(!session?.user){setScreen("app");setShowAccount(true);return;}
+      if(!session?.user){
+        try{localStorage.setItem("gantag_pending_code",enteredCode.trim());}catch{}
+        setScreen("app");setShowAccount(true);
+        window.alert("Sign in first with your email. Your code is saved and will apply as soon as you are signed in.");
+        return;
+      }
       try{
         const res=await apiFetch("/api/redeem-code",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code:enteredCode})});
         const d=await res.json().catch(()=>({}));
@@ -2275,7 +2289,10 @@ OFFER: ${idea.offer}`;
 
   // Redeem a staff / VIP code from the account panel (checked on the server).
   async function redeemFromPanel(code){
-    if(!session?.user)return{ok:false,message:"Sign in first, then enter your code."};
+    if(!session?.user){
+      try{localStorage.setItem("gantag_pending_code",String(code||"").trim());}catch{}
+      return{ok:false,message:"Sign in first. Your code is saved and will apply right after you sign in."};
+    }
     try{
       const res=await apiFetch("/api/redeem-code",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code})});
       const d=await res.json().catch(()=>({}));
