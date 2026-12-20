@@ -18,6 +18,15 @@ const css = `
 .fg :focus-visible{outline:2px solid var(--ice);outline-offset:3px}
 .fg-portrait{position:fixed;right:-5vw;top:2svh;height:96svh;width:min(52vw,960px);z-index:1;pointer-events:none;opacity:var(--po,1);transition:opacity .25s linear;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 16%),linear-gradient(to bottom,transparent 0,#000 16%,#000 82%,transparent 100%);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent 0,#000 16%),linear-gradient(to bottom,transparent 0,#000 16%,#000 82%,transparent 100%);mask-composite:intersect}
 .fg-portrait img{width:100%;height:100%;object-fit:cover;object-position:70% 30%;display:block;transform:scale(calc(1 + var(--pz,0) * .06));transform-origin:55% 35%}
+.fg-hear{position:fixed;z-index:36;right:clamp(120px,24vw,420px);bottom:clamp(110px,16vh,170px);display:flex;align-items:center;gap:12px;padding:12px 18px 12px 14px;border:1px solid rgba(136,222,255,.5);background:rgba(5,6,9,.62);backdrop-filter:blur(10px);color:#F4F6F9;font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;cursor:pointer;opacity:var(--po,1)}
+.fg-hear i{width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 50% 40%,#bfeaff,#3aa7d6);display:grid;place-items:center;box-shadow:0 0 18px rgba(136,222,255,.6)}
+.fg-hear i::before{content:"";border-left:8px solid #050609;border-top:5px solid transparent;border-bottom:5px solid transparent;margin-left:2px}
+.fg-hear.on i::before{border:0;width:8px;height:8px;background:#050609;margin:0}
+.fg-hear:hover,.fg-hear:focus-visible{border-color:#88DEFF}
+.fg.speak .fg-portrait{filter:brightness(1.18) saturate(1.15);animation:fgsp .7s ease-in-out infinite alternate}
+@keyframes fgsp{from{transform:scale(1)}to{transform:scale(1.012)}}
+.fg.still.speak .fg-portrait{animation:none}
+@media(max-width:759px){.fg-hear{right:16px;bottom:auto;top:calc(46svh - 62px);padding:9px 14px 9px 10px;font-size:10px}}
 .fg-portrait::after{content:"";position:absolute;inset:0;background:radial-gradient(60% 55% at 48% 38%,rgba(136,222,255,.10),transparent 70%);mix-blend-mode:screen;animation:fgbr 6s ease-in-out infinite alternate}
 @keyframes fgbr{from{opacity:.4}to{opacity:1}}
 .fg.still .fg-portrait::after{animation:none}
@@ -441,12 +450,24 @@ export function LandingView({ onEnter, returning }) {
   }, [mapOpen, guide]);
 
   const go = (id) => { setMapOpen(false); jump(id, true); };
+  const [hearing, setHearing] = useState(false);
+  const welcome = useRef(null);
+  const hear = () => {
+    let a = welcome.current;
+    if (!a) { a = new Audio("/brand/bishop-welcome.mp3"); a.preload = "auto"; welcome.current = a; a.onended = () => { setHearing(false); if (ctlRef.current) ctlRef.current.setTalk(false); }; }
+    if (hearing) { a.pause(); a.currentTime = 0; setHearing(false); if (ctlRef.current) ctlRef.current.setTalk(false); return; }
+    if (typeof window.speechSynthesis !== "undefined") window.speechSynthesis.cancel();
+    a.currentTime = 0; setHearing(true); if (ctlRef.current) ctlRef.current.setTalk(true);
+    const pr = a.play(); if (pr && pr.catch) pr.catch(() => { setHearing(false); if (ctlRef.current) ctlRef.current.setTalk(false); });
+  };
+  useEffect(() => () => { if (welcome.current) welcome.current.pause(); }, []);
   const onTalk = useCallback((on) => { if (ctlRef.current) ctlRef.current.setTalk(on); }, []);
 
   return (
-    <div className={"fg" + (still ? " still" : "") + (gl ? " gl" : "") + (cur === CH.length - 1 ? " last" : "")} ref={root}>
+    <div className={"fg" + (still ? " still" : "") + (gl ? " gl" : "") + (cur === CH.length - 1 ? " last" : "") + (hearing ? " speak" : "")} ref={root}>
       <style>{css}</style>
       <div className="fg-portrait" aria-hidden="true"><img src="/brand/bishop-portrait.webp" alt="" width="992" height="800" fetchpriority="high" decoding="async" /></div>
+      {cur === 0 && <button className={"fg-hear" + (hearing ? " on" : "")} onClick={hear} aria-label={hearing ? "Stop BISHOP greeting" : "Hear BISHOP say welcome"}><i aria-hidden="true" />{hearing ? "Stop" : "Hear BISHOP"}</button>}
       <canvas id="fg-canvas" aria-hidden="true" />
       <div className="fg-still-bg" aria-hidden="true"><img src="/brand/gantag-mark.png" alt="" width="520" height="520" /></div>
       <div className="fg-vig" aria-hidden="true" />
