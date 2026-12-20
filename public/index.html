@@ -18,13 +18,18 @@
     <noscript>You need to enable JavaScript to run GANTAG AI.</noscript>
     <div id="root"></div>
     <script>
-      // 3D overlay: loads after the app is up so it never delays first paint.
+      // 3D overlay: loads after the app is up so it never delays first paint. Skipped while the public
+      // landing page is showing (it has its own scene); the landing loads it when you leave the page.
+      window.__loadFx = function () {
+        if (window.__fxLoaded) return; window.__fxLoaded = true;
+        var s = document.createElement('script'); s.src = '/fx/gentagai3d.js'; s.async = true;
+        document.body.appendChild(s);
+        var l = document.createElement('script'); l.src = '/fx/gentagai-lux.js'; l.async = true;
+        document.body.appendChild(l);
+      };
       window.addEventListener('load', function () {
         setTimeout(function () {
-          var s = document.createElement('script'); s.src = '/fx/gentagai3d.js'; s.async = true;
-          document.body.appendChild(s);
-          var l = document.createElement('script'); l.src = '/fx/gentagai-lux.js'; l.async = true;
-          document.body.appendChild(l);
+          if (!document.documentElement.classList.contains('gw-landing')) window.__loadFx();
         }, 900);
       });
     </script>

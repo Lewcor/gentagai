@@ -60,12 +60,5 @@
       "source": "/(.*)",
       "destination": "/index.html"
     }
-  ],
-  "redirects": [
-    {
-      "source": "/((?!api/|paused\\.html|privacy\\.html|terms\\.html|brand/|\\.well-known/).*)",
-      "destination": "/paused.html",
-      "permanent": false
-    }
   ]
 }
