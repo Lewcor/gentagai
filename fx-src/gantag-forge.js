@@ -29,6 +29,20 @@ function build(n, seed, fn) {
 }
 const jit = (r, k) => (r() - 0.5) * k;
 
+// BISHOP's face: a side-profile head silhouette, drawn to a canvas once and sampled into dots (same dots as every other chapter)
+const FACE = [[30,160],[28,112],[22,88],[20,60],[28,32],[48,12],[74,8],[94,22],[102,44],[104,58],[108,70],[118,90],[108,97],[107,105],[103,110],[107,116],[102,126],[94,134],[80,138],[68,128],[64,140],[68,160]];
+function shapeFace(n) {
+  const W = 128, H = 160, c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d', { willReadFrequently: true }); g.fillStyle = '#fff'; g.beginPath(); FACE.forEach((p, i) => (i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]))); g.closePath(); g.fill();
+  const d = g.getImageData(0, 0, W, H).data, px = []; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (d[(y * W + x) * 4] > 128) px.push(x, y);
+  const m = px.length / 2, sc = 3.9 / H;
+  return build(n, 61, (u, r, v) => {
+    let x, y;
+    if (r() < 0.42) { const e = Math.floor(r() * FACE.length), a = FACE[e], b = FACE[(e + 1) % FACE.length], k = r(); x = a[0] + (b[0] - a[0]) * k; y = a[1] + (b[1] - a[1]) * k; }
+    else { const j = Math.floor(r() * m) * 2; x = px[j] + r(); y = px[j + 1] + r(); }
+    v[0] = -(x - 64) * sc; v[1] = -(y - 80) * sc + 0.05; v[2] = (r() + r() - 1) * 0.32;
+  });
+}
 function shapeBillet(n) {
   const X = 3.4, Y = 1.5, Z = 1.5, A = [Y * Z, X * Z, X * Y].map((a) => a * 2), T = A[0] + A[1] + A[2];
   return build(n, 11, (u, r, v) => {
@@ -124,7 +138,7 @@ function markShape(img, n) {
 // ---------------------------------------------------------------- chapter camera + layout
 // [azimuth°, elevation°, distance, targetY, shiftX(desktop), shiftY(mobile)]
 const CAM = [
-  [30, 9, 8.8, 0.0, 0.24, 0.2], [-14, 4, 10.2, 0.0, 0.2, 0.2], [18, 6, 9.8, 0.0, -0.2, 0.2], [0, 2, 10.9, 0.0, 0.2, 0.2], [-22, 15, 10.4, 0.0, -0.2, 0.2],
+  [4, 5, 8.8, 0.0, 0.24, 0.2], [-14, 4, 10.2, 0.0, 0.2, 0.2], [18, 6, 9.8, 0.0, -0.2, 0.2], [0, 2, 10.9, 0.0, 0.2, 0.2], [-22, 15, 10.4, 0.0, -0.2, 0.2],
   [16, 8, 9.8, 0.0, 0.2, 0.2], [-12, 9, 9.2, 0.0, -0.2, 0.2], [26, 16, 9.8, 0.0, 0.2, 0.2], [0, 6, 14, 0.0, 0.0, 0.0], [0, 0, 8.8, 0.0, 0.0, 0.12],
 ];
 const SHAPE_OF = [0, 1, 2, 3, 4, 5, 6, 7, 7, 8]; // plans keeps the vault, enter forms the mark
@@ -217,7 +231,7 @@ function mount(canvas) {
   const FIG = { x: [2.7, -3.1, 3.1, -3.1, 3.2, -3.1, 3.1, -3.1, 3.4, 3.4], y: -1.05, z: [2.3, 1.1, 1.1, 1.1, 1.1, 1.1, 1.1, 1.1, 1.1, 1.1] };
 
   // --- the particle system
-  const T = [shapeBillet(N), shapeHelix(N), shapeFrames(N), shapeDial(N), shapeCalendar(N), shapeGlobe(N), shapePedestal(N), shapeVault(N), shapeRing(N)];
+  const T = [shapeFace(N), shapeHelix(N), shapeFrames(N), shapeDial(N), shapeCalendar(N), shapeGlobe(N), shapePedestal(N), shapeVault(N), shapeRing(N)];
   const gA = new Float32Array(T[0]), gB = new Float32Array(T[1]), aR = new Float32Array(N * 4); { const q = rng(3); for (let i = 0; i < N; i++) { const x = q() * 2 - 1, y = q() * 2 - 1, z = q() * 2 - 1, l = Math.hypot(x, y, z) || 1; aR[i * 4] = x / l; aR[i * 4 + 1] = y / l; aR[i * 4 + 2] = z / l; aR[i * 4 + 3] = q(); } }
   const geo = new THREE.BufferGeometry();
   const bA = new THREE.BufferAttribute(gA, 3), bB = new THREE.BufferAttribute(gB, 3); bA.setUsage(THREE.DynamicDrawUsage); bB.setUsage(THREE.DynamicDrawUsage);
@@ -274,7 +288,7 @@ void main(){ float d=aR.w; float tt=clamp((uM-d*0.42)/0.58,0.,1.); float e=tt*tt
     const diff = S.tp - S.dp; S.dp += diff * (1 - Math.exp(-dt * (4.5 + Math.abs(diff) * 2.2)));
     const p = clamp(S.dp, 0, 9), i = Math.min(8, Math.floor(p)), f = p - i; setPair(i);
     U.uM.value = clamp((f - 0.22) / 0.56, 0, 1); U.uT.value = S.t;
-    U.uAlpha.value = sm(0.0, 0.34, p) * (1 - 0.72 * sm(7.5, 8.0, p) * (1 - sm(8.2, 8.9, p)));
+    U.uAlpha.value = Math.max(sm(0.0, 0.34, p), 1 - sm(0.04, 0.3, p)) * (1 - 0.72 * sm(7.5, 8.0, p) * (1 - sm(8.2, 8.9, p)));
     U.uIce.value = lerp(ICE[i], ICE[i + 1], sm(0.3, 0.7, f));
     if (dissolve) dissolve.value = sm(0.02, 0.4, p);
     billet.visible = false; floor.material.uniforms.uA.value = 1 - sm(0.2, 0.9, p) * 0.55;
@@ -297,7 +311,7 @@ void main(){ float d=aR.w; float tt=clamp((uM-d*0.42)/0.58,0.,1.); float e=tt*tt
       const px0 = mob0 ? fx * 0.9 : fx, py0 = FIG.y + Math.sin(S.t * 1.3) * 0.05 + (mob0 ? 0.2 : 0), pz0 = lerp(FIG.z[i], FIG.z[Math.min(9, i + 1)], sm(0.2, 0.8, f));
       fig.position.set(lerp(px0, 0, hz), lerp(py0, mob0 ? -1.1 : -1.25, hz), lerp(pz0, 0, hz));
       fig.scale.setScalar(lerp(mob0 ? 0.56 : 0.86, mob0 ? 1.35 : 1.85, hz));
-      const toObj = Math.atan2(-px0, -pz0); fig.rotation.y = lerp(lerp(toObj, 0, 0.32 + S.talk * 0.35), Math.sin(S.t * 0.4) * 0.12, hz);
+      fig.visible = false; const toObj = Math.atan2(-px0, -pz0); fig.rotation.y = lerp(lerp(toObj, 0, 0.32 + S.talk * 0.35), Math.sin(S.t * 0.4) * 0.12, hz);
       S.talk = lerp(S.talk, S.talkT, 1 - Math.exp(-dt * 6)); figU.uT.value = S.t; figU.uBase.value = fig.position.y; figU.uSc.value = fig.scale.x; figU.uTalk.value = S.talk;
       fHead.rotation.y = S.px * 0.45 - fig.rotation.y * 0.3; fHead.rotation.x = -S.py * 0.15 + Math.sin(S.t * 9) * 0.03 * S.talk;
       armR.sh.rotation.set(-1.5 + Math.sin(S.t * 1.6) * 0.05, -0.1, -0.12); armR.fa.rotation.x = -0.25 + Math.sin(S.t * 2.1) * 0.06 - S.talk * Math.sin(S.t * 7) * 0.08;
@@ -306,7 +320,7 @@ void main(){ float d=aR.w; float tt=clamp((uM-d*0.42)/0.58,0.,1.); float e=tt*tt
     // camera: orbit values blended between chapters, with pointer parallax
     S.px = lerp(S.px, S.tx, 1 - Math.exp(-dt * 4)); S.py = lerp(S.py, S.ty, 1 - Math.exp(-dt * 4));
     const k = sm(0.2, 0.8, f), a = camAt(i), b = camAt(i + 1);
-    const az = rad(lerp(a[0], b[0], k)) + S.px * 0.12 + Math.sin(S.t * 0.15) * 0.04, el = rad(lerp(a[1], b[1], k)) + S.py * 0.06, di = Math.max(lerp(a[2], b[2], k), 6.6 / (2 * Math.tan(rad(17)) * cam.aspect));
+    const az = rad(lerp(a[0], b[0], k)) + (S.px * 0.12 + Math.sin(S.t * 0.15) * 0.04) * (1 - hero), el = rad(lerp(a[1], b[1], k)) + S.py * 0.06 * (1 - hero), di = Math.max(lerp(a[2], b[2], k), 6.6 / (2 * Math.tan(rad(17)) * cam.aspect));
     cam.position.set(Math.sin(az) * Math.cos(el) * di, Math.sin(el) * di + lerp(a[3], b[3], k), Math.cos(az) * Math.cos(el) * di); cam.lookAt(0, lerp(a[3], b[3], k), 0);
     const mob = S.w < 760, sx2 = mob ? 0 : lerp(a[4], b[4], k), sy2 = mob ? lerp(a[5], b[5], k) : 0;
     cam.setViewOffset(S.w, S.h, -sx2 * S.w, sy2 * S.h, S.w, S.h);
