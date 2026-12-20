@@ -21,6 +21,7 @@
       // 3D overlay: loads after the app is up so it never delays first paint. Skipped while the public
       // landing page is showing (it has its own scene); the landing loads it when you leave the page.
       window.__loadFx = function () {
+        return; // old purple 3D overlay retired; the Forge look replaces it
         if (window.__fxLoaded) return; window.__fxLoaded = true;
         var s = document.createElement('script'); s.src = '/fx/gentagai3d.js'; s.async = true;
         document.body.appendChild(s);
