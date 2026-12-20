@@ -17,23 +17,25 @@ const css = `
 .fg :where(button){font:inherit;color:inherit;cursor:pointer}
 .fg :focus-visible{outline:2px solid var(--ice);outline-offset:3px}
 .fg-portrait{position:fixed;right:-5vw;top:2svh;height:96svh;width:min(52vw,960px);z-index:1;pointer-events:none;opacity:var(--po,1);transition:opacity .25s linear;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 16%),linear-gradient(to bottom,transparent 0,#000 16%,#000 82%,transparent 100%);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent 0,#000 16%),linear-gradient(to bottom,transparent 0,#000 16%,#000 82%,transparent 100%);mask-composite:intersect}
-.fg-portrait img{width:100%;height:100%;object-fit:cover;object-position:70% 30%;display:block;transform:scale(calc(1 + var(--pz,0) * .06));transform-origin:55% 35%}
+.fg-portrait img,.fg-portrait video{width:100%;height:100%;object-fit:cover;object-position:70% 30%;display:block;transform:scale(calc(1 + var(--pz,0) * .06));transform-origin:55% 35%}
 .fg-hear{position:fixed;z-index:36;right:clamp(120px,24vw,420px);bottom:clamp(110px,16vh,170px);display:flex;align-items:center;gap:12px;padding:12px 18px 12px 14px;border:1px solid rgba(136,222,255,.5);background:rgba(5,6,9,.62);backdrop-filter:blur(10px);color:#F4F6F9;font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;cursor:pointer;opacity:var(--po,1)}
 .fg-hear i{width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 50% 40%,#bfeaff,#3aa7d6);display:grid;place-items:center;box-shadow:0 0 18px rgba(136,222,255,.6)}
 .fg-hear i::before{content:"";border-left:8px solid #050609;border-top:5px solid transparent;border-bottom:5px solid transparent;margin-left:2px}
 .fg-hear.on i::before{border:0;width:8px;height:8px;background:#050609;margin:0}
 .fg-hear:hover,.fg-hear:focus-visible{border-color:#88DEFF}
-.fg-portrait img{animation:fgbreath 7s ease-in-out infinite alternate;will-change:transform,filter}
+.fg-portrait img,.fg-portrait video{animation:fgbreath 7s ease-in-out infinite alternate;will-change:transform,filter}
 @keyframes fgbreath{from{transform:scale(calc(1 + var(--pz,0) * .06)) translate3d(0,0,0)}to{transform:scale(calc(1.018 + var(--pz,0) * .06)) translate3d(-.4%,-.5%,0)}}
 .fg-portrait img{filter:brightness(calc(1 + var(--amp,0) * .55)) saturate(calc(1 + var(--amp,0) * .35))}
+.fg-portrait video{object-position:50% 0;filter:brightness(calc(1 + var(--amp,0) * .12))}
+.fg.speak .fg-portrait video{animation:none;transform:scale(calc(1 + var(--pz,0) * .06));transform-origin:50% 35%}
 .fg.speak .fg-portrait img{animation:none;transform:scale(calc(1.02 + var(--amp,0) * .045 + var(--pz,0) * .06));transform-origin:46% 42%}
 .fg.speak .fg-portrait::after{animation:none;opacity:calc(.45 + var(--amp,0) * 1.2);background:radial-gradient(46% 42% at 40% 44%,rgba(190,235,255,.28),rgba(136,222,255,.10) 55%,transparent 75%)}
-.fg.still .fg-portrait img{animation:none}
+.fg.still .fg-portrait img,.fg.still .fg-portrait video{animation:none}
 @media(max-width:759px){.fg-hear{right:16px;bottom:auto;top:calc(46svh - 62px);padding:9px 14px 9px 10px;font-size:10px}}
 .fg-portrait::after{content:"";position:absolute;inset:0;background:radial-gradient(60% 55% at 48% 38%,rgba(136,222,255,.10),transparent 70%);mix-blend-mode:screen;animation:fgbr 6s ease-in-out infinite alternate}
 @keyframes fgbr{from{opacity:.4}to{opacity:1}}
 .fg.still .fg-portrait::after{animation:none}
-@media(max-width:759px){.fg-portrait{width:100%;height:46svh;mask-image:linear-gradient(to bottom,transparent 0,#000 14%,#000 70%,transparent 100%);-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 14%,#000 70%,transparent 100%)}.fg-portrait img{object-position:50% 20%}}
+@media(max-width:759px){.fg-portrait{width:100%;height:46svh;mask-image:linear-gradient(to bottom,transparent 0,#000 14%,#000 70%,transparent 100%);-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 14%,#000 70%,transparent 100%)}.fg-portrait img{object-position:50% 20%}.fg-portrait video{object-position:50% 8%}}
 #fg-canvas{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:0;transition:opacity .9s ease}
 .fg.gl #fg-canvas{opacity:1}
 .fg-vig{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(120% 90% at 50% 45%,transparent 45%,rgba(5,6,9,.78) 100%),repeating-linear-gradient(0deg,rgba(255,255,255,.012) 0 1px,transparent 1px 3px)}
@@ -455,8 +457,8 @@ export function LandingView({ onEnter, returning }) {
   const go = (id) => { setMapOpen(false); jump(id, true); };
   const [hearing, setHearing] = useState(false);
   const [hearErr, setHearErr] = useState(false);
-  const welcome = useRef(null), ampRaf = useRef(0);
-  const ENV = "0049960295306921496543012566531000233331037654310000000000000000046776210099211111100000000158775103575566665434487620010011112100045000201331000000000000000399887653782015785459853100010000000000000"; // BISHOP's loudness, one digit per 40ms, measured from the recording itself
+  const vid = useRef(null), ampRaf = useRef(0);
+  const ENV = "0000000018741167545212675541155452323554332221000000000000478837411221020000036613778555656640345553225200201100000000000568998723766766512400000000"; // BISHOP's loudness, one digit per 40ms, measured from the video's own audio
   const endHear = useCallback(() => {
     window.cancelAnimationFrame(ampRaf.current); ampRaf.current = 0;
     setHearing(false); if (ctlRef.current) ctlRef.current.setTalk(false);
@@ -464,18 +466,17 @@ export function LandingView({ onEnter, returning }) {
   }, []);
   const hear = () => {
     setHearErr(false);
-    if (hearing) { if (welcome.current) { welcome.current.pause(); welcome.current.currentTime = 0; } endHear(); return; }
+    const v = vid.current; if (!v) return;
+    if (hearing) { v.pause(); v.currentTime = 0; endHear(); return; }
     if (typeof window.speechSynthesis !== "undefined") window.speechSynthesis.cancel();
-    let a = welcome.current;
-    if (!a) { a = new Audio("/brand/bishop-welcome.mp3"); a.preload = "auto"; a.volume = 1; a.onended = endHear; a.onerror = () => { setHearErr(true); endHear(); }; welcome.current = a; }
-    a.muted = false; a.currentTime = 0;
-    const pr = a.play();
+    v.muted = false; v.volume = 1; v.currentTime = 0;
+    const pr = v.play();
     const started = () => {
       setHearing(true); if (ctlRef.current) ctlRef.current.setTalk(true);
       let sm = 0;
       const loop = () => {
-        const i = Math.floor(a.currentTime / 0.04), v = (ENV.charCodeAt(i) - 48) / 9;
-        sm += ((v >= 0 ? v : 0) - sm) * 0.4;
+        const i = Math.floor(v.currentTime / 0.04), x = (ENV.charCodeAt(i) - 48) / 9;
+        sm += ((x >= 0 ? x : 0) - sm) * 0.4;
         if (root.current) root.current.style.setProperty("--amp", sm.toFixed(3));
         ampRaf.current = window.requestAnimationFrame(loop);
       };
@@ -483,13 +484,13 @@ export function LandingView({ onEnter, returning }) {
     };
     if (pr && pr.then) pr.then(started).catch(() => { setHearErr(true); endHear(); }); else started();
   };
-  useEffect(() => () => { window.cancelAnimationFrame(ampRaf.current); if (welcome.current) welcome.current.pause(); }, []);
+  useEffect(() => () => { window.cancelAnimationFrame(ampRaf.current); if (vid.current) vid.current.pause(); }, []);
   const onTalk = useCallback((on) => { if (ctlRef.current) ctlRef.current.setTalk(on); }, []);
 
   return (
     <div className={"fg" + (still ? " still" : "") + (gl ? " gl" : "") + (cur === CH.length - 1 ? " last" : "") + (hearing ? " speak" : "")} ref={root}>
       <style>{css}</style>
-      <div className="fg-portrait" aria-hidden="true"><img src="/brand/bishop-portrait.webp" alt="" width="992" height="800" fetchpriority="high" decoding="async" /></div>
+      <div className="fg-portrait" aria-hidden="true"><video ref={vid} src="/brand/bishop-talk.mp4" poster="/brand/bishop-talk-poster.webp" playsInline preload="metadata" onEnded={() => { if (vid.current) vid.current.currentTime = 0; endHear(); }} onError={() => { setHearErr(true); endHear(); }} /></div>
       {cur === 0 && <button className={"fg-hear" + (hearing ? " on" : "")} onClick={hear} aria-label={hearing ? "Stop BISHOP greeting" : "Hear BISHOP say welcome"}><i aria-hidden="true" />{hearErr ? "Tap to retry" : hearing ? "Stop" : "Hear BISHOP"}</button>}
       <canvas id="fg-canvas" aria-hidden="true" />
       <div className="fg-still-bg" aria-hidden="true"><img src="/brand/gantag-mark.png" alt="" width="520" height="520" /></div>
