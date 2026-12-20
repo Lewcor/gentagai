@@ -16,9 +16,9 @@ const css = `
 .fg a{color:inherit;text-decoration:none}
 .fg :where(button){font:inherit;color:inherit;cursor:pointer}
 .fg :focus-visible{outline:2px solid var(--ice);outline-offset:3px}
-.fg-portrait{position:fixed;right:1vw;top:12svh;aspect-ratio:1020/720;width:min(44vw,740px);mix-blend-mode:screen;z-index:1;pointer-events:none;opacity:var(--po,1);transition:opacity .25s linear;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 16%,#000 90%,transparent 100%),linear-gradient(to bottom,transparent 0,#000 16%,#000 82%,transparent 100%);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent 0,#000 16%,#000 90%,transparent 100%),linear-gradient(to bottom,transparent 0,#000 16%,#000 82%,transparent 100%);mask-composite:intersect}
+.fg-portrait{position:fixed;right:-5vw;top:2svh;height:96svh;width:min(52vw,960px);z-index:1;pointer-events:none;opacity:var(--po,1);transition:opacity .25s linear;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 16%,#000 90%,transparent 100%),linear-gradient(to bottom,transparent 0,#000 16%,#000 82%,transparent 100%);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent 0,#000 16%,#000 90%,transparent 100%),linear-gradient(to bottom,transparent 0,#000 16%,#000 82%,transparent 100%);mask-composite:intersect}
 .fg-portrait img,.fg-portrait video{width:100%;height:100%;object-fit:cover;object-position:70% 30%;display:block;transform:scale(calc(1 + var(--pz,0) * .06));transform-origin:55% 35%}
-.fg-hear{position:fixed;z-index:36;right:clamp(60px,12vw,230px);bottom:clamp(110px,20vh,190px);display:flex;align-items:center;gap:12px;padding:12px 18px 12px 14px;border:1px solid rgba(136,222,255,.5);background:rgba(5,6,9,.62);backdrop-filter:blur(10px);color:#F4F6F9;font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;cursor:pointer;opacity:var(--po,1)}
+.fg-hear{position:fixed;z-index:36;right:clamp(120px,24vw,420px);bottom:clamp(110px,16vh,170px);display:flex;align-items:center;gap:12px;padding:12px 18px 12px 14px;border:1px solid rgba(136,222,255,.5);background:rgba(5,6,9,.62);backdrop-filter:blur(10px);color:#F4F6F9;font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;cursor:pointer;opacity:var(--po,1)}
 .fg-hear i{width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 50% 40%,#bfeaff,#3aa7d6);display:grid;place-items:center;box-shadow:0 0 18px rgba(136,222,255,.6)}
 .fg-hear i::before{content:"";border-left:8px solid #050609;border-top:5px solid transparent;border-bottom:5px solid transparent;margin-left:2px}
 .fg-hear.on i::before{border:0;width:8px;height:8px;background:#050609;margin:0}
@@ -26,7 +26,7 @@ const css = `
 .fg-portrait img,.fg-portrait video{animation:fgbreath 7s ease-in-out infinite alternate;will-change:transform,filter}
 @keyframes fgbreath{from{transform:scale(calc(1 + var(--pz,0) * .06)) translate3d(0,0,0)}to{transform:scale(calc(1.018 + var(--pz,0) * .06)) translate3d(-.4%,-.5%,0)}}
 .fg-portrait img{filter:brightness(calc(1 + var(--amp,0) * .55)) saturate(calc(1 + var(--amp,0) * .35))}
-.fg-portrait video{object-position:50% 50%;filter:brightness(calc(1 + var(--amp,0) * .12))}
+.fg-portrait video{object-position:60% 20%;filter:brightness(calc(1 + var(--amp,0) * .12))}
 .fg.speak .fg-portrait video{animation:none;transform:scale(calc(1 + var(--pz,0) * .06));transform-origin:50% 35%}
 .fg.speak .fg-portrait img{animation:none;transform:scale(calc(1.02 + var(--amp,0) * .045 + var(--pz,0) * .06));transform-origin:46% 42%}
 .fg.speak .fg-portrait::after{animation:none;opacity:calc(.45 + var(--amp,0) * 1.2);background:radial-gradient(46% 42% at 40% 44%,rgba(190,235,255,.28),rgba(136,222,255,.10) 55%,transparent 75%)}
@@ -35,7 +35,7 @@ const css = `
 .fg-portrait::after{content:"";position:absolute;inset:0;background:radial-gradient(60% 55% at 48% 38%,rgba(136,222,255,.10),transparent 70%);mix-blend-mode:screen;animation:fgbr 6s ease-in-out infinite alternate}
 @keyframes fgbr{from{opacity:.4}to{opacity:1}}
 .fg.still .fg-portrait::after{animation:none}
-@media(max-width:759px){.fg-portrait{width:100%;height:38svh;aspect-ratio:auto;right:0;top:9svh;mask-image:linear-gradient(to bottom,transparent 0,#000 14%,#000 70%,transparent 100%);-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 14%,#000 70%,transparent 100%)}.fg-portrait img{object-position:50% 20%}.fg-portrait video{object-position:58% 30%}}
+@media(max-width:759px){.fg-portrait{width:100%;height:46svh;mask-image:linear-gradient(to bottom,transparent 0,#000 14%,#000 70%,transparent 100%);-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 14%,#000 70%,transparent 100%)}.fg-portrait img{object-position:50% 20%}.fg-portrait video{object-position:55% 20%}}
 #fg-canvas{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:0;transition:opacity .9s ease}
 .fg.gl #fg-canvas{opacity:1}
 .fg-vig{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(120% 90% at 50% 45%,transparent 45%,rgba(5,6,9,.78) 100%),repeating-linear-gradient(0deg,rgba(255,255,255,.012) 0 1px,transparent 1px 3px)}
@@ -465,7 +465,7 @@ export function LandingView({ onEnter, returning }) {
     setHearing(false); if (ctlRef.current) ctlRef.current.setTalk(false);
     if (root.current) root.current.style.setProperty("--amp", "0");
   }, []);
-  const hear = () => {
+  const hear = (auto) => {
     setHearErr(false);
     const v = vid.current; if (!v) return;
     if (hearing) { endHear(); return; }
@@ -483,11 +483,25 @@ export function LandingView({ onEnter, returning }) {
       };
       loop();
     };
-    if (pr && pr.then) pr.then(started).catch(() => { setHearErr(true); endHear(); }); else started();
+    if (pr && pr.then) pr.then(started).catch(() => { if (!auto) setHearErr(true); endHear(); if (auto && auto.blocked) auto.blocked(); }); else started();
   };
+  const autoVoice = useRef(false), ambientReady = useRef(false);
+  useEffect(() => {
+    if (autoVoice.current || still) return; autoVoice.current = true;
+    const evs = ["pointerdown", "keydown", "touchend"];
+    const off = () => evs.forEach((t) => window.removeEventListener(t, onFirst, true));
+    function onFirst(e) {
+      off();
+      if (e.target && e.target.closest && e.target.closest("a,button,input,textarea,select,[role=dialog]")) return;
+      if (window.scrollY < 80) hear({});
+    }
+    hear({ blocked: () => evs.forEach((t) => window.addEventListener(t, onFirst, true)) });
+    return off;
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => { window.cancelAnimationFrame(ampRaf.current); if (vid.current) vid.current.pause(); }, []);
   useEffect(() => {
     const v = vid.current; if (!v || hearing) return;
+    if (!ambientReady.current) { ambientReady.current = true; return; }
     if (cur === 0 && !still) { v.loop = true; v.muted = true; const r = v.play(); if (r && r.catch) r.catch(() => {}); } else v.pause();
   }, [cur, still, hearing]);
   const onTalk = useCallback((on) => { if (ctlRef.current) ctlRef.current.setTalk(on); }, []);
@@ -496,7 +510,7 @@ export function LandingView({ onEnter, returning }) {
     <div className={"fg" + (still ? " still" : "") + (gl ? " gl" : "") + (cur === CH.length - 1 ? " last" : "") + (hearing ? " speak" : "")} ref={root}>
       <style>{css}</style>
       <div className="fg-portrait" aria-hidden="true"><video ref={vid} src="/brand/bishop-talk.mp4" poster="/brand/bishop-talk-poster.webp" muted loop playsInline autoPlay={!still} preload="auto" onEnded={endHear} onError={() => { setHearErr(true); endHear(); }} /></div>
-      {cur === 0 && <button className={"fg-hear" + (hearing ? " on" : "")} onClick={hear} aria-label={hearing ? "Stop BISHOP greeting" : "Hear BISHOP say welcome"}><i aria-hidden="true" />{hearErr ? "Tap to retry" : hearing ? "Stop" : "Hear BISHOP"}</button>}
+      {cur === 0 && <button className={"fg-hear" + (hearing ? " on" : "")} onClick={() => hear()} aria-label={hearing ? "Stop BISHOP greeting" : "Hear BISHOP say welcome"}><i aria-hidden="true" />{hearErr ? "Tap to retry" : hearing ? "Stop" : "Hear BISHOP"}</button>}
       <canvas id="fg-canvas" aria-hidden="true" />
       <div className="fg-still-bg" aria-hidden="true"><img src="/brand/gantag-mark.png" alt="" width="520" height="520" /></div>
       <div className="fg-vig" aria-hidden="true" />
