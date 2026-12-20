@@ -23,9 +23,12 @@ const css = `
 .fg-hear i::before{content:"";border-left:8px solid #050609;border-top:5px solid transparent;border-bottom:5px solid transparent;margin-left:2px}
 .fg-hear.on i::before{border:0;width:8px;height:8px;background:#050609;margin:0}
 .fg-hear:hover,.fg-hear:focus-visible{border-color:#88DEFF}
-.fg.speak .fg-portrait{filter:brightness(1.18) saturate(1.15);animation:fgsp .7s ease-in-out infinite alternate}
-@keyframes fgsp{from{transform:scale(1)}to{transform:scale(1.012)}}
-.fg.still.speak .fg-portrait{animation:none}
+.fg-portrait img{animation:fgbreath 7s ease-in-out infinite alternate;will-change:transform,filter}
+@keyframes fgbreath{from{transform:scale(calc(1 + var(--pz,0) * .06)) translate3d(0,0,0)}to{transform:scale(calc(1.018 + var(--pz,0) * .06)) translate3d(-.4%,-.5%,0)}}
+.fg-portrait img{filter:brightness(calc(1 + var(--amp,0) * .55)) saturate(calc(1 + var(--amp,0) * .35))}
+.fg.speak .fg-portrait img{animation:none;transform:scale(calc(1.02 + var(--amp,0) * .045 + var(--pz,0) * .06));transform-origin:46% 42%}
+.fg.speak .fg-portrait::after{animation:none;opacity:calc(.45 + var(--amp,0) * 1.2);background:radial-gradient(46% 42% at 40% 44%,rgba(190,235,255,.28),rgba(136,222,255,.10) 55%,transparent 75%)}
+.fg.still .fg-portrait img{animation:none}
 @media(max-width:759px){.fg-hear{right:16px;bottom:auto;top:calc(46svh - 62px);padding:9px 14px 9px 10px;font-size:10px}}
 .fg-portrait::after{content:"";position:absolute;inset:0;background:radial-gradient(60% 55% at 48% 38%,rgba(136,222,255,.10),transparent 70%);mix-blend-mode:screen;animation:fgbr 6s ease-in-out infinite alternate}
 @keyframes fgbr{from{opacity:.4}to{opacity:1}}
@@ -451,27 +454,49 @@ export function LandingView({ onEnter, returning }) {
 
   const go = (id) => { setMapOpen(false); jump(id, true); };
   const [hearing, setHearing] = useState(false);
-  const welcome = useRef(null);
+  const [hearErr, setHearErr] = useState(false);
+  const welcome = useRef(null), ampRaf = useRef(0), actx = useRef(null);
+  const endHear = useCallback(() => {
+    window.cancelAnimationFrame(ampRaf.current); ampRaf.current = 0;
+    setHearing(false); if (ctlRef.current) ctlRef.current.setTalk(false);
+    if (root.current) root.current.style.setProperty("--amp", "0");
+  }, []);
   const hear = () => {
-    const stop = () => { const a = welcome.current; if (a) { a.onended = null; a.pause(); } setHearing(false); if (ctlRef.current) ctlRef.current.setTalk(false); };
-    if (hearing) { stop(); return; }
+    setHearErr(false);
+    if (hearing) { if (welcome.current) { welcome.current.pause(); welcome.current.currentTime = 0; } endHear(); return; }
     if (typeof window.speechSynthesis !== "undefined") window.speechSynthesis.cancel();
-    const lines = ["/brand/bishop-welcome-1.mp3", "/brand/bishop-welcome-2.mp3"];
-    const play = (i) => {
-      if (i >= lines.length) { stop(); return; }
-      const a = new Audio(lines[i]); welcome.current = a; a.onended = () => play(i + 1);
-      const pr = a.play(); if (pr && pr.catch) pr.catch(() => stop());
+    let a = welcome.current;
+    if (!a) { a = document.createElement("audio"); a.src = "/brand/bishop-welcome.mp3"; a.preload = "auto"; a.volume = 1; a.setAttribute("playsinline", ""); a.onended = endHear; a.onerror = () => { setHearErr(true); endHear(); }; welcome.current = a; }
+    a.muted = false; a.currentTime = 0;
+    // voice-reactive: the portrait breathes and glows with BISHOP's actual voice
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC && !actx.current) { const c = new AC(), src = c.createMediaElementSource(a), an = c.createAnalyser(); an.fftSize = 256; src.connect(an); an.connect(c.destination); actx.current = { c, an, buf: new Uint8Array(an.frequencyBinCount) }; }
+      if (actx.current && actx.current.c.state === "suspended") actx.current.c.resume();
+    } catch (e) { actx.current = null; }
+    const pr = a.play();
+    const started = () => {
+      setHearing(true); if (ctlRef.current) ctlRef.current.setTalk(true);
+      let sm = 0;
+      const loop = () => {
+        let amp = 0.35 + 0.25 * Math.sin(performance.now() / 120);
+        if (actx.current) { const { an, buf } = actx.current; an.getByteFrequencyData(buf); let t = 0; for (let i = 2; i < 40; i++) t += buf[i]; amp = Math.min(1, t / 38 / 150); }
+        sm += (amp - sm) * 0.35;
+        if (root.current) root.current.style.setProperty("--amp", sm.toFixed(3));
+        ampRaf.current = window.requestAnimationFrame(loop);
+      };
+      loop();
     };
-    setHearing(true); if (ctlRef.current) ctlRef.current.setTalk(true); play(0);
+    if (pr && pr.then) pr.then(started).catch(() => { setHearErr(true); endHear(); }); else started();
   };
-  useEffect(() => () => { if (welcome.current) welcome.current.pause(); }, []);
+  useEffect(() => () => { window.cancelAnimationFrame(ampRaf.current); if (welcome.current) welcome.current.pause(); if (actx.current && actx.current.c) actx.current.c.close(); }, []);
   const onTalk = useCallback((on) => { if (ctlRef.current) ctlRef.current.setTalk(on); }, []);
 
   return (
     <div className={"fg" + (still ? " still" : "") + (gl ? " gl" : "") + (cur === CH.length - 1 ? " last" : "") + (hearing ? " speak" : "")} ref={root}>
       <style>{css}</style>
       <div className="fg-portrait" aria-hidden="true"><img src="/brand/bishop-portrait.webp" alt="" width="992" height="800" fetchpriority="high" decoding="async" /></div>
-      {cur === 0 && <button className={"fg-hear" + (hearing ? " on" : "")} onClick={hear} aria-label={hearing ? "Stop BISHOP greeting" : "Hear BISHOP say welcome"}><i aria-hidden="true" />{hearing ? "Stop" : "Hear BISHOP"}</button>}
+      {cur === 0 && <button className={"fg-hear" + (hearing ? " on" : "")} onClick={hear} aria-label={hearing ? "Stop BISHOP greeting" : "Hear BISHOP say welcome"}><i aria-hidden="true" />{hearErr ? "Tap to retry" : hearing ? "Stop" : "Hear BISHOP"}</button>}
       <canvas id="fg-canvas" aria-hidden="true" />
       <div className="fg-still-bg" aria-hidden="true"><img src="/brand/gantag-mark.png" alt="" width="520" height="520" /></div>
       <div className="fg-vig" aria-hidden="true" />
