@@ -195,6 +195,27 @@ function mount(canvas) {
   const sparks = new THREE.Points(spGeo, new THREE.PointsMaterial({ size: 0.085, map: dot, vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
   sparks.frustumCulled = false; scene.add(sparks);
 
+  // --- BISHOP: a small holographic guide figure that stands beside each feature and points at it
+  const figU = { uBase: { value: 0 }, uSc: { value: 1 }, uT: { value: 0 }, uTalk: { value: 0 } };
+  const figMat = new THREE.ShaderMaterial({
+    uniforms: figU, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+    vertexShader: 'uniform float uBase,uSc; varying vec3 vN; varying vec3 vV; varying float vY; void main(){ vec4 wp=modelMatrix*vec4(position,1.); vN=normalize(mat3(modelMatrix)*normal); vV=normalize(cameraPosition-wp.xyz); vY=(wp.y-uBase)/uSc; gl_Position=projectionMatrix*viewMatrix*wp; }',
+    fragmentShader: 'uniform float uT,uTalk; varying vec3 vN; varying vec3 vV; varying float vY; void main(){ float f=pow(1.-abs(dot(normalize(vN),normalize(vV))),2.0); float sc=0.78+0.22*sin(vY*42.-uT*2.4); vec3 ice=vec3(.53,.87,1.); vec3 col=ice*(f*1.5+0.2+uTalk*0.22)*sc+vec3(.9,.96,1.)*pow(f,5.)*.9; float a=(f*0.8+0.34)*smoothstep(-0.32,0.22,vY); gl_FragColor=vec4(col*a*1.25,a); }',
+  });
+  const fig = new THREE.Group(); scene.add(fig);
+  const body = new THREE.Group(); fig.add(body);
+  const prof = [[0.0, -0.3], [0.04, -0.1], [0.13, 0.3], [0.2, 0.7], [0.27, 1.0], [0.3, 1.14], [0.22, 1.25], [0.08, 1.31]].map((q) => new THREE.Vector2(q[0], q[1]));
+  body.add(new THREE.Mesh(new THREE.LatheGeometry(prof, 28), figMat));
+  const fHead = new THREE.Group(); fHead.position.set(0, 1.53, 0); body.add(fHead);
+  fHead.add(new THREE.Mesh(new THREE.SphereGeometry(0.17, 24, 18), figMat));
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.07, 0.16, 12), figMat); neck.position.set(0, 1.35, 0); body.add(neck);
+  const visorMat = new THREE.MeshBasicMaterial({ color: 0xbfeaff, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false });
+  const visor = new THREE.Mesh(new THREE.PlaneGeometry(0.21, 0.032), visorMat); visor.position.set(0, 0.01, 0.168); fHead.add(visor);
+  const halo = new THREE.Mesh(new THREE.TorusGeometry(0.27, 0.006, 8, 64), new THREE.MeshBasicMaterial({ color: 0x88deff, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false })); halo.rotation.x = Math.PI / 2; halo.position.set(0, 0.3, 0); fHead.add(halo);
+  const arm = (sx) => { const sh = new THREE.Group(); sh.position.set(sx * 0.3, 1.12, 0); body.add(sh); sh.add(new THREE.Mesh(new THREE.SphereGeometry(0.085, 14, 10), figMat)); const up = new THREE.Mesh(new THREE.CapsuleGeometry(0.052, 0.3, 4, 10), figMat); up.position.y = -0.2; sh.add(up); const fa = new THREE.Group(); fa.position.y = -0.4; sh.add(fa); const lo = new THREE.Mesh(new THREE.CapsuleGeometry(0.045, 0.3, 4, 10), figMat); lo.position.y = -0.19; fa.add(lo); return { sh, fa }; };
+  const armR = arm(1), armL = arm(-1);
+  const FIG = { x: [2.7, -3.1, 3.1, -3.1, 3.2, -3.1, 3.1, -3.1, 3.4, 3.4], y: -1.05, z: [2.3, 1.1, 1.1, 1.1, 1.1, 1.1, 1.1, 1.1, 1.1, 1.1] };
+
   // --- the particle system
   const T = [shapeBillet(N), shapeHelix(N), shapeFrames(N), shapeDial(N), shapeCalendar(N), shapeGlobe(N), shapePedestal(N), shapeVault(N), shapeRing(N)];
   const gA = new Float32Array(T[0]), gB = new Float32Array(T[1]), aR = new Float32Array(N * 4); { const q = rng(3); for (let i = 0; i < N; i++) { const x = q() * 2 - 1, y = q() * 2 - 1, z = q() * 2 - 1, l = Math.hypot(x, y, z) || 1; aR[i * 4] = x / l; aR[i * 4 + 1] = y / l; aR[i * 4 + 2] = z / l; aR[i * 4 + 3] = q(); } }
@@ -220,7 +241,7 @@ void main(){ float d=aR.w; float tt=clamp((uM-d*0.42)/0.58,0.,1.); float e=tt*tt
   const pts = new THREE.Points(geo, pmat); pts.frustumCulled = false; scene.add(pts);
 
   // --- state
-  const S = { tp: 0, dp: 0, pi: -1, w: 0, h: 0, raf: 0, dead: false, last: performance.now(), t: 0, px: 0, py: 0, tx: 0, ty: 0, fast: 0, slow: 0, ema: 16, drawFrac: 1, hidden: false };
+  const S = { tp: 0, dp: 0, pi: -1, w: 0, h: 0, raf: 0, dead: false, last: performance.now(), t: 0, px: 0, py: 0, tx: 0, ty: 0, fast: 0, slow: 0, ema: 16, drawFrac: 1, hidden: false, talk: 0, talkT: 0 };
   const ray = new THREE.Raycaster();
   function load(buf, shape) { buf.array.set(T[shape]); buf.needsUpdate = true; }
   function setPair(i) { if (i === S.pi) return; S.pi = i; load(bA, SHAPE_OF[Math.min(9, i)]); load(bB, SHAPE_OF[Math.min(9, i + 1)]); }
@@ -256,9 +277,9 @@ void main(){ float d=aR.w; float tt=clamp((uM-d*0.42)/0.58,0.,1.); float e=tt*tt
     U.uAlpha.value = sm(0.0, 0.34, p) * (1 - 0.72 * sm(7.5, 8.0, p) * (1 - sm(8.2, 8.9, p)));
     U.uIce.value = lerp(ICE[i], ICE[i + 1], sm(0.3, 0.7, f));
     if (dissolve) dissolve.value = sm(0.02, 0.4, p);
-    billet.visible = p < 0.55; floor.material.uniforms.uA.value = 1 - sm(0.2, 0.9, p) * 0.55;
+    billet.visible = false; floor.material.uniforms.uA.value = 1 - sm(0.2, 0.9, p) * 0.55;
     const hero = 1 - sm(0.05, 0.4, p);
-    rig.visible = billet.visible; rails.forEach((m) => { m.visible = billet.visible; }); laser.visible = beam.visible = billet.visible;
+    rig.visible = false; rails.forEach((m) => { m.visible = false; }); laser.visible = beam.visible = false; sparks.visible = false;
     billet.rotation.y = Math.sin(S.t * 0.25) * 0.05;
 
     // spindle scans the billet (x sweep + z pass); the laser line follows
@@ -266,10 +287,22 @@ void main(){ float d=aR.w; float tt=clamp((uM-d*0.42)/0.58,0.,1.); float e=tt*tt
     rig.position.x = sx; head.position.z = sz; spindle.position.z = sz; tip.position.z = sz; bridge.position.z = 0;
     const lift = sm(0.02, 0.3, p) * 2.2; rig.position.y = lift; rails.forEach((m) => { m.position.y = 2.5 + lift; });
     laser.position.x = sx; laser.scale.y = 1; lineMat.opacity = 0.9 * hero; beam.position.set(sx, 0.95 + lift * 0, sz); beam.scale.y = 1; beam.material.opacity = 0.45 * hero; beam.rotation.y = Math.PI / 2 * 0;
-    if (hero > 0.05) emit(sx, 0.78, sz, Math.random() < 0.9 ? 2 : 0);
+    if (false) emit(sx, 0.78, sz, Math.random() < 0.9 ? 2 : 0);
     for (let j = 0; j < SP; j++) { if (spLife[j] > 0) { spLife[j] -= dt; spVel[j * 3 + 1] -= 7 * dt; spPos[j * 3] += spVel[j * 3] * dt; spPos[j * 3 + 1] += spVel[j * 3 + 1] * dt; spPos[j * 3 + 2] += spVel[j * 3 + 2] * dt; if (spPos[j * 3 + 1] < 0.76) { spPos[j * 3 + 1] = 0.76; spVel[j * 3 + 1] *= -0.3; } const k = clamp(spLife[j] / 0.8, 0, 1) * hero; spCol[j * 3] = 0.6 + 0.4 * k; spCol[j * 3 + 1] = 0.85 * k + 0.1; spCol[j * 3 + 2] = k; } else { spPos[j * 3 + 1] = -50; spCol[j * 3] = spCol[j * 3 + 1] = spCol[j * 3 + 2] = 0; } }
     spGeo.attributes.position.needsUpdate = true; spGeo.attributes.color.needsUpdate = true;
 
+    // BISHOP guide figure: stands beside the feature, turns toward it, points at it, listens to the pointer
+    { const fx = lerp(FIG.x[i], FIG.x[Math.min(9, i + 1)], sm(0.2, 0.8, f)), mob0 = S.w < 760;
+      const hz = hero; // 1 at home: BISHOP is the hero, big, facing us
+      const px0 = mob0 ? fx * 0.9 : fx, py0 = FIG.y + Math.sin(S.t * 1.3) * 0.05 + (mob0 ? 0.2 : 0), pz0 = lerp(FIG.z[i], FIG.z[Math.min(9, i + 1)], sm(0.2, 0.8, f));
+      fig.position.set(lerp(px0, 0, hz), lerp(py0, mob0 ? -1.1 : -1.25, hz), lerp(pz0, 0, hz));
+      fig.scale.setScalar(lerp(mob0 ? 0.56 : 0.86, mob0 ? 1.35 : 1.85, hz));
+      const toObj = Math.atan2(-px0, -pz0); fig.rotation.y = lerp(lerp(toObj, 0, 0.32 + S.talk * 0.35), Math.sin(S.t * 0.4) * 0.12, hz);
+      S.talk = lerp(S.talk, S.talkT, 1 - Math.exp(-dt * 6)); figU.uT.value = S.t; figU.uBase.value = fig.position.y; figU.uSc.value = fig.scale.x; figU.uTalk.value = S.talk;
+      fHead.rotation.y = S.px * 0.45 - fig.rotation.y * 0.3; fHead.rotation.x = -S.py * 0.15 + Math.sin(S.t * 9) * 0.03 * S.talk;
+      armR.sh.rotation.set(-1.5 + Math.sin(S.t * 1.6) * 0.05, -0.1, -0.12); armR.fa.rotation.x = -0.25 + Math.sin(S.t * 2.1) * 0.06 - S.talk * Math.sin(S.t * 7) * 0.08;
+      armL.sh.rotation.set(-0.12, 0, 0.14); armL.fa.rotation.x = -0.18;
+      visor.scale.x = 1 + S.talk * Math.abs(Math.sin(S.t * 11)) * 0.35; visorMat.opacity = 0.6 + 0.4 * Math.abs(Math.sin(S.t * 1.7)) + S.talk * 0.3; }
     // camera: orbit values blended between chapters, with pointer parallax
     S.px = lerp(S.px, S.tx, 1 - Math.exp(-dt * 4)); S.py = lerp(S.py, S.ty, 1 - Math.exp(-dt * 4));
     const k = sm(0.2, 0.8, f), a = camAt(i), b = camAt(i + 1);
@@ -288,6 +321,7 @@ void main(){ float d=aR.w; float tt=clamp((uM-d*0.42)/0.58,0.,1.); float e=tt*tt
   return {
     ready, state: S,
     setPos(v) { S.tp = clamp(v, 0, 9); },
+    setTalk(on) { S.talkT = on ? 1 : 0; },
     dispose() {
       S.dead = true; cancelAnimationFrame(S.raf); window.removeEventListener('pointermove', onMove); document.removeEventListener('visibilitychange', onVis);
       scene.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => m.dispose()); });

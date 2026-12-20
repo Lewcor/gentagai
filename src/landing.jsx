@@ -138,7 +138,10 @@ const css = `
 .fg-guide{position:fixed;right:clamp(14px,3vw,44px);bottom:92px;z-index:36;width:min(390px,calc(100vw - 28px));height:min(580px,calc(100svh - 130px));display:flex;flex-direction:column;background:rgba(8,11,15,.94);border:1px solid rgba(136,222,255,.4);backdrop-filter:blur(16px);
   clip-path:polygon(0 0,calc(100% - 18px) 0,100% 18px,100% 100%,0 100%);animation:fgf .22s ease both}
 .fg-gh{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase}
-.fg-gh b{color:var(--ice);font-weight:600}.fg-gh button{background:none;border:0;color:var(--mute);padding:4px 8px;font-size:18px;line-height:1}
+.fg-gh b{color:var(--ice);font-weight:600}.fg-who{display:flex;align-items:center;gap:10px}.fg-gtools{display:flex;align-items:center;gap:6px}
+.fg-gh .fg-vbtn{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;border:1px solid var(--line);padding:6px 9px;color:var(--mute)}.fg-gh .fg-vbtn[aria-pressed=true]{color:#050609;background:var(--ice);border-color:var(--ice)}
+.fg-av{position:relative;display:block;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 50% 35%,rgba(136,222,255,.35),rgba(16,21,27,.9) 70%);border:1px solid rgba(136,222,255,.6)}.fg-av::before{content:"";position:absolute;left:6px;right:6px;top:12px;height:3px;border-radius:2px;background:#bfeaff;box-shadow:0 0 8px #88deff}.fg-av.talk::before{animation:fgv .45s ease-in-out infinite alternate}.fg-av.talk{box-shadow:0 0 14px rgba(136,222,255,.7)}
+@keyframes fgv{from{transform:scaleX(.6)}to{transform:scaleX(1.05)}}.fg-gh button{background:none;border:0;color:var(--mute);padding:4px 8px;font-size:18px;line-height:1}
 .fg-log{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:14px;overscroll-behavior:contain}
 .fg-msg{max-width:92%;font-size:14.5px;line-height:1.55;color:var(--ink);white-space:pre-line}
 .fg-msg.me{align-self:flex-end;background:rgba(244,246,249,.1);padding:9px 13px;color:var(--ink)}
@@ -215,38 +218,55 @@ const PLAN_CARDS = [
 ];
 
 // ------------------------------------------------------------------ the site guide (client-side, no network)
+// Voice: warm, human, a little cozy, like a great receptionist who also happens to run your marketing.
 const NICHES = {
-  fashion: ["Fashion and streetwear", "Sell the story, not the garment: the city, the drop date, who it is for.", "Three posts a week: one product close-up, one behind the scenes, one on-body proof. Reels for reach, carousels for saves.", "Post two hooks for the same drop, one built on scarcity and one on story. Keep the winner.", "Convert Score on your best product shot, then Copy Engine for hooks.", "create"],
-  food: ["Restaurant and food", "Make people hungry in the first second. Lead with the dish, then the place.", "Short vertical video of one dish, a weekly special with a date, and a story about the people behind it.", "Same dish, two captions: one with the price, one without. Compare saves and clicks.", "Video ads for the scripts, Calendar to keep a steady rhythm.", "campaigns"],
-  beauty: ["Beauty and skincare", "Proof beats promise. Real routines, textures, and honest before and afters.", "Close-up texture clips, a how-I-use-it routine, and customer results with permission.", "Ingredient-led hook against result-led hook. See which one people finish.", "Teach BISHOP your voice, then use the A/B Lab.", "teach"],
-  fitness: ["Fitness and coaching", "Show the process, not just the result. People follow the journey.", "One short training clip, one client story, one myth you bust every week.", "Test a bold claim against a how-to hook for the same topic.", "Copy Engine for scripts, Campaign Builder for a 4-week challenge.", "campaigns"],
-  saas: ["Software and tech", "Show the product doing one job in ten seconds. One pain, one outcome.", "A short demo, a customer outcome, and one clear point of view a week.", "Problem-first headline against outcome-first headline on the same page.", "AI Visibility Scanner, so AI answers can actually describe and cite you.", "visibility"],
-  realestate: ["Real estate", "Sell the neighborhood and the lifestyle first, then the listing.", "A walkthrough video, a what-this-budget-gets-you post, and a local market tip.", "Lead with price in one post and lifestyle in another. Watch which brings messages.", "Campaign Builder for a listing run, Products for each property.", "campaigns"],
-  local: ["Local service business", "Be the obvious local answer: clear offer, real results, visible reviews.", "Before and after proof, a quick tip from the owner, and one clear offer with an end date.", "Offer-led post against story-led post. Count the calls, not the likes.", "AI Visibility Scanner, so AI search names you when people ask nearby.", "visibility"],
-  creator: ["Creator and personal brand", "One repeatable series people recognize in a second.", "One flagship series, one reaction or opinion post, one behind-the-scenes post.", "Change only the first line of the same video and compare watch time.", "Teach BISHOP your voice, then batch scripts in Copy Engine.", "create"],
+  fashion: ["fashion and streetwear", "Sell the story, not just the piece: the city, the drop date, who it's for.", "Three posts a week: one close-up of the product, one behind the scenes, one on-body. Reels for reach, carousels for saves.", "Post two hooks for the same drop. One built on scarcity, one built on story. Keep the winner.", "Convert Score on your best product shot, then the Copy Engine for hooks.", "create", ["A 15-second 'making of' of one piece, no music, just the sound of the work.", "A carousel: 'One jacket, five ways to wear it.'", "A countdown story for the drop with the date in the first frame.", "A customer wearing it in their own city, with their permission.", "A poll: 'Which colorway should we make next?'"]],
+  food: ["restaurant and food", "Make people hungry in the first second. Lead with the dish, then the place.", "A short vertical video of one dish, a weekly special with a date, and a story about the people behind the food.", "Same dish, two captions: one with the price, one without. Compare saves and clicks.", "Video ads for the scripts, and the Calendar to keep a steady rhythm.", "campaigns", ["The first bite, filmed close, with the sizzle left in.", "'Tonight only' special with the time it ends.", "Meet the cook: 20 seconds on why they make it this way.", "A before-the-doors-open look at prep.", "A regular's order, and why they never change it."]],
+  beauty: ["beauty and skincare", "Proof beats promise. Real routines, real textures, honest before and afters.", "Texture close-ups, a 'how I use it' routine, and customer results shared with permission.", "An ingredient-led hook against a result-led hook. See which one people watch to the end.", "Teach BISHOP your voice first, then use the A/B Lab.", "teach", ["Texture shot: the product on the back of a hand, slow.", "A three-step routine in under 20 seconds.", "'What I'd tell my friend before she buys.'", "A myth you're tired of hearing, busted in one line.", "Morning vs night: same product, two moods."]],
+  fitness: ["fitness and coaching", "Show the process, not just the result. People follow a journey.", "One short training clip, one client story, and one myth you bust every week.", "A bold claim against a how-to hook for the same topic.", "Copy Engine for scripts, and Campaign Builder for a 4-week challenge.", "campaigns", ["A 30-second form fix for one common mistake.", "Week 1 vs week 4 of a real client, with their okay.", "'I wouldn't do this exercise, here's what I'd do instead.'", "A 4-week challenge announcement with a start date.", "What I eat before training, no judgement."]],
+  saas: ["software and tech", "Show the product doing one job in ten seconds. One pain, one outcome.", "A short demo, a customer outcome, and one clear point of view a week.", "A problem-first headline against an outcome-first headline.", "The AI Visibility Scanner, so AI answers can actually describe and cite you.", "visibility", ["A 10-second screen recording of the one thing it does best.", "'Before and after' of a customer's week.", "A hot take on how your category gets it wrong.", "A teardown of a competitor's landing page, fair and specific.", "The three questions customers ask most, answered on camera."]],
+  realestate: ["real estate", "Sell the neighborhood and the lifestyle first, then the listing.", "A walkthrough video, a 'what this budget gets you' post, and a local market tip.", "Lead with price in one post and lifestyle in another. See which brings messages.", "Campaign Builder for a listing run, and Products for each property.", "campaigns", ["A 30-second walkthrough that ends on the best view.", "'What $400k gets you in three neighborhoods.'", "A day in the life on this street.", "A first-time buyer mistake and how to dodge it.", "A just-sold post with the story of the buyer."]],
+  local: ["local service business", "Be the obvious local answer: a clear offer, real results, reviews people can see.", "Before and after proof, a quick tip from the owner, and one clear offer with an end date.", "An offer-led post against a story-led post. Count calls, not likes.", "The AI Visibility Scanner, so AI search names you when people ask nearby.", "visibility", ["Before and after of a real job, with the time it took.", "A 20-second tip only a pro would know.", "Meet the team: names and faces.", "A review, read out loud with a thank you.", "'Here's what it actually costs' with honest ranges."]],
+  creator: ["creator and personal brand", "One repeatable series people recognize in a second.", "One flagship series, one opinion post, and one behind-the-scenes post.", "Change only the first line of the same video and compare watch time.", "Teach BISHOP your voice, then batch your scripts in the Copy Engine.", "create", ["Episode one of a series with a name you can say in three words.", "The thing you changed your mind about this year.", "A day of work, sped up, with one honest voiceover.", "Answer the most-asked comment on camera.", "A 'start here' post that pins to the top of your profile."]],
 };
-const OVERVIEW = "GANTAG AI is an AI marketing platform. Paste your site and BISHOP learns your brand. Then it writes your content, plans your campaigns, scores your creative and checks how AI search sees you.";
-const FEATURE_LIST = "Teach (Learn My Brand, Business DNA, Memory)\nCreate (copy, image prompts, video ads, A/B Lab)\nConvert Score\nCampaigns (builder, calendar, approvals, publishing)\nAI Visibility Scanner and insights\nProducts\nBrand HQ and vault";
+const NICHE_WORDS = { fashion: /(fashion|cloth|apparel|streetwear|sneaker|shoe|jacket|brand of|boutique|jewel|accessor)/, food: /(restaurant|food|cafe|coffee|bakery|catering|pizza|bar\b|chef|kitchen)/, beauty: /(beauty|skin|makeup|cosmetic|salon|hair|nail|lash)/, fitness: /(fitness|gym|coach|trainer|yoga|workout|wellness)/, saas: /(software|saas|app\b|startup|tech|platform|b2b)/, realestate: /(real estate|realtor|property|properties|listing|homes?\b|broker)/, local: /(plumb|clean|landscap|contractor|repair|detail|local|dentist|law|clinic|service)/, creator: /(creator|influencer|youtuber|podcast|streamer|personal brand|content creator)/ };
+const nicheIn = (q) => Object.keys(NICHE_WORDS).find((k) => NICHE_WORDS[k].test(q));
+const OVERVIEW = "GANTAG AI is an AI marketing platform. You paste your site, I learn your brand, and then we write your content, plan your campaigns, score your creative and check how AI search sees you.";
+const FEATURE_LIST = "Teach: Learn My Brand, Business DNA, Memory\nCreate: copy, image prompts, video ads, A/B Lab\nConvert Score\nCampaigns: builder, calendar, approvals, publishing\nAI Visibility Scanner and insights\nProducts\nBrand HQ and the vault";
 const JUMP = (label, go) => ({ label, go });
 const ASK = (label, q) => ({ label, q });
+const chipsFor = (prefix) => Object.entries(NICHES).map(([k, v]) => ASK(v[0].replace(/^./, (c) => c.toUpperCase()), prefix + k));
 function answer(raw) {
   const q = raw.toLowerCase().trim();
   const has = (...w) => w.some((x) => q.includes(x));
-  for (const [key, v] of Object.entries(NICHES)) if (q === "niche:" + key) return { text: `${v[0]}: here is a starting play.\n\nAngle: ${v[1]}\n\nContent mix: ${v[2]}\n\nTest this first: ${v[3]}\n\nBest GANTAG tool for it: ${v[4]}`, actions: [JUMP("Show me that feature", v[5]), ASK("Advice for another business", "marketing advice"), JUMP("Start free", "enter")] };
-  if (has("advice", "tips", "strategy", "grow", "what should i post", "how do i market", "help me market", "marketing")) return { text: "Happy to. What kind of business is it? I will give you an angle, a content mix and one thing to test first.", actions: Object.entries(NICHES).map(([k, v]) => ASK(v[0], "niche:" + k)) };
-  if (has("price", "pricing", "plan", "cost", "how much", "free", "pro", "agency", "$", "subscription")) return { text: "Starter is free: 5 generations a month and the Copy Engine.\nPro is $29 a month or $199 a year: 200 generations, all engines, all 8 platforms, A/B and AI scoring.\nAgency is $49 a month or $419 a year: unlimited generations, 5 seats, API access and white-label exports.", actions: [JUMP("See the plans", "plans"), JUMP("Start free", "enter")] };
-  if (has("score", "convert", "sell", "will this work")) return { text: "Convert Score reads an image or a video and gives a 0 to 100 verdict on whether it makes someone buy or scroll past, with the reasons and what to fix.", actions: [JUMP("Show me Convert Score", "convert"), JUMP("See Create", "create")] };
-  if (has("visib", "scanner", "geo", "chatgpt", "perplexity", "ai search", "seo", "insight", "performance", "intelligence")) return { text: "The AI Visibility Scanner checks how AI search sees your brand, and BISHOP Insights turn that into next steps. Useful when people ask AI for recommendations in your space.", actions: [JUMP("Show me AI Visibility", "visibility"), ASK("Marketing advice", "marketing advice")] };
-  if (has("campaign", "calendar", "schedule", "publish", "approval", "postiz", "post for me", "automate")) return { text: "Campaigns turn one idea into a run: tease, launch, follow-up. Plan it on the calendar, get it approved, then publish to your connected channels through Postiz.", actions: [JUMP("Show me Campaigns", "campaigns"), JUMP("See plans", "plans")] };
-  if (has("create", "copy", "caption", "hook", "image", "video", "ad ", "ads", "a/b", "write", "script", "reel", "tiktok", "instagram")) return { text: "Create has the Copy Engine (8 formats, 8 platforms), image prompts for the main AI image tools, video ad scripts, and an A/B Lab to score variants.", actions: [JUMP("Show me Create", "create"), JUMP("Convert Score", "convert")] };
-  if (has("teach", "dna", "voice", "memory", "learn", "brand brief", "tone")) return { text: "You paste a link and BISHOP builds your Business DNA, then keeps your voice and rules on file. Everything it writes after that starts from your brand.", actions: [JUMP("Show me Teach", "teach"), JUMP("Brand HQ", "brand")] };
-  if (has("product", "showroom", "shop", "catalog", "store")) return { text: "Add your products once in the Product Showroom. Their real details then flow into your captions, ads and scripts.", actions: [JUMP("Show me Products", "products")] };
-  if (has("vault", "hq", "brand book", "assets", "agency", "team", "clients")) return { text: "Brand HQ keeps your voice, assets and rules together. Brand Vault holds references, Brand Book writes your look down, and Agency mode runs several brands from one account.", actions: [JUMP("Show me Brand HQ", "brand"), JUMP("See plans", "plans")] };
-  if (has("start", "sign up", "signup", "log in", "login", "get started", "enter", "try", "join")) return { text: "Starting is free and takes a minute. You will make an account, then teach BISHOP your brand.", actions: [JUMP("Take me to the start", "enter")] };
-  if (has("what is", "what's", "about", "what do you do", "who are you", "gantag", "bishop", "explain")) return { text: OVERVIEW + "\n\nI am the site guide. The full BISHOP lives inside the app.", actions: [ASK("Show me everything", "everything"), ASK("Marketing advice", "marketing advice"), JUMP("Start free", "enter")] };
-  if (has("everything", "all features", "features", "what can", "list")) return { text: "Here is what is inside:\n\n" + FEATURE_LIST, actions: [JUMP("Teach", "teach"), JUMP("Create", "create"), JUMP("Convert Score", "convert"), JUMP("Campaigns", "campaigns"), JUMP("AI Visibility", "visibility")] };
-  if (has("hi", "hello", "hey", "yo", "sup")) return { text: "Hey. I can show you around, explain any feature, or give you a quick marketing play for your business. What do you want to do?", actions: [ASK("Show me everything", "everything"), ASK("Marketing advice", "marketing advice"), ASK("Which plan fits me?", "pricing")] };
-  return { text: "I am the site guide, so I know GANTAG AI best. I can explain any feature, show you where it is, or give you a marketing play for your business.", actions: [ASK("What is GANTAG AI?", "what is gantag ai"), ASK("Marketing advice", "marketing advice"), ASK("Show me everything", "everything"), ASK("Pricing", "pricing")] };
+  for (const [key, v] of Object.entries(NICHES)) {
+    if (q === "niche:" + key) return { text: `Love it, ${v[0]}. Here's where I'd start.\n\nThe angle: ${v[1]}\n\nThe mix: ${v[2]}\n\nTest this first: ${v[3]}\n\nThe tool for it: ${v[4]}`, actions: [ASK("Give me post ideas", "ideas:" + key), JUMP("Show me that feature", v[5]), JUMP("Start free", "enter")] };
+    if (q === "ideas:" + key) return { text: `Here are five post ideas for ${v[0]}:\n\n` + v[6].map((x, i) => `${i + 1}. ${x}`).join("\n") + "\n\nWant me to turn any of these into a full campaign?", actions: [ASK("A plan for the week", "niche:" + key), JUMP("Show me Campaigns", "campaigns"), ASK("Ideas for something else", "ideas")] };
+  }
+  const n = nicheIn(q);
+  if (has("idea", "what should i post", "what do i post", "brainstorm", "inspire", "content ideas")) {
+    if (n) return answer("ideas:" + n);
+    return { text: "Yes, let's get you some ideas. What kind of business is it? Pick the closest one, or just tell me in your own words.", actions: chipsFor("ideas:") };
+  }
+  if (has("advice", "tips", "strategy", "grow", "how do i market", "help me market", "marketing", "i sell", "my business", "i run", "i own", "my brand")) {
+    if (n) return answer("niche:" + n);
+    return { text: "Happy to. Tell me what kind of business it is and I'll give you an angle, a content mix, and one thing to test first.", actions: chipsFor("niche:") };
+  }
+  if (n && q.length < 60) return answer("niche:" + n);
+  if (has("price", "pricing", "plan", "cost", "how much", "free", "pro", "agency", "$", "subscription")) return { text: "Good question. Starter is free: 5 generations a month and the Copy Engine.\nPro is $29 a month, or $199 a year: 200 generations, every engine, all 8 platforms, plus A/B and AI scoring.\nAgency is $49 a month, or $419 a year: unlimited generations, 5 seats, API access and white-label exports.\n\nIf you're just starting out, Starter is a real way to try it.", actions: [JUMP("See the plans", "plans"), JUMP("Start free", "enter")] };
+  if (has("score", "convert", "sell", "will this work")) return { text: "Convert Score is one of my favorites. You give it an image or a video, and it tells you from 0 to 100 whether it makes someone buy or scroll past. You get the reasons and what to fix, too.", actions: [JUMP("Show me Convert Score", "convert"), JUMP("See Create", "create")] };
+  if (has("visib", "scanner", "geo", "chatgpt", "perplexity", "ai search", "seo", "insight", "performance", "intelligence")) return { text: "More people ask AI for recommendations now, so this one matters. The AI Visibility Scanner checks how AI search sees your brand, and BISHOP Insights turns that into next steps.", actions: [JUMP("Show me AI Visibility", "visibility"), ASK("Marketing advice", "marketing advice")] };
+  if (has("campaign", "calendar", "schedule", "publish", "approval", "postiz", "post for me", "automate")) return { text: "Campaigns turn one idea into a whole run: a tease, a launch, a follow-up. You plan it on the calendar, approve it, and publish to your connected channels through Postiz.", actions: [JUMP("Show me Campaigns", "campaigns"), JUMP("See plans", "plans")] };
+  if (has("create", "copy", "caption", "hook", "image", "video", "ad ", "ads", "a/b", "write", "script", "reel", "tiktok", "instagram")) return { text: "Create is where the fun is. The Copy Engine writes 8 formats across 8 platforms, there are image prompts for the main AI image tools, video ad scripts, and an A/B Lab that scores your variants so you post the winner.", actions: [JUMP("Show me Create", "create"), JUMP("Convert Score", "convert"), ASK("Give me post ideas", "ideas")] };
+  if (has("teach", "dna", "voice", "memory", "learn", "brand brief", "tone")) return { text: "This is where it starts. You paste a link, I build your Business DNA, and I keep your voice and your rules on file. After that, everything I write starts from your brand, not from a blank page.", actions: [JUMP("Show me Teach", "teach"), JUMP("Brand HQ", "brand")] };
+  if (has("product", "showroom", "shop", "catalog", "store")) return { text: "Add your products once in the Product Showroom. Their real details then flow into your captions, ads and scripts, so the content sells the actual thing.", actions: [JUMP("Show me Products", "products")] };
+  if (has("vault", "hq", "brand book", "assets", "agency", "team", "clients")) return { text: "Brand HQ keeps your voice, assets and rules in one place. The vault holds your references, Brand Book writes your look down, and Agency mode lets you run several brands from one account.", actions: [JUMP("Show me Brand HQ", "brand"), JUMP("See plans", "plans")] };
+  if (has("start", "sign up", "signup", "log in", "login", "get started", "enter", "try", "join")) return { text: "Yes! Starting is free and takes about a minute. You make an account, then we teach me your brand together.", actions: [JUMP("Take me to the start", "enter")] };
+  if (has("what is", "what's", "about", "what do you do", "who are you", "gantag", "bishop", "explain")) return { text: OVERVIEW + "\n\nI'm the guide on this page. The full BISHOP lives inside the app.", actions: [ASK("Show me everything", "everything"), ASK("Give me ideas", "ideas"), JUMP("Start free", "enter")] };
+  if (has("everything", "all features", "features", "what can", "list")) return { text: "Here's everything inside:\n\n" + FEATURE_LIST, actions: [JUMP("Teach", "teach"), JUMP("Create", "create"), JUMP("Convert Score", "convert"), JUMP("Campaigns", "campaigns"), JUMP("AI Visibility", "visibility")] };
+  if (has("thank", "thanks", "awesome", "love", "cool", "nice")) return { text: "Aw, thank you. Anything else you want to see? I can show you a feature, or give you some ideas for your business.", actions: [ASK("Give me ideas", "ideas"), ASK("Show me everything", "everything"), JUMP("Start free", "enter")] };
+  if (has("hi", "hello", "hey", "yo", "sup", "good morning", "good evening")) return { text: "Hey, welcome in. I'm BISHOP. Think of me as your whole marketing team in one voice. I can show you around, explain any feature, or give you ideas for your business. What sounds good?", actions: [ASK("Show me everything", "everything"), ASK("Give me ideas", "ideas"), ASK("Which plan fits me?", "pricing")] };
+  return { text: "I'm the guide on this page, so I know GANTAG AI best. I can explain any feature, take you to it, or help you with ideas and a plan for your business. What would you like?", actions: [ASK("What is GANTAG AI?", "what is gantag ai"), ASK("Give me ideas", "ideas"), ASK("Show me everything", "everything"), ASK("Pricing", "pricing")] };
 }
 
 // ------------------------------------------------------------------ bits
@@ -258,22 +278,54 @@ function readMotion() {
 }
 const html = (s) => ({ __html: s });
 
-function Guide({ open, setOpen, go }) {
-  const [log, setLog] = useState([{ who: "bot", text: "I am BISHOP, your guide to this site. Ask me anything, or pick one:", actions: [ASK("What is GANTAG AI?", "what is gantag ai"), ASK("Show me everything", "everything"), ASK("Marketing advice", "marketing advice"), ASK("Which plan fits me?", "pricing")] }]);
+const speechOK = () => typeof window !== "undefined" && "speechSynthesis" in window && typeof window.SpeechSynthesisUtterance !== "undefined";
+function pickVoice() {
+  const vs = window.speechSynthesis.getVoices().filter((v) => /^en/i.test(v.lang));
+  const pref = /(aria|jenny|samantha|zira|karen|serena|moira|natasha|libby|sonia|google us english|female)/i;
+  return vs.find((v) => pref.test(v.name)) || vs[0] || null;
+}
+
+function Guide({ open, setOpen, go, onTalk }) {
+  const [log, setLog] = useState([{ who: "bot", text: "Hey, welcome in. I'm BISHOP, your guide to GANTAG AI. Ask me anything, or tell me what kind of business you run and I'll give you ideas.", actions: [ASK("What is GANTAG AI?", "what is gantag ai"), ASK("Give me ideas", "ideas"), ASK("Show me everything", "everything"), ASK("Which plan fits me?", "pricing")] }]);
   const [val, setVal] = useState("");
-  const end = useRef(null), inp = useRef(null);
+  const [voice, setVoice] = useState(() => { try { return window.localStorage.getItem("gantag_guide_voice") === "on" && speechOK(); } catch (e) { return false; } });
+  const [talking, setTalking] = useState(false);
+  const end = useRef(null), inp = useRef(null), tm = useRef(0);
+  const talk = useCallback((on) => { setTalking(on); if (onTalk) onTalk(on); }, [onTalk]);
   useEffect(() => { if (open && inp.current) inp.current.focus(); }, [open]);
   useEffect(() => { if (end.current) end.current.scrollTop = end.current.scrollHeight; }, [log, open]);
+  useEffect(() => { if (!open && speechOK()) { window.speechSynthesis.cancel(); talk(false); } }, [open, talk]);
+  useEffect(() => () => { window.clearTimeout(tm.current); if (speechOK()) window.speechSynthesis.cancel(); if (onTalk) onTalk(false); }, [onTalk]);
+  const say = (text) => {
+    window.clearTimeout(tm.current);
+    if (voice && speechOK()) {
+      window.speechSynthesis.cancel();
+      const u = new window.SpeechSynthesisUtterance(text.replace(/\$(\d+)/g, "$1 dollars").replace(/\n+/g, ". ").replace(/[+/]/g, " "));
+      const v = pickVoice(); if (v) u.voice = v; u.rate = 1; u.pitch = 1.05;
+      u.onstart = () => talk(true); u.onend = () => talk(false); u.onerror = () => talk(false);
+      window.speechSynthesis.speak(u);
+    } else { talk(true); tm.current = window.setTimeout(() => talk(false), Math.min(3800, 900 + text.length * 22)); }
+  };
   const send = (text, shown) => {
     const t = (text || "").trim(); if (!t) return;
     const a = answer(t);
-    setLog((l) => [...l, { who: "me", text: shown || t }, { who: "bot", ...a }]); setVal("");
+    setLog((l) => [...l, { who: "me", text: shown || t }, { who: "bot", ...a }]); setVal(""); say(a.text);
   };
   const act = (a) => { if (a.go) { go(a.go); if (window.innerWidth < 760) setOpen(false); } else send(a.q, a.label); };
+  const toggleVoice = () => {
+    const nv = !voice; setVoice(nv); try { window.localStorage.setItem("gantag_guide_voice", nv ? "on" : "off"); } catch (e) { /* ignore */ }
+    if (speechOK()) { window.speechSynthesis.cancel(); if (nv) { const u = new window.SpeechSynthesisUtterance("Voice is on. I'm right here."); const v = pickVoice(); if (v) u.voice = v; u.onstart = () => talk(true); u.onend = () => talk(false); window.speechSynthesis.speak(u); } else talk(false); }
+  };
   if (!open) return null;
   return (
     <div className="fg-guide" role="dialog" aria-label="BISHOP site guide">
-      <div className="fg-gh"><span><b>BISHOP</b> · Site guide</span><button aria-label="Close guide" onClick={() => setOpen(false)}>×</button></div>
+      <div className="fg-gh">
+        <span className="fg-who"><i className={"fg-av" + (talking ? " talk" : "")} aria-hidden="true" /><span><b>BISHOP</b> · Site guide</span></span>
+        <span className="fg-gtools">
+          {speechOK() && <button className="fg-vbtn" aria-pressed={voice} onClick={toggleVoice}>Voice {voice ? "on" : "off"}</button>}
+          <button aria-label="Close guide" onClick={() => setOpen(false)}>×</button>
+        </span>
+      </div>
       <div className="fg-log" ref={end} role="log" aria-live="polite">
         {log.map((m, i) => (
           <div key={i} className={"fg-msg " + m.who}>
@@ -283,7 +335,7 @@ function Guide({ open, setOpen, go }) {
         ))}
       </div>
       <form className="fg-form" onSubmit={(e) => { e.preventDefault(); send(val); }}>
-        <input ref={inp} value={val} onChange={(e) => setVal(e.target.value)} placeholder="Ask about a feature or get advice" aria-label="Ask BISHOP" maxLength={200} />
+        <input ref={inp} value={val} onChange={(e) => setVal(e.target.value)} placeholder="Ask me anything, or tell me your business" aria-label="Ask BISHOP" maxLength={200} />
         <button type="submit">Send</button>
       </form>
       <div className="fg-note">Quick answers about this site. The full BISHOP is inside the app.</div>
@@ -382,6 +434,7 @@ export function LandingView({ onEnter, returning }) {
   }, [mapOpen, guide]);
 
   const go = (id) => { setMapOpen(false); jump(id, true); };
+  const onTalk = useCallback((on) => { if (ctlRef.current) ctlRef.current.setTalk(on); }, []);
 
   return (
     <div className={"fg" + (still ? " still" : "") + (gl ? " gl" : "") + (cur === CH.length - 1 ? " last" : "")} ref={root}>
@@ -487,7 +540,7 @@ export function LandingView({ onEnter, returning }) {
         </div>
       )}
 
-      <Guide open={guide} setOpen={setGuide} go={go} />
+      <Guide open={guide} setOpen={setGuide} go={go} onTalk={onTalk} />
       <button className="fg-orb" ref={orbRef} onClick={() => setGuide((g) => !g)} aria-expanded={guide} aria-label={guide ? "Close BISHOP guide" : "Ask BISHOP"}><i /><span>Ask BISHOP</span></button>
     </div>
   );
