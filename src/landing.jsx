@@ -326,10 +326,30 @@ function Guide({ open, setOpen, go, onTalk }) {
       window.speechSynthesis.speak(u);
     } else { talk(true); tm.current = window.setTimeout(() => talk(false), Math.min(3800, 900 + text.length * 22)); }
   };
+  const [busy, setBusy] = useState(false);
+  const FREE = 5;
+  const used = () => { try { return parseInt(window.localStorage.getItem("gantag_guide_n") || "0", 10) || 0; } catch (e) { return 0; } };
+  const bump = () => { try { window.localStorage.setItem("gantag_guide_n", String(used() + 1)); } catch (e) { /* ignore */ } };
   const send = (text, shown) => {
-    const t = (text || "").trim(); if (!t) return;
-    const a = answer(t);
-    setLog((l) => [...l, { who: "me", text: shown || t }, { who: "bot", ...a }]); setVal(""); say(a.text);
+    const t = (text || "").trim(); if (!t || busy) return;
+    const local = () => { const a = answer(t); setLog((l) => [...l, { who: "me", text: shown || t }, { who: "bot", ...a }]); setVal(""); say(a.text); };
+    if (shown || used() >= FREE) {
+      if (!shown && used() >= FREE) { const a = answer(t); setLog((l) => [...l, { who: "me", text: t }, { who: "bot", text: a.text + "\n\nThat was my free chat on this page. Start free and I'll keep going inside the app.", actions: [JUMP("Start free", "enter"), ...(a.actions || []).slice(0, 2)] }]); setVal(""); say(a.text); return; }
+      return local();
+    }
+    const hist = log.filter((m) => m.text).map((m) => ({ role: m.who === "me" ? "user" : "assistant", content: m.text })).slice(-6);
+    setLog((l) => [...l, { who: "me", text: t }]); setVal(""); setBusy(true);
+    fetch("/api/ai?p=guide", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: [...hist, { role: "user", content: t }] }) })
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error("no"))))
+      .then((d) => {
+        if (!d || !d.text) throw new Error("no");
+        bump();
+        const left = FREE - used();
+        const text = d.text + (left <= 0 ? "\n\nThat was my last free answer on this page. Start free and I'll keep going inside the app." : "");
+        setLog((l) => [...l, { who: "bot", text, actions: left <= 0 ? [JUMP("Start free", "enter")] : [ASK("Give me ideas", "ideas"), ASK("Which plan fits me?", "pricing")] }]); say(d.text);
+      })
+      .catch(() => { const a = answer(t); setLog((l) => [...l, { who: "bot", ...a }]); say(a.text); })
+      .finally(() => setBusy(false));
   };
   const act = (a) => { if (a.go) { go(a.go); if (window.innerWidth < 760) setOpen(false); } else send(a.q, a.label); };
   const toggleVoice = () => {
