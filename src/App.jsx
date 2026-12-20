@@ -1038,6 +1038,10 @@ function BishopCoreOrbFallback({size}){
   );
 }
 function BishopCoreOrb({size=220}){
+  // The approved platinum GA mark replaces the old blue 3D orb everywhere.
+  return <img src="/brand/gantag-logo.png" alt="GANTAG AI" width={size} height={size} draggable={false} style={{width:size,height:size,objectFit:"contain",flexShrink:0,userSelect:"none",filter:"drop-shadow(0 8px 28px rgba(136,222,255,.18))"}}/>;
+}
+function BishopCoreOrbLegacy({size=220}){
   const [webglOK]=useState(()=>hasWebGL());
   if(!webglOK)return<BishopCoreOrbFallback size={size}/>;
   return(
