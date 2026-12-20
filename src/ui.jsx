@@ -254,6 +254,34 @@ const pcss = `
 .um-row{display:flex;gap:10px}
 .um-row button{flex:1;padding:13px 16px;border-radius:12px;font:600 14.5px 'Inter',sans-serif;cursor:pointer}
 .um-row button:focus-visible{outline:2px solid #3DE0FF;outline-offset:2px}
+
+/* Forge look: obsidian + platinum + ice blue, matches the new gentagai.com landing */
+@font-face{font-family:'Unbounded';font-weight:900;font-display:swap;src:url(/fonts/unbounded-latin-900-normal.woff2) format('woff2')}
+@font-face{font-family:'JetBrains Mono';font-weight:400;font-display:swap;src:url(/fonts/jetbrains-mono-latin-400-normal.woff2) format('woff2')}
+.pv{--ink:#F4F6F9;--mute:#B9C4CF;--faint:#7C8793;--line:rgba(185,196,207,.16);--violet:#88DEFF;--cyan:#88DEFF;background:#050609}
+.pv::before{background:radial-gradient(900px 520px at 78% -8%,rgba(136,222,255,.12),transparent 70%),radial-gradient(700px 420px at 8% 40%,rgba(185,196,207,.05),transparent 70%)!important}
+.pv::after{background:linear-gradient(rgba(185,196,207,.045) 1px,transparent 1px) 0 0/28px 28px,linear-gradient(90deg,rgba(185,196,207,.045) 1px,transparent 1px) 0 0/28px 28px!important}
+.pv-mark{font-family:'JetBrains Mono',monospace;font-weight:400}
+.pv h1{font-family:'Unbounded','Inter',sans-serif!important;font-weight:900!important;text-transform:uppercase;font-size:clamp(32px,4.6vw,72px)!important;line-height:.98!important;letter-spacing:-.025em!important}
+.pv h1 em{font-family:'Unbounded','Inter',sans-serif!important;font-style:normal!important;font-weight:900!important;color:#88DEFF;letter-spacing:-.025em!important}
+.pv-stage{overflow:hidden}
+.pv-3d{display:none}
+.pv-stage::before{content:"";position:absolute;inset:0;background:url(/brand/bishop-portrait.webp) 68% 26%/cover no-repeat;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 24%),linear-gradient(to bottom,transparent 0,#000 24%,#000 80%,transparent 100%);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent 0,#000 24%),linear-gradient(to bottom,transparent 0,#000 24%,#000 80%,transparent 100%);mask-composite:intersect}
+.pv-hud{color:#B9C4CF;z-index:1}.pv-hud b{color:#F4F6F9}.pv-hud::before,.pv-hud::after{border-color:#88DEFF}
+.pv-card{background:linear-gradient(180deg,rgba(185,196,207,.07),rgba(185,196,207,.015));border-color:rgba(185,196,207,.16)}
+.pv-card:hover{border-color:rgba(136,222,255,.6)}
+.pv-card.feat{background:linear-gradient(180deg,rgba(136,222,255,.14),rgba(136,222,255,.03));border-color:rgba(136,222,255,.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 40px 90px -40px rgba(136,222,255,.45)}
+.pv-tag{background:rgba(136,222,255,.18);color:#CFF1FF}
+.pv-amt{font-family:'Unbounded','Inter',sans-serif;font-weight:900;font-size:44px;letter-spacing:-.03em}
+.pv-cta.pri{background:#F4F6F9;color:#050609;box-shadow:0 10px 30px -12px rgba(136,222,255,.5)}
+.pv-cta.sec{border-color:rgba(185,196,207,.3)}
+.pv-list li{color:#D3DAE1}
+.pv-all h3{font-family:'Unbounded','Inter',sans-serif;font-weight:900;font-size:15px;letter-spacing:.02em;text-transform:uppercase}
+.pv-tog{background:rgba(185,196,207,.06)}.pv-tog button[aria-pressed=true]{background:rgba(136,222,255,.16)}
+.um{background:rgba(5,6,9,.86)}.um-box{background:#10151B;border-color:rgba(185,196,207,.18);color:#F4F6F9}
+.um-box h2{font-family:'Unbounded','Inter',sans-serif;font-weight:900;font-size:22px;text-transform:uppercase;letter-spacing:-.01em}
+.um-box p{color:#B9C4CF}
+@media(max-width:860px){.pv-stage{height:260px}}
 `;
 
 const PLAN_LINE = { free: "Try the engine, no card needed", pro: "Everything you need to run a brand", agency: "For teams and client work" };
@@ -281,7 +309,7 @@ export function PricingView({ plans, domain, currentPlan, billing, setBilling, o
             </div>
           </div>
           <div className="pv-stage" aria-hidden="true">
-            <div className="pv-3d" data-lux />
+            <div className="pv-3d" />
             <div className="pv-hud tl">Plans<br /><b>Start free</b></div>
             <div className="pv-hud br">Billing<br /><b>{billing}</b></div>
           </div>
