@@ -383,7 +383,7 @@ function Guide({ open, setOpen, go, onTalk }) {
   );
 }
 
-export function LandingView({ onEnter, returning }) {
+export function LandingView({ onEnter, onPlans, returning }) {
   const root = useRef(null);
   const secs = useRef([]);
   const ctlRef = useRef(null);
@@ -585,7 +585,7 @@ export function LandingView({ onEnter, returning }) {
                       </div>
                     ))}
                   </div>
-                  <div className="fg-ctas fg-rv"><button className="fg-btn" onClick={onEnter}>{enterLabel} <Arrow /></button><button className="fg-btn ghost" onClick={() => setGuide(true)}>Which plan fits me?</button></div>
+                  <div className="fg-ctas fg-rv"><button className="fg-btn" onClick={returning && onPlans ? onPlans : onEnter}>{returning ? "See plans" : enterLabel} <Arrow /></button><button className="fg-btn ghost" onClick={() => setGuide(true)}>Which plan fits me?</button></div>
                 </div>
               </section>
             );

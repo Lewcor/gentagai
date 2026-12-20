@@ -3339,7 +3339,7 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
   }
 
   if(screen==="landing"){
-    return <LandingView returning={hasApp} onEnter={()=>setScreen(hasApp?"app":"pricing")}/>;
+    return <LandingView returning={hasApp} onEnter={()=>setScreen(hasApp?"app":"pricing")} onPlans={()=>setScreen("pricing")}/>;
   }
 
   if(screen==="pricing"){
