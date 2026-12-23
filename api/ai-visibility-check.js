@@ -8,16 +8,19 @@ export const config = { runtime: 'edge' };
 // no fake numbers, no simulated results.
 // ─────────────────────────────────────────────
 
+// "search" crawlers decide whether you can show up in AI answers. "training"
+// crawlers only control model training, so blocking them costs no score.
 const AI_CRAWLERS = [
-  { id: 'gptbot', label: 'GPTBot', org: 'OpenAI (ChatGPT)' },
-  { id: 'chatgpt-user', label: 'ChatGPT-User', org: 'OpenAI (ChatGPT browsing)' },
-  { id: 'claudebot', label: 'ClaudeBot', org: 'Anthropic (Claude)' },
-  { id: 'anthropic-ai', label: 'anthropic-ai', org: 'Anthropic (Claude)' },
-  { id: 'google-extended', label: 'Google-Extended', org: 'Google (Gemini)' },
-  { id: 'perplexitybot', label: 'PerplexityBot', org: 'Perplexity' },
-  { id: 'ccbot', label: 'CCBot', org: 'Common Crawl (used by many AI trainers)' },
-  { id: 'bytespider', label: 'Bytespider', org: 'ByteDance' },
-  { id: 'applebot-extended', label: 'Applebot-Extended', org: 'Apple Intelligence' },
+  { id: 'oai-searchbot', label: 'OAI-SearchBot', org: 'ChatGPT search', use: 'search' },
+  { id: 'claude-searchbot', label: 'Claude-SearchBot', org: 'Claude search', use: 'search' },
+  { id: 'perplexitybot', label: 'PerplexityBot', org: 'Perplexity search', use: 'search' },
+  { id: 'googlebot', label: 'Googlebot', org: 'Google Search and AI Overviews', use: 'search' },
+  { id: 'gptbot', label: 'GPTBot', org: 'OpenAI training', use: 'training' },
+  { id: 'claudebot', label: 'ClaudeBot', org: 'Anthropic training', use: 'training' },
+  { id: 'google-extended', label: 'Google-Extended', org: 'Gemini training and grounding', use: 'training' },
+  { id: 'ccbot', label: 'CCBot', org: 'Common Crawl', use: 'training' },
+  { id: 'bytespider', label: 'Bytespider', org: 'ByteDance', use: 'training' },
+  { id: 'applebot-extended', label: 'Applebot-Extended', org: 'Apple training', use: 'training' },
 ];
 
 function corsHeaders() {
@@ -104,7 +107,7 @@ export default async function handler(req) {
 
     const rules = parseRobots(robotsText);
     const crawlers = AI_CRAWLERS.map(c => ({ ...c, blocked: isBlocked(rules, c.id) }));
-    const blockedCount = crawlers.filter(c => c.blocked).length;
+    const blockedCount = crawlers.filter(c => c.blocked && c.use === 'search').length;
 
     // ── homepage ──
     let html = '';
@@ -138,7 +141,7 @@ export default async function handler(req) {
     }
 
     let score = 100;
-    score -= blockedCount * 8;
+    score -= blockedCount * 12;
     if (!hasSchema) score -= 15;
     if (!hasMetaDescription) score -= 10;
     if (!hasTitle) score -= 5;
@@ -148,7 +151,7 @@ export default async function handler(req) {
     score = Math.max(0, Math.min(100, score));
 
     const issues = [];
-    if (blockedCount > 0) issues.push(`${blockedCount} AI crawler${blockedCount > 1 ? 's are' : ' is'} explicitly blocked in robots.txt`);
+    if (blockedCount > 0) issues.push(`${blockedCount} AI search crawler${blockedCount > 1 ? 's are' : ' is'} blocked in robots.txt`);
     if (!hasSchema) issues.push('No structured data (schema.org / JSON-LD) found — AI models rely on this to understand your content');
     if (!hasMetaDescription) issues.push('No meta description found — AI tools often use this to summarize your page');
     if (!hasTitle) issues.push('No page title found');

@@ -13,7 +13,7 @@ export function scoreScan(results, siteCheck) {
   const rivals = Object.entries(count).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([n]) => n);
 
   const moves = [];
-  const blocked = (siteCheck?.crawlers || []).filter((c) => c.blocked);
+  const blocked = (siteCheck?.crawlers || []).filter((c) => c.blocked && c.use === "search");
   if (siteCheck && !siteCheck.pageFetched) moves.push("Our reader couldn't open your homepage. Ask your web person if bots are being blocked.");
   if (blocked.length) moves.push(`Unblock AI crawlers in robots.txt: ${blocked.map((c) => c.label).join(", ")}.`);
   if (named < answered.length) {

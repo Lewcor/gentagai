@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState, useCallback } from "react";
 
-// GANTAG AI public front door — "The Forge".
+// GENTAG AI public front door — "The Forge".
 // One persistent WebGL scene (/fx/gantag-forge.js, lazy) is driven by scroll. Everything you read or click is
 // plain DOM above it, so the page works with no WebGL, with reduced motion and with the Motion toggle off.
 // The site guide (BISHOP) is a client-side helper: no network, no credits. The full BISHOP lives in the app.
@@ -197,7 +197,7 @@ const css = `
 
 // ------------------------------------------------------------------ content (every item is a real feature of the app)
 const CH = [
-  { id: "home", tag: "Home", side: "l", kick: "GANTAG AI", map: "Paste one link. Get a brand engine." },
+  { id: "home", tag: "Home", side: "l", kick: "GENTAG AI", map: "Paste one link. Get a brand engine." },
   { id: "teach", tag: "Teach", side: "l", kick: "01 · Teach BISHOP", h: ["Teach it", "<em>once.</em>"], map: "Your voice, your brand, remembered.",
     p: "Drop in your site link. BISHOP reads it, pulls out your Business DNA, and keeps your voice on file so nothing it writes sounds generic.",
     items: [["Learn My Brand", "Teach BISHOP your brand in minutes, from a link."], ["Business DNA", "A brand profile pulled from one URL."], ["BISHOP Memory", "Voice, wins and no-go words stay on file."], ["Brand Brief", "One page everything else is built from."]],
@@ -251,7 +251,7 @@ const NICHES = {
 };
 const NICHE_WORDS = { fashion: /(fashion|cloth|apparel|streetwear|sneaker|shoe|jacket|brand of|boutique|jewel|accessor)/, food: /(restaurant|food|cafe|coffee|bakery|catering|pizza|bar\b|chef|kitchen)/, beauty: /(beauty|skin|makeup|cosmetic|salon|hair|nail|lash)/, fitness: /(fitness|gym|coach|trainer|yoga|workout|wellness)/, saas: /(software|saas|app\b|startup|tech|platform|b2b)/, realestate: /(real estate|realtor|property|properties|listing|homes?\b|broker)/, local: /(plumb|clean|landscap|contractor|repair|detail|local|dentist|law|clinic|service)/, creator: /(creator|influencer|youtuber|podcast|streamer|personal brand|content creator)/ };
 const nicheIn = (q) => Object.keys(NICHE_WORDS).find((k) => NICHE_WORDS[k].test(q));
-const OVERVIEW = "GANTAG AI is an AI marketing platform. You paste your site, I learn your brand, and then we write your content, plan your campaigns, score your creative and check how AI search sees you.";
+const OVERVIEW = "GENTAG AI is an AI marketing platform. You paste your site, I learn your brand, and then we write your content, plan your campaigns, score your creative and check how AI search sees you.";
 const FEATURE_LIST = "Teach: Learn My Brand, Business DNA, Memory\nCreate: copy, image prompts, video ads, A/B Lab\nConvert Score\nCampaigns: builder, calendar, approvals, publishing\nAI Visibility Scanner and insights\nProducts\nBrand HQ and the vault";
 const JUMP = (label, go) => ({ label, go });
 const ASK = (label, q) => ({ label, q });
@@ -286,7 +286,7 @@ function answer(raw) {
   if (has("everything", "all features", "features", "what can", "list")) return { text: "Here's everything inside:\n\n" + FEATURE_LIST, actions: [JUMP("Teach", "teach"), JUMP("Create", "create"), JUMP("Convert Score", "convert"), JUMP("Campaigns", "campaigns"), JUMP("AI Visibility", "visibility")] };
   if (has("thank", "thanks", "awesome", "love", "cool", "nice")) return { text: "Aw, thank you. Anything else you want to see? I can show you a feature, or give you some ideas for your business.", actions: [ASK("Give me ideas", "ideas"), ASK("Show me everything", "everything"), JUMP("Start free", "enter")] };
   if (has("hi", "hello", "hey", "yo", "sup", "good morning", "good evening")) return { text: "Hey, welcome in. I'm BISHOP. Think of me as your whole marketing team in one voice. I can show you around, explain any feature, or give you ideas for your business. What sounds good?", actions: [ASK("Show me everything", "everything"), ASK("Give me ideas", "ideas"), ASK("Which plan fits me?", "pricing")] };
-  return { text: "I'm the guide on this page, so I know GANTAG AI best. I can explain any feature, take you to it, or help you with ideas and a plan for your business. What would you like?", actions: [ASK("What is GANTAG AI?", "what is gantag ai"), ASK("Give me ideas", "ideas"), ASK("Show me everything", "everything"), ASK("Pricing", "pricing")] };
+  return { text: "I'm the guide on this page, so I know GENTAG AI best. I can explain any feature, take you to it, or help you with ideas and a plan for your business. What would you like?", actions: [ASK("What is GENTAG AI?", "what is gantag ai"), ASK("Give me ideas", "ideas"), ASK("Show me everything", "everything"), ASK("Pricing", "pricing")] };
 }
 
 // ------------------------------------------------------------------ bits
@@ -306,7 +306,7 @@ function pickVoice() {
 }
 
 function Guide({ open, setOpen, go, onTalk }) {
-  const [log, setLog] = useState([{ who: "bot", text: "Hey, welcome in. I'm BISHOP, your guide to GANTAG AI. Ask me anything, or tell me what kind of business you run and I'll give you ideas.", actions: [ASK("What is GANTAG AI?", "what is gantag ai"), ASK("Give me ideas", "ideas"), ASK("Show me everything", "everything"), ASK("Which plan fits me?", "pricing")] }]);
+  const [log, setLog] = useState([{ who: "bot", text: "Hey, welcome in. I'm BISHOP, your guide to GENTAG AI. Ask me anything, or tell me what kind of business you run and I'll give you ideas.", actions: [ASK("What is GENTAG AI?", "what is gantag ai"), ASK("Give me ideas", "ideas"), ASK("Show me everything", "everything"), ASK("Which plan fits me?", "pricing")] }]);
   const [val, setVal] = useState("");
   const [voice, setVoice] = useState(() => { try { return window.localStorage.getItem("gantag_guide_voice") === "on" && speechOK(); } catch (e) { return false; } });
   const [talking, setTalking] = useState(false);
@@ -534,7 +534,7 @@ export function LandingView({ onEnter, onPlans, returning }) {
       <div className="fg-prog" ref={prog} aria-hidden="true" />
 
       <header className="fg-top">
-        <a className="fg-brand" href="#home" onClick={(e) => { e.preventDefault(); jump("home", true); }} aria-label="GANTAG AI home"><img src="/brand/gantag-mark.png" alt="" width="34" height="34" /><span>GANTAG AI</span></a>
+        <a className="fg-brand" href="#home" onClick={(e) => { e.preventDefault(); jump("home", true); }} aria-label="GENTAG AI home"><img src="/brand/gantag-mark.png" alt="" width="34" height="34" /><span>GENTAG AI</span></a>
         <div className="fg-acts">
           <button className="fg-mini fg-mot" aria-pressed={motion} onClick={toggleMotion}>Motion {motion ? "on" : "off"}</button>
           <button className="fg-mini fg-dest" onClick={() => setMapOpen(true)} aria-haspopup="dialog">Destinations</button>
@@ -556,7 +556,7 @@ export function LandingView({ onEnter, onPlans, returning }) {
             return (
               <section key={c.id} id={c.id} ref={refSet} className="fg-sec fg-hero l" aria-labelledby="h-home">
                 <div className="fg-panel">
-                  <div className="fg-kick">GANTAG AI · The AI marketing engine</div>
+                  <div className="fg-kick">GENTAG AI · The AI marketing engine</div>
                   <h1 className="fg-h" id="h-home"><span><span>From one</span></span><span><span><em>link.</em></span></span></h1>
                   <p className="fg-lead">Paste your site. BISHOP learns your brand, then builds your content, campaigns and AI visibility. One link in. A whole brand out.</p>
                   <div className="fg-ctas">
@@ -597,9 +597,9 @@ export function LandingView({ onEnter, onPlans, returning }) {
                   <div className="fg-kick fg-rv">{c.kick}</div>
                   <h2 className="fg-h fg-rv" id="h-enter" dangerouslySetInnerHTML={html(c.h.join("<br/>"))} />
                   <p className="fg-lead fg-rv d2">{c.p}</p>
-                  <div className="fg-ctas fg-rv d3"><button className="fg-btn" onClick={onEnter}>{returning ? "Open workspace" : "Enter GANTAG AI"} <Arrow /></button><button className="fg-btn ghost" onClick={() => jump("plans", true)}>See plans</button></div>
+                  <div className="fg-ctas fg-rv d3"><button className="fg-btn" onClick={onEnter}>{returning ? "Open workspace" : "Enter GENTAG AI"} <Arrow /></button><button className="fg-btn ghost" onClick={() => jump("plans", true)}>See plans</button></div>
                 </div>
-                <footer className="fg-foot"><span>© {new Date().getFullYear()} GANTAG AI</span><span><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a></span></footer>
+                <footer className="fg-foot"><span>© {new Date().getFullYear()} GENTAG AI</span><span><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a></span></footer>
               </section>
             );
           }

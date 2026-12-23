@@ -1040,7 +1040,7 @@ function BishopCoreOrbFallback({size}){
 }
 function BishopCoreOrb({size=220}){
   // The approved platinum GA mark replaces the old blue 3D orb everywhere.
-  return <img src="/brand/gantag-logo.png" alt="GANTAG AI" width={size} height={size} draggable={false} style={{width:size,height:size,objectFit:"contain",flexShrink:0,userSelect:"none",filter:"drop-shadow(0 8px 28px rgba(136,222,255,.18))"}}/>;
+  return <img src="/brand/gantag-mark.png" alt="GENTAG AI" width={size} height={size} draggable={false} style={{width:size,height:size,objectFit:"contain",flexShrink:0,userSelect:"none",filter:"drop-shadow(0 8px 28px rgba(136,222,255,.18))"}}/>;
 }
 function BishopCoreOrbLegacy({size=220}){
   const [webglOK]=useState(()=>hasWebGL());
@@ -1115,7 +1115,7 @@ function AccountPanel({plan,billing,gensUsed,gensLimit,onManage,onLogout,onClose
                   <input type="checkbox" checked={agreedToTerms} onChange={e=>setAgreedToTerms(e.target.checked)}
                     style={{marginTop:2,flexShrink:0,accentColor:"#00e5ff"}}/>
                   <span style={{fontSize:11.5,color:"#82858C",lineHeight:1.5}}>
-                    I agree to GANTAG AI's{" "}
+                    I agree to GENTAG AI's{" "}
                     <a href="/terms.html" target="_blank" rel="noopener" style={{color:"#00e5ff"}}>Terms of Service</a>
                     {" "}and{" "}
                     <a href="/privacy.html" target="_blank" rel="noopener" style={{color:"#00e5ff"}}>Privacy Policy</a>.
@@ -1556,8 +1556,8 @@ export default function Gentagai(){
 
   // ── Save current Brand Brief fields as a new saved profile ──
   async function saveNewBrandProfile(){
-    if(!session?.user){setProfileError("Sign in to save brand profiles.");return;}
-    if(!brand.trim()){setProfileError("Add a Brand Name first.");return;}
+    if(!session?.user){setProfileError("Sign in to save brand profiles.");return false;}
+    if(!brand.trim()){setProfileError("Add a Brand Name first.");return false;}
     setSavingProfile(true);setProfileError("");
     const {data,error}=await supabase.from("brand_profiles").insert({
       user_id:session.user.id,brand_name:brand.trim(),niche,audience,
@@ -1569,6 +1569,8 @@ export default function Gentagai(){
       setActiveProfileId(data.id);
     }
     setSavingProfile(false);
+    if(error)console.error("brand save failed:",error);
+    return !error;
   }
 
   // ── Update the currently active saved profile with whatever's on screen now ──
@@ -1581,6 +1583,8 @@ export default function Gentagai(){
     if(error){setProfileError("Couldn't update — try again.");}
     else{setBrandProfiles(p=>p.map(x=>x.id===data.id?data:x));}
     setSavingProfile(false);
+    if(error)console.error("brand update failed:",error);
+    return !error;
   }
 
   // ── Instantly reload every field from a saved brand ──
@@ -3516,7 +3520,7 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
         {/* Logo + primary tabs */}
         <div style={{display:"flex",alignItems:"center",gap:isMobile?10:28,flexShrink:0,order:isMobile?1:0}}>
           <div style={{display:"flex",alignItems:"center",gap:9}}>
-            <div style={{fontFamily:"'Inter',sans-serif",fontWeight:700,fontSize:14,letterSpacing:".22em",color:"#F4F3FB"}}>GANTAG AI</div>
+            <div style={{fontFamily:"'Inter',sans-serif",fontWeight:700,fontSize:14,letterSpacing:".22em",color:"#F4F3FB"}}>GENTAG AI</div>
           </div>
           {!isMobile&&(
             <div style={{display:"flex",alignItems:"center",gap:4}}>
@@ -4287,8 +4291,8 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
                   ):(
                     <button className="gbtn" disabled={!brand.trim()||!niche.trim()}
                       onClick={async()=>{
-                        if(activeProfileId){await updateActiveBrandProfile();}else{await saveNewBrandProfile();}
-                        setBriefStep("done");
+                        const saved=activeProfileId?await updateActiveBrandProfile():await saveNewBrandProfile();
+                        if(saved)setBriefStep("done");
                       }}
                       style={{width:"auto",padding:"11px 32px",background:`linear-gradient(115deg,${gold},#B8935A)`,color:"#0A0620"}}>
                       {savingProfile?"Saving...":"Complete Brand Brief"}
@@ -4352,7 +4356,7 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
               const moves=[
                 {title:"Complete your Brand Brief",detail:"Five short steps so BISHOP writes in your brand's voice.",cta:"Start Brand Brief",onClick:goBrand},
                 {title:"Add your first product",detail:"Tell BISHOP what you sell so every piece of content has something real to say.",cta:"Add product",onClick:goProducts},
-                {title:"Connect your social accounts",detail:"Link Instagram, TikTok and more to publish straight from GANTAG AI.",cta:"Connect accounts",onClick:goSocial},
+                {title:"Connect your social accounts",detail:"Link Instagram, TikTok and more to publish straight from GENTAG AI.",cta:"Connect accounts",onClick:goSocial},
                 {title:"Create your first content",detail:"Copy, images, video and A/B tests, all in your brand's voice.",cta:"Open Create",onClick:goCreate},
               ];
               const nextMove=cur===-1?{title:"Create your next piece of content",detail:"Pick up where you left off or start something new.",cta:"Open Create",onClick:goCreate}:moves[cur];
@@ -5849,7 +5853,7 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
               })
             }
           </div>
-          <div style={{padding:"12px 16px",borderTop:"1px solid #1a1d24",fontSize:11.5,color:"#6D6A86"}}>GANTAG AI v{VERSION}</div>
+          <div style={{padding:"12px 16px",borderTop:"1px solid #1a1d24",fontSize:11.5,color:"#6D6A86"}}>GENTAG AI v{VERSION}</div>
         </div>
         </>)}
       </div>
