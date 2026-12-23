@@ -7,3 +7,13 @@
 3. Merge `launch-hardening` into `main` (Vercel auto-deploys).
 4. Test: sign out → Start free → you should be asked to sign in; sign in →
    generate → counter goes up; redeem a new staff code.
+
+# Free AI visibility scan (branch `visibility-free-scan`)
+
+1. Supabase → SQL Editor → run `supabase/visibility-scan.sql`.
+2. Sign up at serpapi.com (free plan: 250 searches a month, 5 per scan).
+3. Vercel → Environment Variables → add `SERPAPI_KEY`. Optional:
+   `VISIBILITY_SEARCH_CAP` (monthly search ceiling across all users, default 250).
+4. Test on the preview deployment, then merge into `main`.
+
+Scans per month: Free 1, Pro 5, Agency 20.

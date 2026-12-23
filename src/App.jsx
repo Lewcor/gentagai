@@ -7,6 +7,7 @@ import BrandDNA from "./BrandDNA";
 import CampaignIdeas from "./CampaignIdeas";
 import Photoshoot from "./Photoshoot";
 import BrandBook from "./BrandBook";
+import VisibilityScan from "./VisibilityScan";
 import { LandingView } from "./landing";
 import { HomeView, Icon, PricingView, UpgradeDialog, PageHead, BrandHQView, ReadyView } from "./ui";
 
@@ -1423,6 +1424,7 @@ export default function Gentagai(){
   const [imageTypeOpen,setImageTypeOpen]=useState(false);
   const [videoTypeOpen,setVideoTypeOpen]=useState(false);
   const [vizUrl,setVizUrl]=useState("");
+  const [vizTab,setVizTab]=useState("scan");
   const [vizScanning,setVizScanning]=useState(false);
   const [vizResult,setVizResult]=useState(null);
   const [vizError,setVizError]=useState("");
@@ -4972,8 +4974,18 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
   <div style={{order:-1,maxWidth:680,margin:"0 auto 28px",padding:"0 4px",width:"100%",boxSizing:"border-box"}}>
     <div style={{marginBottom:20}}>
       <div style={{fontFamily:"'Fraunces',serif",fontWeight:300,fontSize:28,color:"#F4F3FB",letterSpacing:"-.02em",marginBottom:8}}>AI search visibility</div>
-      <div style={{fontSize:12,color:"#82858C",lineHeight:1.7,maxWidth:480,margin:"0 auto"}}>Check whether ChatGPT, Claude, Gemini, and Perplexity can actually read and understand your site — then have BISHOP write the real fixes.</div>
+      <div style={{fontSize:12,color:"#82858C",lineHeight:1.7,maxWidth:480,margin:"0 auto"}}>See if Google's AI names your business, or check whether AI crawlers can read your site.</div>
     </div>
+
+    <div style={{display:"flex",gap:6,marginBottom:14}}>
+      {[["scan","Free scan"],["site","Site check + fixes"]].map(([id,name])=>(
+        <button key={id} className="sm" aria-pressed={vizTab===id} onClick={()=>setVizTab(id)}
+          style={{flex:1,borderColor:vizTab===id?"#00ff8866":"#24272E",color:vizTab===id?"#00ff88":"#8A87A3"}}>{name}</button>
+      ))}
+    </div>
+    {/* kept mounted so switching tabs never loses a paid scan */}
+    <div style={{display:vizTab==="scan"?"block":"none"}}><VisibilityScan apiFetch={apiFetch}/></div>
+    <div style={{display:vizTab==="site"?"block":"none"}}>
 
     <div style={{display:"flex",gap:8,marginBottom:20}}>
       <input className="inp" placeholder="yourbrand.com" value={vizUrl}
@@ -5081,6 +5093,7 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
         )}
       </>
     )}
+    </div>
   </div>
 )}
 {mode==="campaign"&&(

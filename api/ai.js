@@ -10,6 +10,7 @@
 // and has its token ask capped (see _auth.js).
 // ═══════════════════════════════════════════════════════════
 import { setCors, guardCall, capTokens, meter } from "./_auth.js";
+import { callVisibility } from "./_visibility.js";
 import { scanSite, buildDnaPrompt, parseDnaJson, DnaError, safeFetch } from "./_dna.js";
 
 export const config = { maxDuration: 60 };
@@ -501,7 +502,7 @@ Return ONLY JSON, no markdown:
   }
 }
 
-const ROUTES = { chat: callClaude, gemini: callGemini, openai: callOpenAI, qwen: callQwen, judge: callJudge, dna: callDna, ideas: callIdeas, shoot: callShoot, book: callBook };
+const ROUTES = { chat: callClaude, gemini: callGemini, openai: callOpenAI, qwen: callQwen, judge: callJudge, dna: callDna, ideas: callIdeas, shoot: callShoot, book: callBook, visibility: callVisibility };
 
 // ─── Public site guide (landing page BISHOP) ─────────────────────────────
 // Anonymous visitors, so no sign-in. Cost is held down three ways: a small fast

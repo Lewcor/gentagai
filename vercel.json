@@ -37,6 +37,10 @@
       "destination": "/api/ai?p=shoot"
     },
     {
+      "source": "/api/visibility",
+      "destination": "/api/ai?p=visibility"
+    },
+    {
       "source": "/api/brand-book",
       "destination": "/api/ai?p=book"
     },
