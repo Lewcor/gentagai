@@ -1,4 +1,5 @@
 /* eslint-disable */
+import { SignInBox, SignedInBox } from "./SignInBox";
 import { useState, useRef, useEffect, Component } from "react";
 import { createClient } from "@supabase/supabase-js";
 import { ApprovalsPage, CalendarPage, InsightsPage, NextMovesPage, PublishingPage, SettingsPage, ProductAssets, ProductPerformance, parsePiece } from "./Pages";
@@ -14,6 +15,7 @@ import { HomeView, Icon, PricingView, UpgradeDialog, PageHead, BrandHQView, Read
 // ─────────────────────────────────────────────
 // Supabase — real accounts, replaces localStorage-only plan state
 // ─────────────────────────────────────────────
+const CAME_FROM_RECOVERY = window.location.hash.includes("type=recovery"); // read before supabase-js clears it
 const supabase = createClient(
   process.env.REACT_APP_SUPABASE_URL,
   process.env.REACT_APP_SUPABASE_ANON_KEY
@@ -1081,7 +1083,6 @@ function AccountPanel({plan,billing,gensUsed,gensLimit,onManage,onLogout,onClose
   session,authEmail,setAuthEmail,sendMagicLink,magicLinkSent,authLoading,postizStatus,postizDisconnecting,disconnectPostizAccount}){
   const p=PLANS[plan]||PLANS.free;
   const pct=gensLimit===Infinity?0:Math.min(100,Math.round((gensUsed/gensLimit)*100));
-  const [agreedToTerms,setAgreedToTerms]=useState(false);
   const [codeVal,setCodeVal]=useState("");
   const [codeMsg,setCodeMsg]=useState("");
   const [codeBusy,setCodeBusy]=useState(false);
@@ -1099,36 +1100,9 @@ function AccountPanel({plan,billing,gensUsed,gensLimit,onManage,onLogout,onClose
           <button onClick={onClose} style={{background:"none",border:"none",color:"#6B6F7A",cursor:"pointer",fontSize:18,lineHeight:1}}>✕</button>
         </div>
 
-        {/* SIGN IN — syncs real plan status from your Stripe subscription */}
-        {!session&&(
-          <div style={{background:"#1a1d24",border:"1px solid #24272E",borderRadius:8,padding:"14px",marginBottom:20}}>
-            <div style={{fontSize:11,letterSpacing:2,color:"#82858C",textTransform:"uppercase",marginBottom:8}}>Sign in</div>
-            {magicLinkSent?(
-              <div style={{fontSize:13,color:"#00ff88",lineHeight:1.6}}>Check your email — click the link to sign in. Then come back and reopen this panel.</div>
-            ):(
-              <>
-                <div style={{fontSize:12,color:"#82858C",lineHeight:1.5,marginBottom:10}}>Sign in with the email you used at checkout to sync your real plan and connect social accounts.</div>
-                <input className="inp" placeholder="you@email.com" value={authEmail}
-                  onChange={e=>setAuthEmail(e.target.value)}
-                  style={{fontSize:13,padding:"10px 12px",marginBottom:10}}/>
-                <label style={{display:"flex",alignItems:"flex-start",gap:8,marginBottom:12,cursor:"pointer"}}>
-                  <input type="checkbox" checked={agreedToTerms} onChange={e=>setAgreedToTerms(e.target.checked)}
-                    style={{marginTop:2,flexShrink:0,accentColor:"#00e5ff"}}/>
-                  <span style={{fontSize:11.5,color:"#82858C",lineHeight:1.5}}>
-                    I agree to GENTAG AI's{" "}
-                    <a href="/terms.html" target="_blank" rel="noopener" style={{color:"#00e5ff"}}>Terms of Service</a>
-                    {" "}and{" "}
-                    <a href="/privacy.html" target="_blank" rel="noopener" style={{color:"#00e5ff"}}>Privacy Policy</a>.
-                  </span>
-                </label>
-                <button onClick={sendMagicLink} disabled={!authEmail||!agreedToTerms||authLoading}
-                  style={{width:"100%",padding:"9px",border:"1px solid #00e5ff55",background:"transparent",color:"#00e5ff",fontSize:12,letterSpacing:2,textTransform:"uppercase",cursor:authEmail&&agreedToTerms?"pointer":"not-allowed",fontFamily:"inherit",opacity:authLoading||!agreedToTerms?.5:1}}>
-                  {authLoading?"Sending…":"Send Sign-In Link"}
-                </button>
-              </>
-            )}
-          </div>
-        )}
+        {session
+          ?<SignedInBox supabase={supabase} email={session.user?.email} startOpen={CAME_FROM_RECOVERY}/>
+          :<SignInBox supabase={supabase}/>}
 
         <div style={{background:"#1a1d24",border:`1px solid ${p.color}33`,borderRadius:8,padding:"16px",marginBottom:20}}>
           <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:6}}>
@@ -1465,6 +1439,7 @@ export default function Gentagai(){
     const {data:listener}=supabase.auth.onAuthStateChange((_event,newSession)=>{
       setSession(newSession);
     });
+    if(CAME_FROM_RECOVERY){setScreen("app");setShowAccount(true);}
     return ()=>listener.subscription.unsubscribe();
   },[]);
 
@@ -3611,7 +3586,7 @@ Write the full caption, hashtags, and posting strategy for ${platform}.`,
             </div>
             <div style={{fontSize:10,color:"#6B6F7A"}}>{genLimit===Infinity?"∞":`${gensUsed}/${genLimit}`}</div>
           </div>}
-          <div onClick={()=>setShowAccount(true)} style={{fontSize:11,fontWeight:600,letterSpacing:".06em",padding:"5px 11px",border:`1px solid ${currentPlan.color}55`,color:currentPlan.color,textTransform:"uppercase",cursor:"pointer",borderRadius:999}}>{currentPlan.badge}</div>
+          <div onClick={()=>setShowAccount(true)} style={{fontSize:11,fontWeight:600,letterSpacing:".06em",padding:"5px 11px",border:`1px solid ${currentPlan.color}55`,color:currentPlan.color,textTransform:"uppercase",cursor:"pointer",borderRadius:999,whiteSpace:"nowrap"}}>{session?currentPlan.badge:"Sign in"}</div>
           {!isMobile&&lastSaved&&<div style={{fontSize:12,color:saveFlash?"#4ADE80":"#4B4866",transition:"color .3s"}}>Saved</div>}
         </div>
 
